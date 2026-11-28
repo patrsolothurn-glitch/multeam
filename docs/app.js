@@ -23233,9 +23233,29 @@ var MemberDetailScreen = function MemberDetailScreen(_ref256) {
     }, "\uD83D\uDDD1\uFE0F")));
   }))));
 };
+var LAST_EMAIL_KEY = "multeam.ultimoEmail";
+var lastEmailGet = function lastEmailGet() {
+  try {
+    var v = window.localStorage.getItem(LAST_EMAIL_KEY);
+    return typeof v === "string" && v.length <= 254 && v.includes("@") ? v : "";
+  } catch (e) {
+    return "";
+  }
+};
+var lastEmailSet = function lastEmailSet(v) {
+  try {
+    var e = String(v || "").trim();
+    if (e && e.length <= 254 && e.includes("@")) window.localStorage.setItem(LAST_EMAIL_KEY, e);
+  } catch (e) {}
+};
+var lastEmailClear = function lastEmailClear() {
+  try {
+    window.localStorage.removeItem(LAST_EMAIL_KEY);
+  } catch (e) {}
+};
 var LoginScreen = function LoginScreen(_ref259) {
   var onLogin = _ref259.onLogin;
-  var _useState553 = useState("patricio@multeam.app"),
+  var _useState553 = useState(""),
     _useState554 = _slicedToArray(_useState553, 2),
     email = _useState554[0],
     setEmail = _useState554[1];
@@ -23553,22 +23573,30 @@ var AuthScreen = function AuthScreen(_ref262) {
     _useState570 = _slicedToArray(_useState569, 2),
     mode = _useState570[0],
     setMode = _useState570[1];
-  var _useState571 = useState(""),
+  var _useState571 = useState(function () {
+      return lastEmailGet();
+    }),
     _useState572 = _slicedToArray(_useState571, 2),
-    email = _useState572[0],
-    setEmail = _useState572[1];
-  var _useState573 = useState(""),
+    lembrado = _useState572[0],
+    setLembrado = _useState572[1];
+  var _useState573 = useState(function () {
+      return lastEmailGet();
+    }),
     _useState574 = _slicedToArray(_useState573, 2),
-    pass = _useState574[0],
-    setPass = _useState574[1];
+    email = _useState574[0],
+    setEmail = _useState574[1];
   var _useState575 = useState(""),
     _useState576 = _slicedToArray(_useState575, 2),
-    name = _useState576[0],
-    setName = _useState576[1];
-  var _useState577 = useState(false),
+    pass = _useState576[0],
+    setPass = _useState576[1];
+  var _useState577 = useState(""),
     _useState578 = _slicedToArray(_useState577, 2),
-    showPass = _useState578[0],
-    setShowPass = _useState578[1];
+    name = _useState578[0],
+    setName = _useState578[1];
+  var _useState579 = useState(false),
+    _useState580 = _slicedToArray(_useState579, 2),
+    showPass = _useState580[0],
+    setShowPass = _useState580[1];
   var inp = {
     width: "100%",
     padding: "14px 16px",
@@ -23732,7 +23760,28 @@ var AuthScreen = function AuthScreen(_ref262) {
     onChange: function onChange(e) {
       return setEmail(e.target.value);
     }
-  }), React.createElement("div", {
+  }), mode === "login" && lembrado && React.createElement("button", {
+    type: "button",
+    "data-esquecer-email": true,
+    onClick: function onClick() {
+      lastEmailClear();
+      setLembrado("");
+      setEmail("");
+    },
+    style: {
+      display: "block",
+      margin: "-6px 0 8px auto",
+      minHeight: 44,
+      padding: "0 8px",
+      background: "none",
+      border: "none",
+      color: "rgba(255,255,255,0.7)",
+      fontSize: 13,
+      textDecoration: "underline",
+      cursor: "pointer",
+      fontFamily: "inherit"
+    }
+  }, "Esquecer o email neste aparelho"), React.createElement("div", {
     style: {
       position: "relative",
       marginBottom: 12
@@ -23985,34 +24034,34 @@ var AddCardModal = function AddCardModal(_ref271) {
   var tm = sortMembers(members.filter(function (m) {
     return m.teamId === team.id;
   }));
-  var _useState579 = useState(""),
-    _useState580 = _slicedToArray(_useState579, 2),
-    mid = _useState580[0],
-    setMid = _useState580[1];
-  var _useState581 = useState("amarelo"),
+  var _useState581 = useState(""),
     _useState582 = _slicedToArray(_useState581, 2),
-    kind = _useState582[0],
-    setKind = _useState582[1];
-  var _useState583 = useState(todayLocal()),
+    mid = _useState582[0],
+    setMid = _useState582[1];
+  var _useState583 = useState("amarelo"),
     _useState584 = _slicedToArray(_useState583, 2),
-    date = _useState584[0],
-    setDate = _useState584[1];
-  var _useState585 = useState(""),
+    kind = _useState584[0],
+    setKind = _useState584[1];
+  var _useState585 = useState(todayLocal()),
     _useState586 = _slicedToArray(_useState585, 2),
-    opponent = _useState586[0],
-    setOpponent = _useState586[1];
+    date = _useState586[0],
+    setDate = _useState586[1];
   var _useState587 = useState(""),
     _useState588 = _slicedToArray(_useState587, 2),
-    note = _useState588[0],
-    setNote = _useState588[1];
-  var _useState589 = useState(false),
+    opponent = _useState588[0],
+    setOpponent = _useState588[1];
+  var _useState589 = useState(""),
     _useState590 = _slicedToArray(_useState589, 2),
-    saving = _useState590[0],
-    setSaving = _useState590[1];
-  var _useState591 = useState(""),
+    note = _useState590[0],
+    setNote = _useState590[1];
+  var _useState591 = useState(false),
     _useState592 = _slicedToArray(_useState591, 2),
-    err = _useState592[0],
-    setErr = _useState592[1];
+    saving = _useState592[0],
+    setSaving = _useState592[1];
+  var _useState593 = useState(""),
+    _useState594 = _slicedToArray(_useState593, 2),
+    err = _useState594[0],
+    setErr = _useState594[1];
   var sel = tm.find(function (m) {
     return String(m.id) === String(mid);
   });
@@ -24199,26 +24248,26 @@ var EditCardModal = function EditCardModal(_ref273) {
   var card = _ref273.card,
     onSave = _ref273.onSave,
     onClose = _ref273.onClose;
-  var _useState593 = useState(card.kind),
-    _useState594 = _slicedToArray(_useState593, 2),
-    kind = _useState594[0],
-    setKind = _useState594[1];
-  var _useState595 = useState(card.date || todayLocal()),
+  var _useState595 = useState(card.kind),
     _useState596 = _slicedToArray(_useState595, 2),
-    date = _useState596[0],
-    setDate = _useState596[1];
-  var _useState597 = useState(card.opponent),
+    kind = _useState596[0],
+    setKind = _useState596[1];
+  var _useState597 = useState(card.date || todayLocal()),
     _useState598 = _slicedToArray(_useState597, 2),
-    opponent = _useState598[0],
-    setOpponent = _useState598[1];
-  var _useState599 = useState(card.note),
+    date = _useState598[0],
+    setDate = _useState598[1];
+  var _useState599 = useState(card.opponent),
     _useState600 = _slicedToArray(_useState599, 2),
-    note = _useState600[0],
-    setNote = _useState600[1];
-  var _useState601 = useState(false),
+    opponent = _useState600[0],
+    setOpponent = _useState600[1];
+  var _useState601 = useState(card.note),
     _useState602 = _slicedToArray(_useState601, 2),
-    saving = _useState602[0],
-    setSaving = _useState602[1];
+    note = _useState602[0],
+    setNote = _useState602[1];
+  var _useState603 = useState(false),
+    _useState604 = _slicedToArray(_useState603, 2),
+    saving = _useState604[0],
+    setSaving = _useState604[1];
   var save = function () {
     var _ref274 = _asyncToGenerator(_regenerator().m(function _callee87() {
       var done;
@@ -24323,10 +24372,10 @@ var cardSegments = function cardSegments(r) {
 var CompletedCards = function CompletedCards(_ref275) {
   var count = _ref275.count,
     children = _ref275.children;
-  var _useState603 = useState(false),
-    _useState604 = _slicedToArray(_useState603, 2),
-    show = _useState604[0],
-    setShow = _useState604[1];
+  var _useState605 = useState(false),
+    _useState606 = _slicedToArray(_useState605, 2),
+    show = _useState606[0],
+    setShow = _useState606[1];
   return React.createElement("div", {
     style: {
       marginTop: 8,
@@ -24379,14 +24428,14 @@ var CardsTab = function CardsTab(_ref276) {
     onEditCard = _ref276.onEditCard,
     onDeleteCard = _ref276.onDeleteCard,
     onServeSuspension = _ref276.onServeSuspension;
-  var _useState605 = useState(null),
-    _useState606 = _slicedToArray(_useState605, 2),
-    open = _useState606[0],
-    setOpen = _useState606[1];
-  var _useState607 = useState(false),
+  var _useState607 = useState(null),
     _useState608 = _slicedToArray(_useState607, 2),
-    showNone = _useState608[0],
-    setShowNone = _useState608[1];
+    open = _useState608[0],
+    setOpen = _useState608[1];
+  var _useState609 = useState(false),
+    _useState610 = _slicedToArray(_useState609, 2),
+    showNone = _useState610[0],
+    setShowNone = _useState610[1];
   var rows = members.filter(function (m) {
     return m.teamId === team.id;
   }).map(function (m) {
@@ -24813,15 +24862,15 @@ var SessionOffline = function SessionOffline(_ref277) {
 };
 function App() {
   var _members$find, _members$find3, _members$find4;
-  var _useState609 = useState(function () {
+  var _useState611 = useState(function () {
       var h = window.location.hash;
       if (!h.includes("type=recovery")) return null;
       var m = h.match(/access_token=([^&#&]+)/);
       return m ? decodeURIComponent(m[1]) : null;
     }),
-    _useState610 = _slicedToArray(_useState609, 1),
-    recoveryToken = _useState610[0];
-  var _useState611 = useState(function () {
+    _useState612 = _slicedToArray(_useState611, 1),
+    recoveryToken = _useState612[0];
+  var _useState613 = useState(function () {
       var h = window.location.hash;
       if (!h.includes("access_token=")) return null;
       if (h.includes("type=recovery")) return null;
@@ -24833,125 +24882,125 @@ function App() {
         refresh: rt ? decodeURIComponent(rt[1]) : ""
       };
     }),
-    _useState612 = _slicedToArray(_useState611, 1),
-    magicToken = _useState612[0];
-  var _useState613 = useState(null),
-    _useState614 = _slicedToArray(_useState613, 2),
-    token = _useState614[0],
-    setToken = _useState614[1];
+    _useState614 = _slicedToArray(_useState613, 1),
+    magicToken = _useState614[0];
   var _useState615 = useState(null),
     _useState616 = _slicedToArray(_useState615, 2),
-    myUserId = _useState616[0],
-    setMyUserId = _useState616[1];
+    token = _useState616[0],
+    setToken = _useState616[1];
   var _useState617 = useState(null),
     _useState618 = _slicedToArray(_useState617, 2),
-    profile = _useState618[0],
-    setProfile = _useState618[1];
-  var _useState619 = useState([]),
+    myUserId = _useState618[0],
+    setMyUserId = _useState618[1];
+  var _useState619 = useState(null),
     _useState620 = _slicedToArray(_useState619, 2),
-    teams = _useState620[0],
-    setTeams = _useState620[1];
+    profile = _useState620[0],
+    setProfile = _useState620[1];
   var _useState621 = useState([]),
     _useState622 = _slicedToArray(_useState621, 2),
-    members = _useState622[0],
-    setMembers = _useState622[1];
+    teams = _useState622[0],
+    setTeams = _useState622[1];
   var _useState623 = useState([]),
     _useState624 = _slicedToArray(_useState623, 2),
-    fineTypes = _useState624[0],
-    setFineTypes = _useState624[1];
+    members = _useState624[0],
+    setMembers = _useState624[1];
   var _useState625 = useState([]),
     _useState626 = _slicedToArray(_useState625, 2),
-    fines = _useState626[0],
-    setFines = _useState626[1];
+    fineTypes = _useState626[0],
+    setFineTypes = _useState626[1];
   var _useState627 = useState([]),
     _useState628 = _slicedToArray(_useState627, 2),
-    cards = _useState628[0],
-    setCards = _useState628[1];
-  var _useState629 = useState(null),
+    fines = _useState628[0],
+    setFines = _useState628[1];
+  var _useState629 = useState([]),
     _useState630 = _slicedToArray(_useState629, 2),
-    editingCard = _useState630[0],
-    setEditingCard = _useState630[1];
-  var _useState631 = useState([]),
+    cards = _useState630[0],
+    setCards = _useState630[1];
+  var _useState631 = useState(null),
     _useState632 = _slicedToArray(_useState631, 2),
-    expenses = _useState632[0],
-    setExpenses = _useState632[1];
+    editingCard = _useState632[0],
+    setEditingCard = _useState632[1];
   var _useState633 = useState([]),
     _useState634 = _slicedToArray(_useState633, 2),
-    trainings = _useState634[0],
-    setTrainings = _useState634[1];
+    expenses = _useState634[0],
+    setExpenses = _useState634[1];
   var _useState635 = useState([]),
     _useState636 = _slicedToArray(_useState635, 2),
-    absences = _useState636[0],
-    setAbsences = _useState636[1];
-  var _useState637 = useState({}),
+    trainings = _useState636[0],
+    setTrainings = _useState636[1];
+  var _useState637 = useState([]),
     _useState638 = _slicedToArray(_useState637, 2),
-    presences = _useState638[0],
-    setPresences = _useState638[1];
-  var _useState639 = useState([]),
+    absences = _useState638[0],
+    setAbsences = _useState638[1];
+  var _useState639 = useState({}),
     _useState640 = _slicedToArray(_useState639, 2),
-    loadWarn = _useState640[0],
-    setLoadWarn = _useState640[1];
-  var loadSeq = React.useRef(0);
-  var _useState641 = useState(null),
+    presences = _useState640[0],
+    setPresences = _useState640[1];
+  var _useState641 = useState([]),
     _useState642 = _slicedToArray(_useState641, 2),
-    pushIssue = _useState642[0],
-    setPushIssue = _useState642[1];
+    loadWarn = _useState642[0],
+    setLoadWarn = _useState642[1];
+  var loadSeq = React.useRef(0);
   var _useState643 = useState(null),
     _useState644 = _slicedToArray(_useState643, 2),
-    teamId = _useState644[0],
-    setTeamId = _useState644[1];
-  var _useState645 = useState("home"),
+    pushIssue = _useState644[0],
+    setPushIssue = _useState644[1];
+  var _useState645 = useState(null),
     _useState646 = _slicedToArray(_useState645, 2),
-    tab = _useState646[0],
-    setTab = _useState646[1];
-  var _useState647 = useState(null),
+    teamId = _useState646[0],
+    setTeamId = _useState646[1];
+  var _useState647 = useState("home"),
     _useState648 = _slicedToArray(_useState647, 2),
-    sub = _useState648[0],
-    setSub = _useState648[1];
+    tab = _useState648[0],
+    setTab = _useState648[1];
   var _useState649 = useState(null),
     _useState650 = _slicedToArray(_useState649, 2),
-    modal = _useState650[0],
-    setModal = _useState650[1];
+    sub = _useState650[0],
+    setSub = _useState650[1];
   var _useState651 = useState(null),
     _useState652 = _slicedToArray(_useState651, 2),
-    editingFine = _useState652[0],
-    setEditingFine = _useState652[1];
+    modal = _useState652[0],
+    setModal = _useState652[1];
   var _useState653 = useState(null),
     _useState654 = _slicedToArray(_useState653, 2),
-    treinosModal = _useState654[0],
-    setTreinosModal = _useState654[1];
-  var _useState655 = useState(false),
+    editingFine = _useState654[0],
+    setEditingFine = _useState654[1];
+  var _useState655 = useState(null),
     _useState656 = _slicedToArray(_useState655, 2),
-    loading = _useState656[0],
-    setLoading = _useState656[1];
+    treinosModal = _useState656[0],
+    setTreinosModal = _useState656[1];
   var _useState657 = useState(false),
     _useState658 = _slicedToArray(_useState657, 2),
-    appReady = _useState658[0],
-    setAppReady = _useState658[1];
+    loading = _useState658[0],
+    setLoading = _useState658[1];
   var _useState659 = useState(false),
     _useState660 = _slicedToArray(_useState659, 2),
-    refreshing = _useState660[0],
-    setRefreshing = _useState660[1];
-  var _useState661 = useState(null),
+    appReady = _useState660[0],
+    setAppReady = _useState660[1];
+  var _useState661 = useState(false),
     _useState662 = _slicedToArray(_useState661, 2),
-    authError = _useState662[0],
-    setAuthError = _useState662[1];
-  var _useState663 = useState(false),
+    refreshing = _useState662[0],
+    setRefreshing = _useState662[1];
+  var _useState663 = useState(null),
     _useState664 = _slicedToArray(_useState663, 2),
-    adminView = _useState664[0],
-    setAdminView = _useState664[1];
-  var _useState665 = useState(null),
+    authError = _useState664[0],
+    setAuthError = _useState664[1];
+  var _useState665 = useState(false),
     _useState666 = _slicedToArray(_useState665, 2),
-    adminErr = _useState666[0],
-    setAdminErr = _useState666[1];
+    adminView = _useState666[0],
+    setAdminView = _useState666[1];
   var _useState667 = useState(null),
     _useState668 = _slicedToArray(_useState667, 2),
-    adminStart = _useState668[0],
-    setAdminStart = _useState668[1];
+    adminErr = _useState668[0],
+    setAdminErr = _useState668[1];
   var _useState669 = useState(null),
     _useState670 = _slicedToArray(_useState669, 2),
-    adminTeamsCache = _useState670[0],
-    setAdminTeamsCache = _useState670[1];
+    adminStart = _useState670[0],
+    setAdminStart = _useState670[1];
+  var _useState671 = useState(null),
+    _useState672 = _slicedToArray(_useState671, 2),
+    adminTeamsCache = _useState672[0],
+    setAdminTeamsCache = _useState672[1];
   var roHistoryRef = React.useRef(false);
   var ignorePopRef = React.useRef(0);
   var exitRoRef = React.useRef(null);
@@ -25741,6 +25790,7 @@ function App() {
           case 3:
             ss = sessFromAuth(d);
             if (ss) sessWrite(ss);
+            lastEmailSet(email);
             setToken(tok);
             setMyUserId(uid);
             _context97.n = 4;
@@ -27422,10 +27472,10 @@ function App() {
       }, _callee130, null, [[1, 8]]);
     })));
   };
-  var _useState671 = useState(null),
-    _useState672 = _slicedToArray(_useState671, 2),
-    teamError = _useState672[0],
-    setTeamError = _useState672[1];
+  var _useState673 = useState(null),
+    _useState674 = _slicedToArray(_useState673, 2),
+    teamError = _useState674[0],
+    setTeamError = _useState674[1];
   var createTeam = function () {
     var _ref331 = _asyncToGenerator(_regenerator().m(function _callee131(d) {
       var criada, nome, issue, tid, invCode, sr, se, tr, newTeam, msg, _t168;
@@ -27656,32 +27706,32 @@ function App() {
       return _ref333.apply(this, arguments);
     };
   }();
-  var _useState673 = useState(null),
-    _useState674 = _slicedToArray(_useState673, 2),
-    myClaims = _useState674[0],
-    setMyClaims = _useState674[1];
-  var _useState675 = useState({}),
+  var _useState675 = useState(null),
     _useState676 = _slicedToArray(_useState675, 2),
-    claimCounts = _useState676[0],
-    setClaimCounts = _useState676[1];
-  var _useState677 = useState(null),
+    myClaims = _useState676[0],
+    setMyClaims = _useState676[1];
+  var _useState677 = useState({}),
     _useState678 = _slicedToArray(_useState677, 2),
-    adminTeamIds = _useState678[0],
-    setAdminTeamIds = _useState678[1];
-  var _useState679 = useState(false),
+    claimCounts = _useState678[0],
+    setClaimCounts = _useState678[1];
+  var _useState679 = useState(null),
     _useState680 = _slicedToArray(_useState679, 2),
-    claimsWarn = _useState680[0],
-    setClaimsWarn = _useState680[1];
+    adminTeamIds = _useState680[0],
+    setAdminTeamIds = _useState680[1];
+  var _useState681 = useState(false),
+    _useState682 = _slicedToArray(_useState681, 2),
+    claimsWarn = _useState682[0],
+    setClaimsWarn = _useState682[1];
   var teamsRef = React.useRef(teams);
   teamsRef.current = teams;
   var handledApprovedRef = React.useRef(new Set());
   var claimsTotal = Object.values(claimCounts).reduce(function (a, n) {
     return a + (Number(n) || 0);
   }, 0);
-  var _useState681 = useState({}),
-    _useState682 = _slicedToArray(_useState681, 2),
-    joinLists = _useState682[0],
-    setJoinLists = _useState682[1];
+  var _useState683 = useState({}),
+    _useState684 = _slicedToArray(_useState683, 2),
+    joinLists = _useState684[0],
+    setJoinLists = _useState684[1];
   var adminIdsRef = React.useRef(new Set());
   var joinFnMissing = React.useRef(false);
   var joinCounts = {};
@@ -28191,13 +28241,13 @@ function App() {
       return _ref345.apply(this, arguments);
     };
   }();
-  var _useState683 = useState(function () {
+  var _useState685 = useState(function () {
       var p = new URLSearchParams(window.location.search);
       return p.get('invite') || null;
     }),
-    _useState684 = _slicedToArray(_useState683, 2),
-    pendingInvite = _useState684[0],
-    setPendingInvite = _useState684[1];
+    _useState686 = _slicedToArray(_useState685, 2),
+    pendingInvite = _useState686[0],
+    setPendingInvite = _useState686[1];
   useEffect(function () {
     if (!appReady || !pendingInvite) return;
     var alreadyIn = teams.find(function (t) {
@@ -28401,10 +28451,10 @@ function App() {
       checkPush(token, myUserId, false);
     }
   }, [appReady, token, myUserId]);
-  var _useState685 = useState(null),
-    _useState686 = _slicedToArray(_useState685, 2),
-    toast = _useState686[0],
-    setToast = _useState686[1];
+  var _useState687 = useState(null),
+    _useState688 = _slicedToArray(_useState687, 2),
+    toast = _useState688[0],
+    setToast = _useState688[1];
   var showToast = function showToast(msg) {
     var color = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : T.navy;
     setToast({
@@ -28599,26 +28649,26 @@ function App() {
       setAuthError(errPt(e));
     });
   }, [magicToken]);
-  var _useState687 = useState(function () {
+  var _useState689 = useState(function () {
       return recoveryToken || magicToken || !sessNewest() ? "none" : "restoring";
     }),
-    _useState688 = _slicedToArray(_useState687, 2),
-    sessState = _useState688[0],
-    setSessState = _useState688[1];
-  var _useState689 = useState(false),
     _useState690 = _slicedToArray(_useState689, 2),
-    sessBusy = _useState690[0],
-    setSessBusy = _useState690[1];
+    sessState = _useState690[0],
+    setSessState = _useState690[1];
+  var _useState691 = useState(false),
+    _useState692 = _slicedToArray(_useState691, 2),
+    sessBusy = _useState692[0],
+    setSessBusy = _useState692[1];
   var tokenRef = React.useRef(null);
   tokenRef.current = token;
-  var _useState691 = useState(null),
-    _useState692 = _slicedToArray(_useState691, 2),
-    appStatus = _useState692[0],
-    setAppStatus = _useState692[1];
-  var _useState693 = useState(false),
+  var _useState693 = useState(null),
     _useState694 = _slicedToArray(_useState693, 2),
-    rsvpFechado = _useState694[0],
-    setRsvpFechado = _useState694[1];
+    appStatus = _useState694[0],
+    setAppStatus = _useState694[1];
+  var _useState695 = useState(false),
+    _useState696 = _slicedToArray(_useState695, 2),
+    rsvpFechado = _useState696[0],
+    setRsvpFechado = _useState696[1];
   var statusAt = React.useRef(0),
     statusSeq = React.useRef(0);
   var loadStatus = useCallback(function () {

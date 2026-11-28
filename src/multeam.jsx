@@ -6108,8 +6108,13 @@ const MemberDetailScreen = ({ member, team, fines, onBack, onTogglePaid, onDelet
 };
 
 // ── LOGIN ─────────────────────────────────────────────────────
+// Último email usado neste aparelho (só localStorage; nada no código). Falhas (modo privado, armazenamento bloqueado) ficam em silêncio.
+const LAST_EMAIL_KEY = "multeam.ultimoEmail";
+const lastEmailGet = () => { try { const v = window.localStorage.getItem(LAST_EMAIL_KEY); return (typeof v === "string" && v.length <= 254 && v.includes("@")) ? v : ""; } catch(e) { return ""; } };
+const lastEmailSet = (v) => { try { const e = String(v || "").trim(); if (e && e.length <= 254 && e.includes("@")) window.localStorage.setItem(LAST_EMAIL_KEY, e); } catch(e) {} };
+const lastEmailClear = () => { try { window.localStorage.removeItem(LAST_EMAIL_KEY); } catch(e) {} };
 const LoginScreen = ({ onLogin }) => {
-  const [email, setEmail] = useState("patricio@multeam.app");
+  const [email, setEmail] = useState("");
   const [pass, setPass] = useState("••••••••");
   const inp = { width:"100%", padding:"14px 16px", borderRadius:14, border:"none", background:"rgba(255,255,255,0.12)", color:"#fff", fontSize:16, marginBottom:12, boxSizing:"border-box", outline:"none", fontFamily:"inherit" };
   return (
@@ -6170,7 +6175,8 @@ const ResetPasswordScreen = ({ accessToken, onDone }) => {
 // ── AUTH SCREEN ───────────────────────────────────────────────
 const AuthScreen = ({ onLogin, onRegister, error, loading, appStatus }) => {
   const [mode, setMode] = useState("login");
-  const [email, setEmail] = useState(""); const [pass, setPass] = useState(""); const [name, setName] = useState("");
+  const [lembrado, setLembrado] = useState(() => lastEmailGet());
+  const [email, setEmail] = useState(() => lastEmailGet()); const [pass, setPass] = useState(""); const [name, setName] = useState("");
   const [showPass, setShowPass] = useState(false);
   const inp = { width:"100%", padding:"14px 16px", borderRadius:14, border:"none", background:"rgba(255,255,255,0.12)", color:"#fff", fontSize:16, marginBottom:12, boxSizing:"border-box", outline:"none", fontFamily:"inherit" };
   return (
@@ -6195,6 +6201,7 @@ const AuthScreen = ({ onLogin, onRegister, error, loading, appStatus }) => {
         </div>
         {mode==="register" && <input style={inp} placeholder="Nome completo" value={name} onChange={e=>setName(e.target.value)} />}
         <input style={inp} type="email" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} />
+        {mode==="login" && lembrado && <button type="button" data-esquecer-email onClick={()=>{ lastEmailClear(); setLembrado(""); setEmail(""); }} style={{ display:"block", margin:"-6px 0 8px auto", minHeight:44, padding:"0 8px", background:"none", border:"none", color:"rgba(255,255,255,0.7)", fontSize:13, textDecoration:"underline", cursor:"pointer", fontFamily:"inherit" }}>Esquecer o email neste aparelho</button>}
         <div style={{ position:"relative", marginBottom:12 }}>
           <input style={{ ...inp, marginBottom:0, paddingRight:50 }} type={showPass?"text":"password"} placeholder="Password" value={pass} onChange={e=>setPass(e.target.value)} />
           <button onClick={()=>setShowPass(p=>!p)} style={{ position:"absolute", right:14, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", color:"rgba(255,255,255,0.55)", fontSize:20, cursor:"pointer", padding:4 }}>
@@ -6818,6 +6825,7 @@ export default function App() {
       const uid = d.user?.id;
       if (!tok || !uid) throw new Error(d.error_description || d.msg || 'Email ou password incorretos');
       const ss = sessFromAuth(d); if (ss) sessWrite(ss); // sessão persistente
+      lastEmailSet(email); // lembra o último email neste aparelho
       setToken(tok); setMyUserId(uid); await initApp(tok, uid);
     } catch(e) { setAuthError(errPt(e)); setLoading(false); }
   };
