@@ -2678,22 +2678,55 @@ const MotivarPartilha = ({ tipo, periodo, nome, proprio, compacto }) => {
     </div>
   );
 };
-const MotivarCard = ({ team, token, isAdmin }) => {
+// Estado do cartão Motivar (fica na página inicial para a faixa e o cartão usarem os mesmos dados)
+const useMotivarResumo = (team, token) => {
   const [d, setD] = React.useState(null);
-  const [verHist, setVerHist] = React.useState(false);
-  const [erro, setErro] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
-  const [verArq, setVerArq] = React.useState(false);
   const [rev, setRev] = React.useState(0);
   React.useEffect(() => {
     let vivo = true;
-    if (rev === 0) { setD(null); setVerHist(false); setErro(""); setVerArq(false); }
+    if (rev === 0) setD(null);
     if (!token || !team || !team.id) return undefined;
     rpcCall("motivar_resumo", { p_team_id: team.id }, token).then(j => { if (vivo) setD(motivarClean(j)); }).catch(() => { if (vivo && rev === 0) setD(null); });
     return () => { vivo = false; };
   }, [team && team.id, token, rev]);
+  return [d, setD, React.useCallback(() => setRev(r => r + 1), [])];
+};
+// Faixa de UMA linha, só para a equipa que ganhou a semana/o mês (empate = as duas), logo por baixo do próximo treino.
+// "Partilhar" abre os três botões na própria faixa; nunca há caixas extra.
+const MotivarFaixa = ({ d, team }) => {
+  const [aberta, setAberta] = React.useState(false);
+  React.useEffect(() => { setAberta(false); }, [team && team.id]);
+  if (!d) return null;
+  const sem = !!(d.minha && d.minha.posicao === 1 && d.iso);
+  const mes = !!(d.minhaMes && d.minhaMes.posicao === 1);
+  if (!sem && !mes) return null;
+  const tipo = mes ? "mes" : "semana";
+  const rotulo = mes ? "Equipa do mês" : "Equipa da semana"; // se ganhou as duas, a faixa mostra o mês (a semana fica no "Ver mais")
+  const nome = (d.mostrarNome === true && team && team.name) ? String(team.name) : null;
+  return (
+    <div data-motivar-faixa={tipo} style={{ margin:"0 0 14px", padding:"2px 8px 2px 12px", background:"#FFF8E1", border:"1.5px solid #F2D675", borderRadius:12 }}>
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:6, minHeight:44 }}>
+        <span data-motivar-faixa-txt style={{ fontSize:12, fontWeight:800, color:T.navy, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", minWidth:0 }}>🏆 {rotulo} · multeam.ch</span>
+        <button type="button" data-motivar-faixa-btn aria-expanded={aberta} onClick={() => setAberta(v => !v)} style={{ minHeight:44, minWidth:44, padding:"0 10px", borderRadius:22, border:`1.5px solid ${T.border}`, background:T.card, color:T.navy, fontSize:12, fontWeight:800, cursor:"pointer", fontFamily:"inherit", flexShrink:0 }}>Partilhar</button>
+      </div>
+      {aberta && <MotivarPartilha tipo={tipo} periodo={mes ? motivarMesNome(d.minhaMes.mes) : `Semana ${d.iso}`} nome={nome} proprio={true} />}
+    </div>
+  );
+};
+// Cartão da página inicial: no máximo 2 linhas (vencedores e a posição da própria equipa) e "Ver mais".
+// "Ver mais" abre um ecrã à parte com o histórico, o arquivo, o interruptor do nome e (só super admin) ocultar/repor.
+const MotivarCard = ({ d, setD, recarregar, team, token, isAdmin }) => {
+  const [verMais, setVerMais] = React.useState(false);
+  const [verHist, setVerHist] = React.useState(false);
+  const [erro, setErro] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [verArq, setVerArq] = React.useState(false);
+  React.useEffect(() => { setVerMais(false); setVerHist(false); setErro(""); setVerArq(false); }, [team && team.id]);
   if (!d) return null;
   const nomes = d.vencedores.map(v => v.anonimo || !v.nome ? "Equipa anónima" : v.nome).join(" · ");
+  const linha1 = [d.vencedores.length > 0 ? `${d.iso ? `Semana ${d.iso}: ` : ""}${nomes}` : "", d.mesVencedores.length > 0 ? `Mês de ${motivarMesNome(d.mes)}: ${motivarNomes(d.mesVencedores)}` : ""].filter(Boolean).join(" · ");
+  const pos = (x, quando) => x ? `${x.posicao <= 3 ? motivarMedal(x.posicao) + " " : ""}${x.posicao}.º ${quando}${x.empate ? " (empate)" : ""}` : "";
+  const linha2 = [pos(d.minha, "na semana"), pos(d.minhaMes, "no mês")].filter(Boolean).join(" · ");
   const mudarNome = async () => {
     if (busy || d.mostrarNome === null) return;
     const novo = !d.mostrarNome;
@@ -2703,7 +2736,18 @@ const MotivarCard = ({ team, token, isAdmin }) => {
     setBusy(false);
   };
   return (
-    <div data-motivar style={{ marginBottom:12, background:T.card, border:`1.5px solid ${T.border}`, borderRadius:14, padding:"12px 14px" }}>
+    <>
+      <div data-motivar style={{ marginBottom:12, background:T.card, border:`1.5px solid ${T.border}`, borderRadius:14, padding:"10px 14px 2px" }}>
+        {linha1 && <p data-motivar-linha1 style={{ margin:"0 0 4px", fontSize:14, fontWeight:800, color:T.navy, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>🏆 {linha1}</p>}
+        {linha2 && <p data-motivar-linha2 style={{ margin:"0 0 2px", fontSize:14, fontWeight:700, color:T.text, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>A tua equipa: {linha2}</p>}
+        <button type="button" data-motivar-mais-btn onClick={() => setVerMais(true)} style={{ display:"block", minHeight:44, background:"none", border:"none", padding:"0 2px", color:T.sub, fontSize:13, fontWeight:700, textDecoration:"underline", cursor:"pointer", fontFamily:"inherit" }}>Ver mais</button>
+      </div>
+      {verMais && (
+        <div data-motivar-mais role="dialog" aria-label="Motivar equipas" style={{ position:"fixed", inset:0, zIndex:600, background:T.bg, overflowY:"auto", padding:"12px 16px 40px" }}>
+          <div style={{ maxWidth:560, margin:"0 auto" }}>
+            <button type="button" data-motivar-voltar onClick={() => setVerMais(false)} style={{ minHeight:44, minWidth:44, padding:"0 14px 0 8px", background:"none", border:"none", color:T.navy, fontSize:15, fontWeight:800, cursor:"pointer", fontFamily:"inherit" }}>← Voltar</button>
+            <h2 style={{ margin:"4px 0 12px", fontSize:20, fontWeight:900, color:T.navy }}>🏆 Motivar equipas</h2>
+            <div style={{ background:T.card, border:`1.5px solid ${T.border}`, borderRadius:14, padding:"12px 14px" }}>
       {d.minha && d.minha.posicao === 1 && d.iso && (
         <div data-motivar-banner="semana" style={{ margin:"0 0 8px", padding:"8px 10px", background:"#FFF8E1", border:"1.5px solid #F2D675", borderRadius:10 }}>
           <p style={{ margin:"0 0 2px", fontSize:14, fontWeight:800, color:T.navy }}>🏆 Equipa da semana · multeam.ch</p>
@@ -2719,9 +2763,6 @@ const MotivarCard = ({ team, token, isAdmin }) => {
       {d.vencedores.length > 0 && (
         <p data-motivar-vencedor style={{ margin:"0 0 6px", fontSize:14, fontWeight:800, color:T.navy, overflowWrap:"anywhere" }}>🏆 {d.iso ? `Semana ${d.iso}: ` : ""}{nomes}</p>
       )}
-      {d.vencedores.length > 0 && d.iso && (
-        <MotivarPartilha tipo="semana" periodo={`Semana ${d.iso}`} nome={d.vencedores.some(v => v.anonimo || !v.nome) ? null : d.vencedores.map(v => v.nome).join(" e ")} proprio={false} compacto />
-      )}
       {d.minha && (
         <p data-motivar-minha style={{ margin:"0 0 6px", fontSize:14, fontWeight:700, color:T.text }}>
           {d.minha.posicao <= 3 && <span style={{ fontSize:20 }}>{motivarMedal(d.minha.posicao)} </span>}
@@ -2730,9 +2771,6 @@ const MotivarCard = ({ team, token, isAdmin }) => {
       )}
       {d.mesVencedores.length > 0 && (
         <p data-motivar-mes-vencedor style={{ margin:"0 0 6px", fontSize:14, fontWeight:800, color:T.navy, overflowWrap:"anywhere" }}>🏆 Mês de {motivarMesNome(d.mes)}: {motivarNomes(d.mesVencedores)}</p>
-      )}
-      {d.mesVencedores.length > 0 && (
-        <MotivarPartilha tipo="mes" periodo={motivarMesNome(d.mes)} nome={d.mesVencedores.some(v => v.anonimo || !v.nome) ? null : d.mesVencedores.map(v => v.nome).join(" e ")} proprio={false} compacto />
       )}
       {d.minhaMes && (
         <p data-motivar-mes-minha style={{ margin:"0 0 6px", fontSize:14, fontWeight:700, color:T.text }}>
@@ -2758,7 +2796,7 @@ const MotivarCard = ({ team, token, isAdmin }) => {
       <button type="button" data-motivar-arq-btn onClick={() => setVerArq(v => !v)} style={{ display:"block", minHeight:44, background:"none", border:"none", padding:"0 2px", color:T.sub, fontSize:13, fontWeight:700, textDecoration:"underline", cursor:"pointer", fontFamily:"inherit" }}>
         {verArq ? "Esconder o arquivo dos vencedores" : "Ver o arquivo dos vencedores"}
       </button>
-      {verArq && <MotivarArquivo token={token} onChanged={() => setRev(r => r + 1)} />}
+      {verArq && <MotivarArquivo token={token} onChanged={() => recarregar()} />}
       {isAdmin && d.mostrarNome !== null && (
         <label data-motivar-nome style={{ display:"flex", alignItems:"center", gap:10, minHeight:44, marginTop:6, fontSize:13, color:T.text, cursor:"pointer" }}>
           <input type="checkbox" checked={d.mostrarNome} disabled={busy} onChange={mudarNome} style={{ width:20, height:20 }} />
@@ -2766,7 +2804,11 @@ const MotivarCard = ({ team, token, isAdmin }) => {
         </label>
       )}
       {erro && <p data-motivar-erro style={{ margin:"4px 0 0", fontSize:12, color:T.brand }}>{erro}</p>}
-    </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, expenses, trainings, isAdmin, onAddFine, onSelectMember, fineTypes, presences, myMember, onSetPresence }) => {
@@ -2775,6 +2817,7 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
   const [showTabela, setShowTabela] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false); // lista de devedores: estado no topo (um hook dentro de um 'return null' condicional rebentava o ecrã quando surgia a primeira multa por pagar)
   const fc = useForecast(team, trainings.filter(t=>t.teamId===team.id));
+  const [motD, setMotD, motRecarregar] = useMotivarResumo(team, motivarToken);
   const collected = tf.filter(f=>f.paid).reduce((s,f)=>s+f.amount,0);
   const pending = tf.filter(f=>!f.paid).reduce((s,f)=>s+f.amount,0);
   const spent = expenses.filter(e=>e.teamId===team.id).reduce((s,e)=>s+Math.abs(e.amount),0);
@@ -2830,6 +2873,7 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
           </div>
         );
       })()}
+      <MotivarFaixa d={motD} team={team} />
       {isAdmin && (
         <button onClick={onAddFine} style={{ width:"100%", background:"#C62828", color:"#fff", border:"none", borderRadius:14, padding:"15px", fontSize:16, fontWeight:800, cursor:"pointer", marginBottom:10, fontFamily:"inherit" }}>🟥 Atribuir multa</button>
       )}
@@ -2837,7 +2881,42 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
         📋 Tabela de multas & devedores
       </button>
       {showTabela && <TabelaMultasModal team={team} fineTypes={fineTypes||[]} fines={fines} members={members} onClose={()=>setShowTabela(false)} />}
-      <MotivarCard team={team} token={motivarToken} isAdmin={isAdmin} />
+
+      {/* Devedores */}
+      {(() => {
+        const tm = members.filter(m=>m.teamId===team.id);
+        const devedores = tm.map(m => ({
+          ...m,
+          unpaid: tf.filter(f=>f.memberId===m.id&&!f.paid).reduce((s,f)=>s+f.amount,0),
+          fines: tf.filter(f=>f.memberId===m.id&&!f.paid)
+        })).filter(m=>m.unpaid>0).sort((a,b)=>b.unpaid-a.unpaid);
+        if (!devedores.length) return null;
+        const visible = showAll ? devedores : devedores.slice(0, 3);
+        const hidden = devedores.length - 3;
+        return (
+          <div style={{ marginBottom:18 }}>
+            <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:8, marginBottom:12, padding:"10px 14px", background:`${T.brand}10`, borderRadius:12 }}>
+              <span style={{ fontSize:18 }}>🚨</span>
+              <p style={{ margin:0, fontSize:13, fontWeight:800, color:T.brand, textTransform:"uppercase", letterSpacing:1.5 }}>Devedores</p>
+            </div>
+            {visible.map((m,i) => (
+              <DevedorCard key={m.id} member={m} isTop={i===0} color={team.color} onOpen={()=>onSelectMember&&onSelectMember(m)} />
+            ))}
+            {!showAll && hidden > 0 && (
+              <button onClick={() => setShowAll(true)} style={{ width:"100%", background:T.card, border:`1px solid ${T.border}`, borderRadius:12, padding:"11px", fontSize:13, fontWeight:700, cursor:"pointer", color:T.sub, fontFamily:"inherit" }}>
+                +{hidden} devedor{hidden!==1?"es":""} — ver todos
+              </button>
+            )}
+            {showAll && devedores.length > 3 && (
+              <button onClick={() => setShowAll(false)} style={{ width:"100%", background:"transparent", border:"none", padding:"8px", fontSize:12, cursor:"pointer", color:T.sub, fontFamily:"inherit" }}>
+                ▲ Mostrar menos
+              </button>
+            )}
+          </div>
+        );
+      })()}
+
+      <MotivarCard d={motD} setD={setMotD} recarregar={motRecarregar} team={team} token={motivarToken} isAdmin={isAdmin} />
 
       {/* Aniversariantes do mês */}
       {(() => {
@@ -2872,40 +2951,6 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
                 );
               })}
             </div>
-          </div>
-        );
-      })()}
-
-      {/* Devedores */}
-      {(() => {
-        const tm = members.filter(m=>m.teamId===team.id);
-        const devedores = tm.map(m => ({
-          ...m,
-          unpaid: tf.filter(f=>f.memberId===m.id&&!f.paid).reduce((s,f)=>s+f.amount,0),
-          fines: tf.filter(f=>f.memberId===m.id&&!f.paid)
-        })).filter(m=>m.unpaid>0).sort((a,b)=>b.unpaid-a.unpaid);
-        if (!devedores.length) return null;
-        const visible = showAll ? devedores : devedores.slice(0, 3);
-        const hidden = devedores.length - 3;
-        return (
-          <div style={{ marginBottom:18 }}>
-            <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:8, marginBottom:12, padding:"10px 14px", background:`${T.brand}10`, borderRadius:12 }}>
-              <span style={{ fontSize:18 }}>🚨</span>
-              <p style={{ margin:0, fontSize:13, fontWeight:800, color:T.brand, textTransform:"uppercase", letterSpacing:1.5 }}>Devedores</p>
-            </div>
-            {visible.map((m,i) => (
-              <DevedorCard key={m.id} member={m} isTop={i===0} color={team.color} onOpen={()=>onSelectMember&&onSelectMember(m)} />
-            ))}
-            {!showAll && hidden > 0 && (
-              <button onClick={() => setShowAll(true)} style={{ width:"100%", background:T.card, border:`1px solid ${T.border}`, borderRadius:12, padding:"11px", fontSize:13, fontWeight:700, cursor:"pointer", color:T.sub, fontFamily:"inherit" }}>
-                +{hidden} devedor{hidden!==1?"es":""} — ver todos
-              </button>
-            )}
-            {showAll && devedores.length > 3 && (
-              <button onClick={() => setShowAll(false)} style={{ width:"100%", background:"transparent", border:"none", padding:"8px", fontSize:12, cursor:"pointer", color:T.sub, fontFamily:"inherit" }}>
-                ▲ Mostrar menos
-              </button>
-            )}
           </div>
         );
       })()}
