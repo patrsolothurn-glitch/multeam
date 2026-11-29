@@ -9552,42 +9552,18 @@ var MotivarPartilha = function MotivarPartilha(_ref109) {
     }
   }, msg));
 };
-var MotivarCard = function MotivarCard(_ref111) {
-  var team = _ref111.team,
-    token = _ref111.token,
-    isAdmin = _ref111.isAdmin;
+var useMotivarResumo = function useMotivarResumo(team, token) {
   var _React$useState17 = React.useState(null),
     _React$useState18 = _slicedToArray(_React$useState17, 2),
     d = _React$useState18[0],
     setD = _React$useState18[1];
-  var _React$useState19 = React.useState(false),
+  var _React$useState19 = React.useState(0),
     _React$useState20 = _slicedToArray(_React$useState19, 2),
-    verHist = _React$useState20[0],
-    setVerHist = _React$useState20[1];
-  var _React$useState21 = React.useState(""),
-    _React$useState22 = _slicedToArray(_React$useState21, 2),
-    erro = _React$useState22[0],
-    setErro = _React$useState22[1];
-  var _React$useState23 = React.useState(false),
-    _React$useState24 = _slicedToArray(_React$useState23, 2),
-    busy = _React$useState24[0],
-    setBusy = _React$useState24[1];
-  var _React$useState25 = React.useState(false),
-    _React$useState26 = _slicedToArray(_React$useState25, 2),
-    verArq = _React$useState26[0],
-    setVerArq = _React$useState26[1];
-  var _React$useState27 = React.useState(0),
-    _React$useState28 = _slicedToArray(_React$useState27, 2),
-    rev = _React$useState28[0],
-    setRev = _React$useState28[1];
+    rev = _React$useState20[0],
+    setRev = _React$useState20[1];
   React.useEffect(function () {
     var vivo = true;
-    if (rev === 0) {
-      setD(null);
-      setVerHist(false);
-      setErro("");
-      setVerArq(false);
-    }
+    if (rev === 0) setD(null);
     if (!token || !team || !team.id) return undefined;
     rpcCall("motivar_resumo", {
       p_team_id: team.id
@@ -9600,12 +9576,131 @@ var MotivarCard = function MotivarCard(_ref111) {
       vivo = false;
     };
   }, [team && team.id, token, rev]);
+  return [d, setD, React.useCallback(function () {
+    return setRev(function (r) {
+      return r + 1;
+    });
+  }, [])];
+};
+var MotivarFaixa = function MotivarFaixa(_ref111) {
+  var d = _ref111.d,
+    team = _ref111.team;
+  var _React$useState21 = React.useState(false),
+    _React$useState22 = _slicedToArray(_React$useState21, 2),
+    aberta = _React$useState22[0],
+    setAberta = _React$useState22[1];
+  React.useEffect(function () {
+    setAberta(false);
+  }, [team && team.id]);
+  if (!d) return null;
+  var sem = !!(d.minha && d.minha.posicao === 1 && d.iso);
+  var mes = !!(d.minhaMes && d.minhaMes.posicao === 1);
+  if (!sem && !mes) return null;
+  var tipo = mes ? "mes" : "semana";
+  var rotulo = mes ? "Equipa do mês" : "Equipa da semana";
+  var nome = d.mostrarNome === true && team && team.name ? String(team.name) : null;
+  return React.createElement("div", {
+    "data-motivar-faixa": tipo,
+    style: {
+      margin: "0 0 14px",
+      padding: "2px 8px 2px 12px",
+      background: "#FFF8E1",
+      border: "1.5px solid #F2D675",
+      borderRadius: 12
+    }
+  }, React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 6,
+      minHeight: 44
+    }
+  }, React.createElement("span", {
+    "data-motivar-faixa-txt": true,
+    style: {
+      fontSize: 12,
+      fontWeight: 800,
+      color: T.navy,
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      minWidth: 0
+    }
+  }, "\uD83C\uDFC6 ", rotulo, " \xB7 multeam.ch"), React.createElement("button", {
+    type: "button",
+    "data-motivar-faixa-btn": true,
+    "aria-expanded": aberta,
+    onClick: function onClick() {
+      return setAberta(function (v) {
+        return !v;
+      });
+    },
+    style: {
+      minHeight: 44,
+      minWidth: 44,
+      padding: "0 10px",
+      borderRadius: 22,
+      border: "1.5px solid ".concat(T.border),
+      background: T.card,
+      color: T.navy,
+      fontSize: 12,
+      fontWeight: 800,
+      cursor: "pointer",
+      fontFamily: "inherit",
+      flexShrink: 0
+    }
+  }, "Partilhar")), aberta && React.createElement(MotivarPartilha, {
+    tipo: tipo,
+    periodo: mes ? motivarMesNome(d.minhaMes.mes) : "Semana ".concat(d.iso),
+    nome: nome,
+    proprio: true
+  }));
+};
+var MotivarCard = function MotivarCard(_ref112) {
+  var d = _ref112.d,
+    setD = _ref112.setD,
+    recarregar = _ref112.recarregar,
+    team = _ref112.team,
+    token = _ref112.token,
+    isAdmin = _ref112.isAdmin;
+  var _React$useState23 = React.useState(false),
+    _React$useState24 = _slicedToArray(_React$useState23, 2),
+    verMais = _React$useState24[0],
+    setVerMais = _React$useState24[1];
+  var _React$useState25 = React.useState(false),
+    _React$useState26 = _slicedToArray(_React$useState25, 2),
+    verHist = _React$useState26[0],
+    setVerHist = _React$useState26[1];
+  var _React$useState27 = React.useState(""),
+    _React$useState28 = _slicedToArray(_React$useState27, 2),
+    erro = _React$useState28[0],
+    setErro = _React$useState28[1];
+  var _React$useState29 = React.useState(false),
+    _React$useState30 = _slicedToArray(_React$useState29, 2),
+    busy = _React$useState30[0],
+    setBusy = _React$useState30[1];
+  var _React$useState31 = React.useState(false),
+    _React$useState32 = _slicedToArray(_React$useState31, 2),
+    verArq = _React$useState32[0],
+    setVerArq = _React$useState32[1];
+  React.useEffect(function () {
+    setVerMais(false);
+    setVerHist(false);
+    setErro("");
+    setVerArq(false);
+  }, [team && team.id]);
   if (!d) return null;
   var nomes = d.vencedores.map(function (v) {
     return v.anonimo || !v.nome ? "Equipa anónima" : v.nome;
   }).join(" · ");
+  var linha1 = [d.vencedores.length > 0 ? "".concat(d.iso ? "Semana ".concat(d.iso, ": ") : "").concat(nomes) : "", d.mesVencedores.length > 0 ? "M\xEAs de ".concat(motivarMesNome(d.mes), ": ").concat(motivarNomes(d.mesVencedores)) : ""].filter(Boolean).join(" · ");
+  var pos = function pos(x, quando) {
+    return x ? "".concat(x.posicao <= 3 ? motivarMedal(x.posicao) + " " : "").concat(x.posicao, ".\xBA ").concat(quando).concat(x.empate ? " (empate)" : "") : "";
+  };
+  var linha2 = [pos(d.minha, "na semana"), pos(d.minhaMes, "no mês")].filter(Boolean).join(" · ");
   var mudarNome = function () {
-    var _ref112 = _asyncToGenerator(_regenerator().m(function _callee46() {
+    var _ref113 = _asyncToGenerator(_regenerator().m(function _callee46() {
       var novo, _t52;
       return _regenerator().w(function (_context46) {
         while (1) switch (_context46.p = _context46.n) {
@@ -9645,13 +9740,103 @@ var MotivarCard = function MotivarCard(_ref111) {
       }, _callee46, null, [[2, 4]]);
     }));
     return function mudarNome() {
-      return _ref112.apply(this, arguments);
+      return _ref113.apply(this, arguments);
     };
   }();
-  return React.createElement("div", {
+  return React.createElement(React.Fragment, null, React.createElement("div", {
     "data-motivar": true,
     style: {
       marginBottom: 12,
+      background: T.card,
+      border: "1.5px solid ".concat(T.border),
+      borderRadius: 14,
+      padding: "10px 14px 2px"
+    }
+  }, linha1 && React.createElement("p", {
+    "data-motivar-linha1": true,
+    style: {
+      margin: "0 0 4px",
+      fontSize: 14,
+      fontWeight: 800,
+      color: T.navy,
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis"
+    }
+  }, "\uD83C\uDFC6 ", linha1), linha2 && React.createElement("p", {
+    "data-motivar-linha2": true,
+    style: {
+      margin: "0 0 2px",
+      fontSize: 14,
+      fontWeight: 700,
+      color: T.text,
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis"
+    }
+  }, "A tua equipa: ", linha2), React.createElement("button", {
+    type: "button",
+    "data-motivar-mais-btn": true,
+    onClick: function onClick() {
+      return setVerMais(true);
+    },
+    style: {
+      display: "block",
+      minHeight: 44,
+      background: "none",
+      border: "none",
+      padding: "0 2px",
+      color: T.sub,
+      fontSize: 13,
+      fontWeight: 700,
+      textDecoration: "underline",
+      cursor: "pointer",
+      fontFamily: "inherit"
+    }
+  }, "Ver mais")), verMais && React.createElement("div", {
+    "data-motivar-mais": true,
+    role: "dialog",
+    "aria-label": "Motivar equipas",
+    style: {
+      position: "fixed",
+      inset: 0,
+      zIndex: 600,
+      background: T.bg,
+      overflowY: "auto",
+      padding: "12px 16px 40px"
+    }
+  }, React.createElement("div", {
+    style: {
+      maxWidth: 560,
+      margin: "0 auto"
+    }
+  }, React.createElement("button", {
+    type: "button",
+    "data-motivar-voltar": true,
+    onClick: function onClick() {
+      return setVerMais(false);
+    },
+    style: {
+      minHeight: 44,
+      minWidth: 44,
+      padding: "0 14px 0 8px",
+      background: "none",
+      border: "none",
+      color: T.navy,
+      fontSize: 15,
+      fontWeight: 800,
+      cursor: "pointer",
+      fontFamily: "inherit"
+    }
+  }, "\u2190 Voltar"), React.createElement("h2", {
+    style: {
+      margin: "4px 0 12px",
+      fontSize: 20,
+      fontWeight: 900,
+      color: T.navy
+    }
+  }, "\uD83C\uDFC6 Motivar equipas"), React.createElement("div", {
+    style: {
       background: T.card,
       border: "1.5px solid ".concat(T.border),
       borderRadius: 14,
@@ -9708,17 +9893,7 @@ var MotivarCard = function MotivarCard(_ref111) {
       color: T.navy,
       overflowWrap: "anywhere"
     }
-  }, "\uD83C\uDFC6 ", d.iso ? "Semana ".concat(d.iso, ": ") : "", nomes), d.vencedores.length > 0 && d.iso && React.createElement(MotivarPartilha, {
-    tipo: "semana",
-    periodo: "Semana ".concat(d.iso),
-    nome: d.vencedores.some(function (v) {
-      return v.anonimo || !v.nome;
-    }) ? null : d.vencedores.map(function (v) {
-      return v.nome;
-    }).join(" e "),
-    proprio: false,
-    compacto: true
-  }), d.minha && React.createElement("p", {
+  }, "\uD83C\uDFC6 ", d.iso ? "Semana ".concat(d.iso, ": ") : "", nomes), d.minha && React.createElement("p", {
     "data-motivar-minha": true,
     style: {
       margin: "0 0 6px",
@@ -9739,17 +9914,7 @@ var MotivarCard = function MotivarCard(_ref111) {
       color: T.navy,
       overflowWrap: "anywhere"
     }
-  }, "\uD83C\uDFC6 M\xEAs de ", motivarMesNome(d.mes), ": ", motivarNomes(d.mesVencedores)), d.mesVencedores.length > 0 && React.createElement(MotivarPartilha, {
-    tipo: "mes",
-    periodo: motivarMesNome(d.mes),
-    nome: d.mesVencedores.some(function (v) {
-      return v.anonimo || !v.nome;
-    }) ? null : d.mesVencedores.map(function (v) {
-      return v.nome;
-    }).join(" e "),
-    proprio: false,
-    compacto: true
-  }), d.minhaMes && React.createElement("p", {
+  }, "\uD83C\uDFC6 M\xEAs de ", motivarMesNome(d.mes), ": ", motivarNomes(d.mesVencedores)), d.minhaMes && React.createElement("p", {
     "data-motivar-mes-minha": true,
     style: {
       margin: "0 0 6px",
@@ -9828,9 +9993,7 @@ var MotivarCard = function MotivarCard(_ref111) {
   }, verArq ? "Esconder o arquivo dos vencedores" : "Ver o arquivo dos vencedores"), verArq && React.createElement(MotivarArquivo, {
     token: token,
     onChanged: function onChanged() {
-      return setRev(function (r) {
-        return r + 1;
-      });
+      return recarregar();
     }
   }), isAdmin && d.mostrarNome !== null && React.createElement("label", {
     "data-motivar-nome": true,
@@ -9860,39 +10023,44 @@ var MotivarCard = function MotivarCard(_ref111) {
       fontSize: 12,
       color: T.brand
     }
-  }, erro));
+  }, erro)))));
 };
-var HomeTab = function HomeTab(_ref113) {
-  var appStatus = _ref113.appStatus,
-    motivarToken = _ref113.motivarToken,
-    noticeUserId = _ref113.noticeUserId,
-    team = _ref113.team,
-    fines = _ref113.fines,
-    members = _ref113.members,
-    expenses = _ref113.expenses,
-    trainings = _ref113.trainings,
-    isAdmin = _ref113.isAdmin,
-    onAddFine = _ref113.onAddFine,
-    onSelectMember = _ref113.onSelectMember,
-    fineTypes = _ref113.fineTypes,
-    presences = _ref113.presences,
-    myMember = _ref113.myMember,
-    onSetPresence = _ref113.onSetPresence;
+var HomeTab = function HomeTab(_ref114) {
+  var appStatus = _ref114.appStatus,
+    motivarToken = _ref114.motivarToken,
+    noticeUserId = _ref114.noticeUserId,
+    team = _ref114.team,
+    fines = _ref114.fines,
+    members = _ref114.members,
+    expenses = _ref114.expenses,
+    trainings = _ref114.trainings,
+    isAdmin = _ref114.isAdmin,
+    onAddFine = _ref114.onAddFine,
+    onSelectMember = _ref114.onSelectMember,
+    fineTypes = _ref114.fineTypes,
+    presences = _ref114.presences,
+    myMember = _ref114.myMember,
+    onSetPresence = _ref114.onSetPresence;
   var money = useMoney();
   var tf = fines.filter(function (f) {
     return f.teamId === team.id;
   });
-  var _React$useState29 = React.useState(false),
-    _React$useState30 = _slicedToArray(_React$useState29, 2),
-    showTabela = _React$useState30[0],
-    setShowTabela = _React$useState30[1];
-  var _React$useState31 = React.useState(false),
-    _React$useState32 = _slicedToArray(_React$useState31, 2),
-    showAll = _React$useState32[0],
-    setShowAll = _React$useState32[1];
+  var _React$useState33 = React.useState(false),
+    _React$useState34 = _slicedToArray(_React$useState33, 2),
+    showTabela = _React$useState34[0],
+    setShowTabela = _React$useState34[1];
+  var _React$useState35 = React.useState(false),
+    _React$useState36 = _slicedToArray(_React$useState35, 2),
+    showAll = _React$useState36[0],
+    setShowAll = _React$useState36[1];
   var fc = useForecast(team, trainings.filter(function (t) {
     return t.teamId === team.id;
   }));
+  var _useMotivarResumo = useMotivarResumo(team, motivarToken),
+    _useMotivarResumo2 = _slicedToArray(_useMotivarResumo, 3),
+    motD = _useMotivarResumo2[0],
+    setMotD = _useMotivarResumo2[1],
+    motRecarregar = _useMotivarResumo2[2];
   var collected = tf.filter(function (f) {
     return f.paid;
   }).reduce(function (s, f) {
@@ -9979,11 +10147,11 @@ var HomeTab = function HomeTab(_ref113) {
     style: {
       display: "flex"
     }
-  }, [["Recebido", "+".concat(money(collected)), "#fff"], ["Por pagar", money(pending), "#FFF4F4"], ["Despesas", "-".concat(money(spent)), "rgba(255,255,255,0.65)"]].map(function (_ref114, i, arr) {
-    var _ref115 = _slicedToArray(_ref114, 3),
-      l = _ref115[0],
-      v = _ref115[1],
-      c = _ref115[2];
+  }, [["Recebido", "+".concat(money(collected)), "#fff"], ["Por pagar", money(pending), "#FFF4F4"], ["Despesas", "-".concat(money(spent)), "rgba(255,255,255,0.65)"]].map(function (_ref115, i, arr) {
+    var _ref116 = _slicedToArray(_ref115, 3),
+      l = _ref116[0],
+      v = _ref116[1],
+      c = _ref116[2];
     return React.createElement("div", {
       key: i,
       style: {
@@ -10076,7 +10244,10 @@ var HomeTab = function HomeTab(_ref113) {
         flex: 1
       }
     }, "Vais?"), btn("✓ Sim", T.green, "present"), btn("✗ Não", "#C94F00", "absent")));
-  }(), isAdmin && React.createElement("button", {
+  }(), React.createElement(MotivarFaixa, {
+    d: motD,
+    team: team
+  }), isAdmin && React.createElement("button", {
     onClick: onAddFine,
     style: {
       width: "100%",
@@ -10121,7 +10292,102 @@ var HomeTab = function HomeTab(_ref113) {
     onClose: function onClose() {
       return setShowTabela(false);
     }
-  }), React.createElement(MotivarCard, {
+  }), function () {
+    var tm = members.filter(function (m) {
+      return m.teamId === team.id;
+    });
+    var devedores = tm.map(function (m) {
+      return _objectSpread(_objectSpread({}, m), {}, {
+        unpaid: tf.filter(function (f) {
+          return f.memberId === m.id && !f.paid;
+        }).reduce(function (s, f) {
+          return s + f.amount;
+        }, 0),
+        fines: tf.filter(function (f) {
+          return f.memberId === m.id && !f.paid;
+        })
+      });
+    }).filter(function (m) {
+      return m.unpaid > 0;
+    }).sort(function (a, b) {
+      return b.unpaid - a.unpaid;
+    });
+    if (!devedores.length) return null;
+    var visible = showAll ? devedores : devedores.slice(0, 3);
+    var hidden = devedores.length - 3;
+    return React.createElement("div", {
+      style: {
+        marginBottom: 18
+      }
+    }, React.createElement("div", {
+      style: {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 8,
+        marginBottom: 12,
+        padding: "10px 14px",
+        background: "".concat(T.brand, "10"),
+        borderRadius: 12
+      }
+    }, React.createElement("span", {
+      style: {
+        fontSize: 18
+      }
+    }, "\uD83D\uDEA8"), React.createElement("p", {
+      style: {
+        margin: 0,
+        fontSize: 13,
+        fontWeight: 800,
+        color: T.brand,
+        textTransform: "uppercase",
+        letterSpacing: 1.5
+      }
+    }, "Devedores")), visible.map(function (m, i) {
+      return React.createElement(DevedorCard, {
+        key: m.id,
+        member: m,
+        isTop: i === 0,
+        color: team.color,
+        onOpen: function onOpen() {
+          return onSelectMember && onSelectMember(m);
+        }
+      });
+    }), !showAll && hidden > 0 && React.createElement("button", {
+      onClick: function onClick() {
+        return setShowAll(true);
+      },
+      style: {
+        width: "100%",
+        background: T.card,
+        border: "1px solid ".concat(T.border),
+        borderRadius: 12,
+        padding: "11px",
+        fontSize: 13,
+        fontWeight: 700,
+        cursor: "pointer",
+        color: T.sub,
+        fontFamily: "inherit"
+      }
+    }, "+", hidden, " devedor", hidden !== 1 ? "es" : "", " \u2014 ver todos"), showAll && devedores.length > 3 && React.createElement("button", {
+      onClick: function onClick() {
+        return setShowAll(false);
+      },
+      style: {
+        width: "100%",
+        background: "transparent",
+        border: "none",
+        padding: "8px",
+        fontSize: 12,
+        cursor: "pointer",
+        color: T.sub,
+        fontFamily: "inherit"
+      }
+    }, "\u25B2 Mostrar menos"));
+  }(), React.createElement(MotivarCard, {
+    d: motD,
+    setD: setMotD,
+    recarregar: motRecarregar,
     team: team,
     token: motivarToken,
     isAdmin: isAdmin
@@ -10241,98 +10507,6 @@ var HomeTab = function HomeTab(_ref113) {
     var tm = members.filter(function (m) {
       return m.teamId === team.id;
     });
-    var devedores = tm.map(function (m) {
-      return _objectSpread(_objectSpread({}, m), {}, {
-        unpaid: tf.filter(function (f) {
-          return f.memberId === m.id && !f.paid;
-        }).reduce(function (s, f) {
-          return s + f.amount;
-        }, 0),
-        fines: tf.filter(function (f) {
-          return f.memberId === m.id && !f.paid;
-        })
-      });
-    }).filter(function (m) {
-      return m.unpaid > 0;
-    }).sort(function (a, b) {
-      return b.unpaid - a.unpaid;
-    });
-    if (!devedores.length) return null;
-    var visible = showAll ? devedores : devedores.slice(0, 3);
-    var hidden = devedores.length - 3;
-    return React.createElement("div", {
-      style: {
-        marginBottom: 18
-      }
-    }, React.createElement("div", {
-      style: {
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 8,
-        marginBottom: 12,
-        padding: "10px 14px",
-        background: "".concat(T.brand, "10"),
-        borderRadius: 12
-      }
-    }, React.createElement("span", {
-      style: {
-        fontSize: 18
-      }
-    }, "\uD83D\uDEA8"), React.createElement("p", {
-      style: {
-        margin: 0,
-        fontSize: 13,
-        fontWeight: 800,
-        color: T.brand,
-        textTransform: "uppercase",
-        letterSpacing: 1.5
-      }
-    }, "Devedores")), visible.map(function (m, i) {
-      return React.createElement(DevedorCard, {
-        key: m.id,
-        member: m,
-        isTop: i === 0,
-        color: team.color,
-        onOpen: function onOpen() {
-          return onSelectMember && onSelectMember(m);
-        }
-      });
-    }), !showAll && hidden > 0 && React.createElement("button", {
-      onClick: function onClick() {
-        return setShowAll(true);
-      },
-      style: {
-        width: "100%",
-        background: T.card,
-        border: "1px solid ".concat(T.border),
-        borderRadius: 12,
-        padding: "11px",
-        fontSize: 13,
-        fontWeight: 700,
-        cursor: "pointer",
-        color: T.sub,
-        fontFamily: "inherit"
-      }
-    }, "+", hidden, " devedor", hidden !== 1 ? "es" : "", " \u2014 ver todos"), showAll && devedores.length > 3 && React.createElement("button", {
-      onClick: function onClick() {
-        return setShowAll(false);
-      },
-      style: {
-        width: "100%",
-        background: "transparent",
-        border: "none",
-        padding: "8px",
-        fontSize: 12,
-        cursor: "pointer",
-        color: T.sub,
-        fontFamily: "inherit"
-      }
-    }, "\u25B2 Mostrar menos"));
-  }(), function () {
-    var tm = members.filter(function (m) {
-      return m.teamId === team.id;
-    });
     var ranked = tm.map(function (m) {
       return _objectSpread(_objectSpread({}, m), {}, {
         unpaid: fines.filter(function (f) {
@@ -10436,12 +10610,12 @@ var HomeTab = function HomeTab(_ref113) {
         justifyContent: "center",
         gap: 8
       }
-    }, podiumItems.map(function (_ref116) {
-      var m = _ref116.m,
-        place = _ref116.place,
-        medal = _ref116.medal,
-        h = _ref116.h,
-        sz = _ref116.sz;
+    }, podiumItems.map(function (_ref117) {
+      var m = _ref117.m,
+        place = _ref117.place,
+        medal = _ref117.medal,
+        h = _ref117.h,
+        sz = _ref117.sz;
       var isFirst = place === 1;
       var pc = PLACE_COLORS[place];
       var ag = AVATAR_GRAD[place];
@@ -10768,16 +10942,16 @@ var HomeTab = function HomeTab(_ref113) {
     });
   }());
 };
-var FinesTab = function FinesTab(_ref117) {
-  var team = _ref117.team,
-    fines = _ref117.fines,
-    members = _ref117.members,
-    isAdmin = _ref117.isAdmin,
-    onAddFine = _ref117.onAddFine,
-    onTogglePaid = _ref117.onTogglePaid,
-    onDeleteFine = _ref117.onDeleteFine,
-    onEditFine = _ref117.onEditFine,
-    onSelectMember = _ref117.onSelectMember;
+var FinesTab = function FinesTab(_ref118) {
+  var team = _ref118.team,
+    fines = _ref118.fines,
+    members = _ref118.members,
+    isAdmin = _ref118.isAdmin,
+    onAddFine = _ref118.onAddFine,
+    onTogglePaid = _ref118.onTogglePaid,
+    onDeleteFine = _ref118.onDeleteFine,
+    onEditFine = _ref118.onEditFine,
+    onSelectMember = _ref118.onSelectMember;
   var money = useMoney();
   var _useState269 = useState("all"),
     _useState270 = _slicedToArray(_useState269, 2),
@@ -10800,8 +10974,8 @@ var FinesTab = function FinesTab(_ref117) {
       return _objectSpread(_objectSpread({}, p), {}, _defineProperty({}, m, !p[m]));
     });
   };
-  var FineCard = function FineCard(_ref118) {
-    var f = _ref118.f;
+  var FineCard = function FineCard(_ref119) {
+    var f = _ref119.f;
     var m = gm(f.memberId);
     return React.createElement("div", {
       style: {
@@ -10959,10 +11133,10 @@ var FinesTab = function FinesTab(_ref117) {
       onClick: function onClick() {
         return setFilter("month");
       }
-    }, "\uD83D\uDCC5 Por m\xEAs")), Object.entries(byMonth).map(function (_ref119) {
-      var _ref120 = _slicedToArray(_ref119, 2),
-        month = _ref120[0],
-        mfines = _ref120[1];
+    }, "\uD83D\uDCC5 Por m\xEAs")), Object.entries(byMonth).map(function (_ref120) {
+      var _ref121 = _slicedToArray(_ref120, 2),
+        month = _ref121[0],
+        mfines = _ref121[1];
       var isCol = collapsedMonths[month];
       var total = mfines.reduce(function (s, f) {
         return s + f.amount;
@@ -11175,9 +11349,9 @@ var FinesTab = function FinesTab(_ref117) {
     }
   }, "+"));
 };
-var PresCounter = function PresCounter(_ref121) {
-  var count = _ref121.count,
-    color = _ref121.color;
+var PresCounter = function PresCounter(_ref122) {
+  var count = _ref122.count,
+    color = _ref122.color;
   return React.createElement("div", {
     style: {
       width: 26,
@@ -11193,18 +11367,18 @@ var PresCounter = function PresCounter(_ref121) {
     }
   }, count);
 };
-var PresBar = function PresBar(_ref122) {
-  var t = _ref122.t,
-    presences = _ref122.presences,
-    myMember = _ref122.myMember,
-    team = _ref122.team,
-    members = _ref122.members,
-    onSetPresence = _ref122.onSetPresence,
-    isAdmin = _ref122.isAdmin;
-  var _React$useState33 = React.useState(false),
-    _React$useState34 = _slicedToArray(_React$useState33, 2),
-    expanded = _React$useState34[0],
-    setExpanded = _React$useState34[1];
+var PresBar = function PresBar(_ref123) {
+  var t = _ref123.t,
+    presences = _ref123.presences,
+    myMember = _ref123.myMember,
+    team = _ref123.team,
+    members = _ref123.members,
+    onSetPresence = _ref123.onSetPresence,
+    isAdmin = _ref123.isAdmin;
+  var _React$useState37 = React.useState(false),
+    _React$useState38 = _slicedToArray(_React$useState37, 2),
+    expanded = _React$useState38[0],
+    setExpanded = _React$useState38[1];
   var pres = presences[t.id] || {};
   var tm = sortMembers(members.filter(function (m) {
     return m.teamId === team.id;
@@ -11382,8 +11556,8 @@ var PresBar = function PresBar(_ref122) {
     return m.name;
   }).join(", ")))));
 };
-var TipoTag = function TipoTag(_ref123) {
-  var tipo = _ref123.tipo;
+var TipoTag = function TipoTag(_ref124) {
+  var tipo = _ref124.tipo;
   var jogo = tipo === "jogo";
   return React.createElement("span", {
     "data-tipo-tag": jogo ? "jogo" : "treino",
@@ -11407,12 +11581,12 @@ var RESULTADO_PALAVRA = {
   E: "Empate",
   D: "Derrota"
 };
-var ResultadoCartao = function ResultadoCartao(_ref124) {
-  var t = _ref124.t,
-    team = _ref124.team,
-    canEdit = _ref124.canEdit,
-    onSave = _ref124.onSave,
-    members = _ref124.members;
+var ResultadoCartao = function ResultadoCartao(_ref125) {
+  var t = _ref125.t,
+    team = _ref125.team,
+    canEdit = _ref125.canEdit,
+    onSave = _ref125.onSave,
+    members = _ref125.members;
   var _useState273 = useState(false),
     _useState274 = _slicedToArray(_useState273, 2),
     editando = _useState274[0],
@@ -11455,7 +11629,7 @@ var ResultadoCartao = function ResultadoCartao(_ref124) {
     setEditando(true);
   };
   var guardar = function () {
-    var _ref125 = _asyncToGenerator(_regenerator().m(function _callee47() {
+    var _ref126 = _asyncToGenerator(_regenerator().m(function _callee47() {
       var g, ea, _t53;
       return _regenerator().w(function (_context47) {
         while (1) switch (_context47.p = _context47.n) {
@@ -11512,11 +11686,11 @@ var ResultadoCartao = function ResultadoCartao(_ref124) {
       }, _callee47, null, [[4, 6]]);
     }));
     return function guardar() {
-      return _ref125.apply(this, arguments);
+      return _ref126.apply(this, arguments);
     };
   }();
   var apagar = function () {
-    var _ref126 = _asyncToGenerator(_regenerator().m(function _callee48() {
+    var _ref127 = _asyncToGenerator(_regenerator().m(function _callee48() {
       var _t54;
       return _regenerator().w(function (_context48) {
         while (1) switch (_context48.p = _context48.n) {
@@ -11555,7 +11729,7 @@ var ResultadoCartao = function ResultadoCartao(_ref124) {
       }, _callee48, null, [[2, 4]]);
     }));
     return function apagar() {
-      return _ref126.apply(this, arguments);
+      return _ref127.apply(this, arguments);
     };
   }();
   var caixa = {
@@ -11798,20 +11972,20 @@ var ResultadoCartao = function ResultadoCartao(_ref124) {
     }
   }, err));
 };
-var EventCard = function EventCard(_ref127) {
-  var fc = _ref127.fc,
-    t = _ref127.t,
-    team = _ref127.team,
-    members = _ref127.members,
-    isAdmin = _ref127.isAdmin,
-    ctxMenu = _ref127.ctxMenu,
-    setCtxMenu = _ref127.setCtxMenu,
-    onDelete = _ref127.onDelete,
-    setEditTarget = _ref127.setEditTarget,
-    myMember = _ref127.myMember,
-    presences = _ref127.presences,
-    onSetPresence = _ref127.onSetPresence,
-    onEditResultado = _ref127.onEditResultado;
+var EventCard = function EventCard(_ref128) {
+  var fc = _ref128.fc,
+    t = _ref128.t,
+    team = _ref128.team,
+    members = _ref128.members,
+    isAdmin = _ref128.isAdmin,
+    ctxMenu = _ref128.ctxMenu,
+    setCtxMenu = _ref128.setCtxMenu,
+    onDelete = _ref128.onDelete,
+    setEditTarget = _ref128.setEditTarget,
+    myMember = _ref128.myMember,
+    presences = _ref128.presences,
+    onSetPresence = _ref128.onSetPresence,
+    onEditResultado = _ref128.onEditResultado;
   var past = isPast(t.date);
   var isJogo = t.type === "jogo";
   var dt = new Date(t.date + "T00:00:00");
@@ -12003,10 +12177,10 @@ var EventCard = function EventCard(_ref127) {
   }], ["🗑️ Eliminar evento", function () {
     setCtxMenu(null);
     if (window.confirm("Eliminar ".concat(t.type === "jogo" ? "este jogo" : "este treino", "? N\xE3o tem volta."))) onDelete(t.id);
-  }]].map(function (_ref128) {
-    var _ref129 = _slicedToArray(_ref128, 2),
-      label = _ref129[0],
-      action = _ref129[1];
+  }]].map(function (_ref129) {
+    var _ref130 = _slicedToArray(_ref129, 2),
+      label = _ref130[0],
+      action = _ref130[1];
     return React.createElement("button", {
       key: label,
       onClick: action,
@@ -12030,16 +12204,16 @@ var jogoQuando = function jogoQuando(t) {
   var d = parseEventDay(t.date);
   return "".concat(d ? eventDateShort(d) : "").concat(t.time ? " \xB7 ".concat(t.time) : "");
 };
-var JogoLinha = function JogoLinha(_ref130) {
-  var t = _ref130.t,
-    team = _ref130.team,
-    rotulo = _ref130.rotulo,
-    arquivado = _ref130.arquivado,
-    foraEpoca = _ref130.foraEpoca,
-    onEditJogo = _ref130.onEditJogo,
-    onDeleteJogo = _ref130.onDeleteJogo,
-    onResultado = _ref130.onResultado,
-    onApagarResultado = _ref130.onApagarResultado;
+var JogoLinha = function JogoLinha(_ref131) {
+  var t = _ref131.t,
+    team = _ref131.team,
+    rotulo = _ref131.rotulo,
+    arquivado = _ref131.arquivado,
+    foraEpoca = _ref131.foraEpoca,
+    onEditJogo = _ref131.onEditJogo,
+    onDeleteJogo = _ref131.onDeleteJogo,
+    onResultado = _ref131.onResultado,
+    onApagarResultado = _ref131.onApagarResultado;
   var eq = jogoEquipas(t, team),
     res = temResultado(t),
     btn = {
@@ -12153,11 +12327,11 @@ var JogoLinha = function JogoLinha(_ref130) {
     })
   }, "\uD83D\uDDD1\uFE0F Apagar jogo")));
 };
-var ResultadoModal = function ResultadoModal(_ref131) {
-  var team = _ref131.team,
-    training = _ref131.training,
-    onSave = _ref131.onSave,
-    onClose = _ref131.onClose;
+var ResultadoModal = function ResultadoModal(_ref132) {
+  var team = _ref132.team,
+    training = _ref132.training,
+    onSave = _ref132.onSave,
+    onClose = _ref132.onClose;
   var _useState285 = useState(training.goalsFor == null ? "" : String(training.goalsFor)),
     _useState286 = _slicedToArray(_useState285, 2),
     gf = _useState286[0],
@@ -12175,7 +12349,7 @@ var ResultadoModal = function ResultadoModal(_ref131) {
     busy = _useState292[0],
     setBusy = _useState292[1];
   var guardar = function () {
-    var _ref132 = _asyncToGenerator(_regenerator().m(function _callee49() {
+    var _ref133 = _asyncToGenerator(_regenerator().m(function _callee49() {
       var g, ea, _t55;
       return _regenerator().w(function (_context49) {
         while (1) switch (_context49.p = _context49.n) {
@@ -12225,7 +12399,7 @@ var ResultadoModal = function ResultadoModal(_ref131) {
       }, _callee49, null, [[4, 6]]);
     }));
     return function guardar() {
-      return _ref132.apply(this, arguments);
+      return _ref133.apply(this, arguments);
     };
   }();
   var eq = jogoEquipas(training, team);
@@ -12263,14 +12437,14 @@ var ResultadoModal = function ResultadoModal(_ref131) {
     color: T.brand
   }, "\uD83D\uDCBE Guardar resultado"));
 };
-var JogosPanel = function JogosPanel(_ref133) {
-  var team = _ref133.team,
-    trainings = _ref133.trainings,
-    onClose = _ref133.onClose,
-    onEditJogo = _ref133.onEditJogo,
-    onDeleteJogo = _ref133.onDeleteJogo,
-    onResultado = _ref133.onResultado,
-    onApagarResultado = _ref133.onApagarResultado;
+var JogosPanel = function JogosPanel(_ref134) {
+  var team = _ref134.team,
+    trainings = _ref134.trainings,
+    onClose = _ref134.onClose,
+    onEditJogo = _ref134.onEditJogo,
+    onDeleteJogo = _ref134.onDeleteJogo,
+    onResultado = _ref134.onResultado,
+    onApagarResultado = _ref134.onApagarResultado;
   var _useState293 = useState(false),
     _useState294 = _slicedToArray(_useState293, 2),
     mais = _useState294[0],
@@ -12422,9 +12596,9 @@ var JogosPanel = function JogosPanel(_ref133) {
     }
   }, plural(cl.semResultado, "jogo terminado sem resultado não conta", "jogos terminados sem resultado não contam"), "."))));
 };
-var ClassificacaoLinha = function ClassificacaoLinha(_ref134) {
-  var trainings = _ref134.trainings,
-    team = _ref134.team;
+var ClassificacaoLinha = function ClassificacaoLinha(_ref135) {
+  var trainings = _ref135.trainings,
+    team = _ref135.team;
   var cl = classificacao(trainings, team.id, new Date());
   if (!cl.ep || cl.j === 0) return null;
   var celula = function celula(k, v, forte) {
@@ -12466,10 +12640,10 @@ var ClassificacaoLinha = function ClassificacaoLinha(_ref134) {
     }
   }, "Classifica\xE7\xE3o ", cl.ep.ini.slice(0, 4), "/", cl.ep.fim.slice(2, 4)), celula("J", cl.j), celula("V", cl.v), celula("E", cl.e), celula("D", cl.d), celula("Pontos", cl.pts, true));
 };
-var LinkLiga = function LinkLiga(_ref135) {
-  var team = _ref135.team,
-    podeEditar = _ref135.podeEditar,
-    onAdicionar = _ref135.onAdicionar;
+var LinkLiga = function LinkLiga(_ref136) {
+  var team = _ref136.team,
+    podeEditar = _ref136.podeEditar,
+    onAdicionar = _ref136.onAdicionar;
   var base = {
     display: "flex",
     alignItems: "center",
@@ -12531,13 +12705,13 @@ var nomeDoMembro = function nomeDoMembro(members, id) {
   });
   return m ? m.name : "ex-membro";
 };
-var GolosJogo = function GolosJogo(_ref136) {
-  var t = _ref136.t,
-    team = _ref136.team,
-    members = _ref136.members,
-    canEdit = _ref136.canEdit,
-    onSave = _ref136.onSave,
-    acoes = _ref136.acoes;
+var GolosJogo = function GolosJogo(_ref137) {
+  var t = _ref137.t,
+    team = _ref137.team,
+    members = _ref137.members,
+    canEdit = _ref137.canEdit,
+    onSave = _ref137.onSave,
+    acoes = _ref137.acoes;
   var _useState297 = useState(false),
     _useState298 = _slicedToArray(_useState297, 2),
     aberto = _useState298[0],
@@ -12661,7 +12835,7 @@ var GolosJogo = function GolosJogo(_ref136) {
     });
   })));
   var guardar = function () {
-    var _ref137 = _asyncToGenerator(_regenerator().m(function _callee50() {
+    var _ref138 = _asyncToGenerator(_regenerator().m(function _callee50() {
       var scorers, keepers, e, _t56;
       return _regenerator().w(function (_context50) {
         while (1) switch (_context50.p = _context50.n) {
@@ -12672,18 +12846,18 @@ var GolosJogo = function GolosJogo(_ref136) {
             }
             return _context50.a(2);
           case 1:
-            scorers = limpaMarcadores(Object.entries(sc).map(function (_ref138) {
-              var _ref139 = _slicedToArray(_ref138, 2),
-                k = _ref139[0],
-                g = _ref139[1];
+            scorers = limpaMarcadores(Object.entries(sc).map(function (_ref139) {
+              var _ref140 = _slicedToArray(_ref139, 2),
+                k = _ref140[0],
+                g = _ref140[1];
               return {
                 m: bruto(k),
                 g: g
               };
-            })), keepers = limpaGuardaRedes(Object.entries(kp).map(function (_ref140) {
-              var _ref141 = _slicedToArray(_ref140, 2),
-                k = _ref141[0],
-                g = _ref141[1];
+            })), keepers = limpaGuardaRedes(Object.entries(kp).map(function (_ref141) {
+              var _ref142 = _slicedToArray(_ref141, 2),
+                k = _ref142[0],
+                g = _ref142[1];
               return {
                 m: bruto(k),
                 g: g
@@ -12727,7 +12901,7 @@ var GolosJogo = function GolosJogo(_ref136) {
       }, _callee50, null, [[3, 5]]);
     }));
     return function guardar() {
-      return _ref137.apply(this, arguments);
+      return _ref138.apply(this, arguments);
     };
   }();
   var passo = {
@@ -12743,12 +12917,12 @@ var GolosJogo = function GolosJogo(_ref136) {
     fontFamily: "inherit",
     padding: 0
   };
-  var Linha = function Linha(_ref142) {
-    var k = _ref142.k,
-      valor = _ref142.valor,
-      set = _ref142.set,
-      max = _ref142.max,
-      nome = _ref142.nome;
+  var Linha = function Linha(_ref143) {
+    var k = _ref143.k,
+      valor = _ref143.valor,
+      set = _ref143.set,
+      max = _ref143.max,
+      nome = _ref143.nome;
     return React.createElement("div", {
       "data-golos-linha": k,
       style: {
@@ -13096,10 +13270,10 @@ var GolosJogo = function GolosJogo(_ref136) {
     }
   }, acoes));
 };
-var EstatisticasSecao = function EstatisticasSecao(_ref143) {
-  var trainings = _ref143.trainings,
-    team = _ref143.team,
-    members = _ref143.members;
+var EstatisticasSecao = function EstatisticasSecao(_ref144) {
+  var trainings = _ref144.trainings,
+    team = _ref144.team,
+    members = _ref144.members;
   var _useState311 = useState(false),
     _useState312 = _slicedToArray(_useState311, 2),
     todos = _useState312[0],
@@ -13269,24 +13443,24 @@ var EstatisticasSecao = function EstatisticasSecao(_ref143) {
     }, media(x)));
   })));
 };
-var TreinosPage = function TreinosPage(_ref144) {
-  var tacticAdmin = _ref144.tacticAdmin,
-    team = _ref144.team,
-    trainings = _ref144.trainings,
-    members = _ref144.members,
-    myUserId = _ref144.myUserId,
-    isAdmin = _ref144.isAdmin,
-    presences = _ref144.presences,
-    onSetPresence = _ref144.onSetPresence,
-    onAddType = _ref144.onAddType,
-    onDelete = _ref144.onDelete,
-    onEdit = _ref144.onEdit,
-    onLogSession = _ref144.onLogSession,
-    onBack = _ref144.onBack,
-    modal = _ref144.modal,
-    setModal = _ref144.setModal,
-    teamAdmin = _ref144.teamAdmin,
-    onManageTeam = _ref144.onManageTeam;
+var TreinosPage = function TreinosPage(_ref145) {
+  var tacticAdmin = _ref145.tacticAdmin,
+    team = _ref145.team,
+    trainings = _ref145.trainings,
+    members = _ref145.members,
+    myUserId = _ref145.myUserId,
+    isAdmin = _ref145.isAdmin,
+    presences = _ref145.presences,
+    onSetPresence = _ref145.onSetPresence,
+    onAddType = _ref145.onAddType,
+    onDelete = _ref145.onDelete,
+    onEdit = _ref145.onEdit,
+    onLogSession = _ref145.onLogSession,
+    onBack = _ref145.onBack,
+    modal = _ref145.modal,
+    setModal = _ref145.setModal,
+    teamAdmin = _ref145.teamAdmin,
+    onManageTeam = _ref145.onManageTeam;
   var _useState313 = useState(false),
     _useState314 = _slicedToArray(_useState313, 2),
     showPast = _useState314[0],
@@ -13703,10 +13877,10 @@ var TreinosPage = function TreinosPage(_ref144) {
       onSetPresence: onSetPresence,
       isAdmin: isAdmin
     }));
-  })), Object.entries(byMonth).map(function (_ref145) {
-    var _ref146 = _slicedToArray(_ref145, 2),
-      month = _ref146[0],
-      evts = _ref146[1];
+  })), Object.entries(byMonth).map(function (_ref146) {
+    var _ref147 = _slicedToArray(_ref146, 2),
+      month = _ref147[0],
+      evts = _ref147[1];
     var isCollapsed = collapsedMonths[month];
     var totalSessions = evts.length;
     var totalPresent = evts.reduce(function (s, t) {
@@ -13817,10 +13991,10 @@ var TreinosPage = function TreinosPage(_ref144) {
       textTransform: "uppercase",
       letterSpacing: 0.5
     }
-  }, "Tipo de evento"), [[null, "📅 Todos"], ["recorrente", "🔄 Recorrente"], ["treino", "📅 Treino único"], ["jogo", "⚽ Jogo"]].map(function (_ref147) {
-    var _ref148 = _slicedToArray(_ref147, 2),
-      v = _ref148[0],
-      l = _ref148[1];
+  }, "Tipo de evento"), [[null, "📅 Todos"], ["recorrente", "🔄 Recorrente"], ["treino", "📅 Treino único"], ["jogo", "⚽ Jogo"]].map(function (_ref148) {
+    var _ref149 = _slicedToArray(_ref148, 2),
+      v = _ref149[0],
+      l = _ref149[1];
     return React.createElement("button", {
       key: String(v),
       onClick: function onClick() {
@@ -13889,7 +14063,7 @@ var TreinosPage = function TreinosPage(_ref144) {
     isAdmin: tacticAdmin,
     team: team,
     onAdd: (function () {
-      var _ref149 = _asyncToGenerator(_regenerator().m(function _callee51(t) {
+      var _ref150 = _asyncToGenerator(_regenerator().m(function _callee51(t) {
         return _regenerator().w(function (_context51) {
           while (1) switch (_context51.n) {
             case 0:
@@ -13903,7 +14077,7 @@ var TreinosPage = function TreinosPage(_ref144) {
         }, _callee51);
       }));
       return function (_x28) {
-        return _ref149.apply(this, arguments);
+        return _ref150.apply(this, arguments);
       };
     }()),
     onClose: function onClose() {
@@ -13913,7 +14087,7 @@ var TreinosPage = function TreinosPage(_ref144) {
     isAdmin: tacticAdmin,
     team: team,
     onAdd: (function () {
-      var _ref150 = _asyncToGenerator(_regenerator().m(function _callee52(t) {
+      var _ref151 = _asyncToGenerator(_regenerator().m(function _callee52(t) {
         return _regenerator().w(function (_context52) {
           while (1) switch (_context52.n) {
             case 0:
@@ -13927,7 +14101,7 @@ var TreinosPage = function TreinosPage(_ref144) {
         }, _callee52);
       }));
       return function (_x29) {
-        return _ref150.apply(this, arguments);
+        return _ref151.apply(this, arguments);
       };
     }()),
     onClose: function onClose() {
@@ -13938,7 +14112,7 @@ var TreinosPage = function TreinosPage(_ref144) {
     team: team,
     members: members,
     onAdd: (function () {
-      var _ref151 = _asyncToGenerator(_regenerator().m(function _callee53(t) {
+      var _ref152 = _asyncToGenerator(_regenerator().m(function _callee53(t) {
         return _regenerator().w(function (_context53) {
           while (1) switch (_context53.n) {
             case 0:
@@ -13952,7 +14126,7 @@ var TreinosPage = function TreinosPage(_ref144) {
         }, _callee53);
       }));
       return function (_x30) {
-        return _ref151.apply(this, arguments);
+        return _ref152.apply(this, arguments);
       };
     }()),
     onClose: function onClose() {
@@ -14001,15 +14175,15 @@ var TreinosPage = function TreinosPage(_ref144) {
 var toCents = function toCents(x) {
   return Math.round(Number(x) * 100);
 };
-var TreasuryTab = function TreasuryTab(_ref152) {
-  var team = _ref152.team,
-    fines = _ref152.fines,
-    members = _ref152.members,
-    expenses = _ref152.expenses,
-    isAdmin = _ref152.isAdmin,
-    onAddExpense = _ref152.onAddExpense,
-    onEditExpense = _ref152.onEditExpense,
-    onDeleteExpense = _ref152.onDeleteExpense;
+var TreasuryTab = function TreasuryTab(_ref153) {
+  var team = _ref153.team,
+    fines = _ref153.fines,
+    members = _ref153.members,
+    expenses = _ref153.expenses,
+    isAdmin = _ref153.isAdmin,
+    onAddExpense = _ref153.onAddExpense,
+    onEditExpense = _ref153.onEditExpense,
+    onDeleteExpense = _ref153.onDeleteExpense;
   var money = useMoney();
   var sgnC = function sgnC(c) {
     return "".concat(c < 0 ? "-" : "+").concat(money(Math.abs(c) / 100));
@@ -14478,9 +14652,9 @@ var ATIV_ROTULO = {
   pouca: "Pouco ativa",
   parada: "Parada"
 };
-var AtividadeEquipa = function AtividadeEquipa(_ref153) {
-  var act = _ref153.act,
-    teamId = _ref153.teamId;
+var AtividadeEquipa = function AtividadeEquipa(_ref154) {
+  var act = _ref154.act,
+    teamId = _ref154.teamId;
   if (act.status !== "ok") return null;
   var eq = (act.data.teams || []).find(function (x) {
     return String(x.id) === String(teamId);
@@ -14528,11 +14702,11 @@ var AtividadeEquipa = function AtividadeEquipa(_ref153) {
       display: "flex",
       gap: 6
     }
-  }, [["7 dias", a.a7, "a7"], ["30 dias", a.a30, "a30"]].map(function (_ref154) {
-    var _ref155 = _slicedToArray(_ref154, 3),
-      rot = _ref155[0],
-      n = _ref155[1],
-      k = _ref155[2];
+  }, [["7 dias", a.a7, "a7"], ["30 dias", a.a30, "a30"]].map(function (_ref155) {
+    var _ref156 = _slicedToArray(_ref155, 3),
+      rot = _ref156[0],
+      n = _ref156[1],
+      k = _ref156[2];
     return React.createElement("div", {
       key: k,
       "data-atividade-acoes": k,
@@ -14621,12 +14795,12 @@ var multasPessoaTxt = function multasPessoaTxt(p) {
     return eur(c.unpaid, c.currency);
   }).join(" + ") || eur(0, ""));
 };
-var AdminUsersSection = function AdminUsersSection(_ref156) {
-  var act = _ref156.act,
-    onRetry = _ref156.onRetry,
-    StatCard = _ref156.StatCard,
-    onOpenTeam = _ref156.onOpenTeam,
-    teamsList = _ref156.teamsList;
+var AdminUsersSection = function AdminUsersSection(_ref157) {
+  var act = _ref157.act,
+    onRetry = _ref157.onRetry,
+    StatCard = _ref157.StatCard,
+    onOpenTeam = _ref157.onOpenTeam,
+    teamsList = _ref157.teamsList;
   var _useState335 = useState(""),
     _useState336 = _slicedToArray(_useState335, 2),
     q = _useState336[0],
@@ -14742,10 +14916,10 @@ var AdminUsersSection = function AdminUsersSection(_ref156) {
       gap: 6,
       marginBottom: 10
     }
-  }, [["jogadores", "👤 Jogadores"], ["equipas", "👥 Por equipa"]].map(function (_ref157) {
-    var _ref158 = _slicedToArray(_ref157, 2),
-      id = _ref158[0],
-      label = _ref158[1];
+  }, [["jogadores", "👤 Jogadores"], ["equipas", "👥 Por equipa"]].map(function (_ref158) {
+    var _ref159 = _slicedToArray(_ref158, 2),
+      id = _ref159[0],
+      label = _ref159[1];
     return React.createElement("button", {
       key: id,
       "aria-pressed": vista === id,
@@ -14805,10 +14979,10 @@ var AdminUsersSection = function AdminUsersSection(_ref156) {
         flexWrap: "wrap",
         marginBottom: 10
       }
-    }, chips.map(function (_ref159) {
-      var _ref160 = _slicedToArray(_ref159, 2),
-        id = _ref160[0],
-        label = _ref160[1];
+    }, chips.map(function (_ref160) {
+      var _ref161 = _slicedToArray(_ref160, 2),
+        id = _ref161[0],
+        label = _ref161[1];
       return React.createElement("button", {
         key: id,
         "aria-pressed": filter === id,
@@ -15071,10 +15245,10 @@ var AdminUsersSection = function AdminUsersSection(_ref156) {
       flexWrap: "wrap",
       marginBottom: 10
     }
-  }, chips.map(function (_ref161) {
-    var _ref162 = _slicedToArray(_ref161, 2),
-      id = _ref162[0],
-      label = _ref162[1];
+  }, chips.map(function (_ref162) {
+    var _ref163 = _slicedToArray(_ref162, 2),
+      id = _ref163[0],
+      label = _ref163[1];
     return React.createElement("button", {
       key: id,
       "aria-pressed": filter === id,
@@ -15110,9 +15284,9 @@ var AdminUsersSection = function AdminUsersSection(_ref156) {
       padding: "24px 0",
       fontSize: 14
     }
-  }, filtering ? "Nenhum membro encontrado" : "Sem equipas"), shown.map(function (_ref163) {
-    var tm = _ref163.tm,
-      ms = _ref163.ms;
+  }, filtering ? "Nenhum membro encontrado" : "Sem equipas"), shown.map(function (_ref164) {
+    var tm = _ref164.tm,
+      ms = _ref164.ms;
     var o = isOpen(tm.id);
     return React.createElement("div", {
       key: tm.id,
@@ -15458,10 +15632,10 @@ var parseGrowth = function parseGrowth(raw) {
     months: months
   };
 };
-var GrowthSection = function GrowthSection(_ref164) {
-  var g = _ref164.g,
-    onRetry = _ref164.onRetry,
-    StatCard = _ref164.StatCard;
+var GrowthSection = function GrowthSection(_ref165) {
+  var g = _ref165.g,
+    onRetry = _ref165.onRetry,
+    StatCard = _ref165.StatCard;
   var head = React.createElement("p", {
     style: {
       margin: "20px 0 8px",
@@ -15667,9 +15841,9 @@ var locCount = function locCount(list, field) {
     return b.n - a.n || a.label.localeCompare(b.label, "pt");
   });
 };
-var LocationSummary = function LocationSummary(_ref165) {
-  var locs = _ref165.locs,
-    teams = _ref165.teams;
+var LocationSummary = function LocationSummary(_ref166) {
+  var locs = _ref166.locs,
+    teams = _ref166.teams;
   var list = teams.map(function (t) {
     return locs[t.id];
   }).filter(Boolean);
@@ -15706,9 +15880,9 @@ var LocationSummary = function LocationSummary(_ref165) {
     }
   }, row("Países", countries, "countries"), row("Cidades", cities, "cities"));
 };
-var StatusBanner = function StatusBanner(_ref166) {
-  var status = _ref166.status,
-    where = _ref166.where;
+var StatusBanner = function StatusBanner(_ref167) {
+  var status = _ref167.status,
+    where = _ref167.where;
   if (!status) return null;
   return React.createElement("div", {
     role: "status",
@@ -15775,8 +15949,8 @@ var VISIT_DEVICES = {
   telemovel: "Telemóvel",
   computador: "Computador"
 };
-var AdminVisitsSection = function AdminVisitsSection(_ref167) {
-  var token = _ref167.token;
+var AdminVisitsSection = function AdminVisitsSection(_ref168) {
+  var token = _ref168.token;
   var _useState349 = useState(30),
     _useState350 = _slicedToArray(_useState349, 2),
     days = _useState350[0],
@@ -15790,7 +15964,7 @@ var AdminVisitsSection = function AdminVisitsSection(_ref167) {
     st = _useState352[0],
     setSt = _useState352[1];
   var load = function () {
-    var _ref168 = _asyncToGenerator(_regenerator().m(function _callee54(d) {
+    var _ref169 = _asyncToGenerator(_regenerator().m(function _callee54(d) {
       var _t57, _t58, _t59, _t60;
       return _regenerator().w(function (_context54) {
         while (1) switch (_context54.p = _context54.n) {
@@ -15830,7 +16004,7 @@ var AdminVisitsSection = function AdminVisitsSection(_ref167) {
       }, _callee54, null, [[1, 3]]);
     }));
     return function load(_x31) {
-      return _ref168.apply(this, arguments);
+      return _ref169.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -15851,16 +16025,16 @@ var AdminVisitsSection = function AdminVisitsSection(_ref167) {
     });
     return Object.entries(m).sort(function (a, b) {
       return b[1] - a[1];
-    }).map(function (_ref169) {
-      var _ref170 = _slicedToArray(_ref169, 2),
-        k = _ref170[0],
-        v = _ref170[1];
+    }).map(function (_ref170) {
+      var _ref171 = _slicedToArray(_ref170, 2),
+        k = _ref171[0],
+        v = _ref171[1];
       return [label(k), v];
     });
   };
-  var Lista = function Lista(_ref171) {
-    var titulo = _ref171.titulo,
-      itens = _ref171.itens;
+  var Lista = function Lista(_ref172) {
+    var titulo = _ref172.titulo,
+      itens = _ref172.itens;
     return React.createElement("div", {
       style: {
         background: T.card,
@@ -15883,10 +16057,10 @@ var AdminVisitsSection = function AdminVisitsSection(_ref167) {
         fontSize: 13,
         color: T.sub
       }
-    }, "Sem dados.") : itens.map(function (_ref172) {
-      var _ref173 = _slicedToArray(_ref172, 2),
-        k = _ref173[0],
-        v = _ref173[1];
+    }, "Sem dados.") : itens.map(function (_ref173) {
+      var _ref174 = _slicedToArray(_ref173, 2),
+        k = _ref174[0],
+        v = _ref174[1];
       return React.createElement("div", {
         key: k,
         "data-visitas-linha": true,
@@ -15979,11 +16153,11 @@ var AdminVisitsSection = function AdminVisitsSection(_ref167) {
         gap: 8,
         marginBottom: 10
       }
-    }, [["Visitas", visitas, "visitas"], ["Criar equipa", criar, "criar"], ["Ver como funciona", video, "video"]].map(function (_ref174) {
-      var _ref175 = _slicedToArray(_ref174, 3),
-        l = _ref175[0],
-        v = _ref175[1],
-        k = _ref175[2];
+    }, [["Visitas", visitas, "visitas"], ["Criar equipa", criar, "criar"], ["Ver como funciona", video, "video"]].map(function (_ref175) {
+      var _ref176 = _slicedToArray(_ref175, 3),
+        l = _ref176[0],
+        v = _ref176[1],
+        k = _ref176[2];
       return React.createElement("div", {
         key: k,
         style: {
@@ -16095,8 +16269,8 @@ var VISIT_EVENTS = {
   criar: "Criar equipa",
   video: "Ver como funciona"
 };
-var AdminRecentVisitsSection = function AdminRecentVisitsSection(_ref176) {
-  var token = _ref176.token;
+var AdminRecentVisitsSection = function AdminRecentVisitsSection(_ref177) {
+  var token = _ref177.token;
   var _useState353 = useState(RECENT_VISITS_FIRST),
     _useState354 = _slicedToArray(_useState353, 2),
     limit = _useState354[0],
@@ -16109,7 +16283,7 @@ var AdminRecentVisitsSection = function AdminRecentVisitsSection(_ref176) {
     st = _useState356[0],
     setSt = _useState356[1];
   var load = function () {
-    var _ref177 = _asyncToGenerator(_regenerator().m(function _callee55(n) {
+    var _ref178 = _asyncToGenerator(_regenerator().m(function _callee55(n) {
       var _t61, _t62, _t63, _t64;
       return _regenerator().w(function (_context55) {
         while (1) switch (_context55.p = _context55.n) {
@@ -16148,7 +16322,7 @@ var AdminRecentVisitsSection = function AdminRecentVisitsSection(_ref176) {
       }, _callee55, null, [[1, 3]]);
     }));
     return function load(_x32) {
-      return _ref177.apply(this, arguments);
+      return _ref178.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -16507,8 +16681,8 @@ var HEAT_CORES = {
     frase: "evitar"
   }
 };
-var AdminHeatmapSection = function AdminHeatmapSection(_ref178) {
-  var token = _ref178.token;
+var AdminHeatmapSection = function AdminHeatmapSection(_ref179) {
+  var token = _ref179.token;
   var _useState357 = useState(60),
     _useState358 = _slicedToArray(_useState357, 2),
     days = _useState358[0],
@@ -16566,7 +16740,7 @@ var AdminHeatmapSection = function AdminHeatmapSection(_ref178) {
     };
   }, []);
   var load = function () {
-    var _ref179 = _asyncToGenerator(_regenerator().m(function _callee56(d) {
+    var _ref180 = _asyncToGenerator(_regenerator().m(function _callee56(d) {
       var _t65, _t66, _t67, _t68, _t69;
       return _regenerator().w(function (_context56) {
         while (1) switch (_context56.p = _context56.n) {
@@ -16610,7 +16784,7 @@ var AdminHeatmapSection = function AdminHeatmapSection(_ref178) {
       }, _callee56, null, [[1, 3]]);
     }));
     return function load(_x33) {
-      return _ref179.apply(this, arguments);
+      return _ref180.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -16810,10 +16984,10 @@ var AdminHeatmapSection = function AdminHeatmapSection(_ref178) {
       gap: 6,
       marginBottom: 10
     }
-  }, [["media", "Média"], ["semana", "Por semana"]].map(function (_ref180) {
-    var _ref181 = _slicedToArray(_ref180, 2),
-      k = _ref181[0],
-      l = _ref181[1];
+  }, [["media", "Média"], ["semana", "Por semana"]].map(function (_ref181) {
+    var _ref182 = _slicedToArray(_ref181, 2),
+      k = _ref182[0],
+      l = _ref182[1];
     return React.createElement("button", {
       key: k,
       "data-heat-modo": k,
@@ -16957,10 +17131,10 @@ var AdminHeatmapSection = function AdminHeatmapSection(_ref178) {
       marginLeft: "auto",
       marginRight: "auto"
     }
-  }, [[0, 12], [12, 24]].map(function (_ref182, bi) {
-    var _ref183 = _slicedToArray(_ref182, 2),
-      h0 = _ref183[0],
-      h1 = _ref183[1];
+  }, [[0, 12], [12, 24]].map(function (_ref183, bi) {
+    var _ref184 = _slicedToArray(_ref183, 2),
+      h0 = _ref184[0],
+      h1 = _ref184[1];
     return React.createElement("div", {
       key: bi,
       "data-heat-bloco": bi + 1,
@@ -17163,11 +17337,11 @@ var AdminHeatmapSection = function AdminHeatmapSection(_ref178) {
     style: {
       marginTop: 10
     }
-  }, (semana ? [["verde", "Verde", "0 ações nessa hora"], ["amarelo", "Amarelo", "1 a 2 ações"], ["vermelho", "Vermelho", "3 ou mais ações"]] : [["verde", "Verde", "nunca ou só numa semana"], ["amarelo", "Amarelo", "em algumas semanas"], ["vermelho", "Vermelho", "em mais de metade das semanas"]]).map(function (_ref184) {
-    var _ref185 = _slicedToArray(_ref184, 3),
-      k = _ref185[0],
-      nome = _ref185[1],
-      regra = _ref185[2];
+  }, (semana ? [["verde", "Verde", "0 ações nessa hora"], ["amarelo", "Amarelo", "1 a 2 ações"], ["vermelho", "Vermelho", "3 ou mais ações"]] : [["verde", "Verde", "nunca ou só numa semana"], ["amarelo", "Amarelo", "em algumas semanas"], ["vermelho", "Vermelho", "em mais de metade das semanas"]]).map(function (_ref185) {
+    var _ref186 = _slicedToArray(_ref185, 3),
+      k = _ref186[0],
+      nome = _ref186[1],
+      regra = _ref186[2];
     return React.createElement("div", {
       key: k,
       "data-heat-legenda-item": k,
@@ -17348,8 +17522,8 @@ var NOTE_PRIO_ICON = {
   media: "🟡",
   baixa: "🟢"
 };
-var AdminNotesSection = function AdminNotesSection(_ref186) {
-  var token = _ref186.token;
+var AdminNotesSection = function AdminNotesSection(_ref187) {
+  var token = _ref187.token;
   var ro = RO.on;
   var _useState373 = useState({
       status: "loading",
@@ -17424,7 +17598,7 @@ var AdminNotesSection = function AdminNotesSection(_ref186) {
     });
   };
   var load = function () {
-    var _ref187 = _asyncToGenerator(_regenerator().m(function _callee57() {
+    var _ref188 = _asyncToGenerator(_regenerator().m(function _callee57() {
       var _t70, _t71, _t72, _t73;
       return _regenerator().w(function (_context57) {
         while (1) switch (_context57.p = _context57.n) {
@@ -17464,7 +17638,7 @@ var AdminNotesSection = function AdminNotesSection(_ref186) {
       }, _callee57, null, [[1, 3]]);
     }));
     return function load() {
-      return _ref187.apply(this, arguments);
+      return _ref188.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -17477,7 +17651,7 @@ var AdminNotesSection = function AdminNotesSection(_ref186) {
     return new Date().toISOString();
   };
   var run = function () {
-    var _ref188 = _asyncToGenerator(_regenerator().m(function _callee58(id, fn) {
+    var _ref189 = _asyncToGenerator(_regenerator().m(function _callee58(id, fn) {
       var _t74;
       return _regenerator().w(function (_context58) {
         while (1) switch (_context58.p = _context58.n) {
@@ -17512,7 +17686,7 @@ var AdminNotesSection = function AdminNotesSection(_ref186) {
       }, _callee58, null, [[2, 4]]);
     }));
     return function run(_x34, _x35) {
-      return _ref188.apply(this, arguments);
+      return _ref189.apply(this, arguments);
     };
   }();
   var abrirNova = function abrirNova() {
@@ -17542,7 +17716,7 @@ var AdminNotesSection = function AdminNotesSection(_ref186) {
     });
   };
   var guardar = function () {
-    var _ref189 = _asyncToGenerator(_regenerator().m(function _callee60() {
+    var _ref190 = _asyncToGenerator(_regenerator().m(function _callee60() {
       var title, ok;
       return _regenerator().w(function (_context60) {
         while (1) switch (_context60.n) {
@@ -17656,11 +17830,11 @@ var AdminNotesSection = function AdminNotesSection(_ref186) {
       }, _callee60);
     }));
     return function guardar() {
-      return _ref189.apply(this, arguments);
+      return _ref190.apply(this, arguments);
     };
   }();
   var mudarEstado = function () {
-    var _ref191 = _asyncToGenerator(_regenerator().m(function _callee61(n, status) {
+    var _ref192 = _asyncToGenerator(_regenerator().m(function _callee61(n, status) {
       var ok;
       return _regenerator().w(function (_context61) {
         while (1) switch (_context61.n) {
@@ -17675,7 +17849,7 @@ var AdminNotesSection = function AdminNotesSection(_ref186) {
       }, _callee61);
     }));
     return function mudarEstado(_x36, _x37) {
-      return _ref191.apply(this, arguments);
+      return _ref192.apply(this, arguments);
     };
   }();
   var mudarEstadoRun = function mudarEstadoRun(n, status) {
@@ -17796,9 +17970,9 @@ var AdminNotesSection = function AdminNotesSection(_ref186) {
     })));
   };
   var btn = function btn(extra) {
-    var _ref195 = extra || {},
-      borderColor = _ref195.borderColor,
-      resto = _objectWithoutProperties(_ref195, _excluded2);
+    var _ref196 = extra || {},
+      borderColor = _ref196.borderColor,
+      resto = _objectWithoutProperties(_ref196, _excluded2);
     return _objectSpread({
       minHeight: 44,
       minWidth: 44,
@@ -17823,9 +17997,9 @@ var AdminNotesSection = function AdminNotesSection(_ref186) {
       return x[0] === s;
     }) || NOTE_ESTADOS[0];
   };
-  var Cartao = function Cartao(_ref196) {
-    var n = _ref196.n,
-      arquivo = _ref196.arquivo;
+  var Cartao = function Cartao(_ref197) {
+    var n = _ref197.n,
+      arquivo = _ref197.arquivo;
     var _prio = prio(n.priority),
       _prio2 = _slicedToArray(_prio, 4),
       pl = _prio2[1],
@@ -18094,10 +18268,10 @@ var AdminNotesSection = function AdminNotesSection(_ref186) {
       gap: 6,
       marginBottom: 10
     }
-  }, [["lista", "Lista (".concat(main.length, ")")], ["arquivo", "Arquivo (".concat(arq.length, ")")]].map(function (_ref197) {
-    var _ref198 = _slicedToArray(_ref197, 2),
-      k = _ref198[0],
-      l = _ref198[1];
+  }, [["lista", "Lista (".concat(main.length, ")")], ["arquivo", "Arquivo (".concat(arq.length, ")")]].map(function (_ref198) {
+    var _ref199 = _slicedToArray(_ref198, 2),
+      k = _ref199[0],
+      l = _ref199[1];
     return React.createElement("button", {
       key: k,
       "data-notas-vista": k,
@@ -18188,12 +18362,12 @@ var AdminNotesSection = function AdminNotesSection(_ref186) {
       gap: 6,
       marginBottom: 10
     }
-  }, NOTE_PRIOS.map(function (_ref199) {
-    var _ref200 = _slicedToArray(_ref199, 4),
-      k = _ref200[0],
-      l = _ref200[1],
-      bg = _ref200[2],
-      fg = _ref200[3];
+  }, NOTE_PRIOS.map(function (_ref200) {
+    var _ref201 = _slicedToArray(_ref200, 4),
+      k = _ref201[0],
+      l = _ref201[1],
+      bg = _ref201[2],
+      fg = _ref201[3];
     return React.createElement("button", {
       key: k,
       "data-nota-f-prio": k,
@@ -18219,12 +18393,12 @@ var AdminNotesSection = function AdminNotesSection(_ref186) {
       marginBottom: 10,
       flexWrap: "wrap"
     }
-  }, NOTE_ESTADOS.map(function (_ref201) {
-    var _ref202 = _slicedToArray(_ref201, 4),
-      k = _ref202[0],
-      l = _ref202[1],
-      bg = _ref202[2],
-      fg = _ref202[3];
+  }, NOTE_ESTADOS.map(function (_ref202) {
+    var _ref203 = _slicedToArray(_ref202, 4),
+      k = _ref203[0],
+      l = _ref203[1],
+      bg = _ref203[2],
+      fg = _ref203[3];
     return React.createElement("button", {
       key: k,
       "data-nota-f-estado": k,
@@ -18287,10 +18461,10 @@ var AdminNotesSection = function AdminNotesSection(_ref186) {
       color: T.sub,
       padding: "14px 0"
     }
-  }, "Sem notas por fazer.") : NOTE_PRIOS.map(function (_ref203) {
-    var _ref204 = _slicedToArray(_ref203, 2),
-      k = _ref204[0],
-      l = _ref204[1];
+  }, "Sem notas por fazer.") : NOTE_PRIOS.map(function (_ref204) {
+    var _ref205 = _slicedToArray(_ref204, 2),
+      k = _ref205[0],
+      l = _ref205[1];
     var itens = main.filter(function (n) {
       return n.priority === k;
     });
@@ -18343,10 +18517,10 @@ var AdminNotesSection = function AdminNotesSection(_ref186) {
       color: T.sub,
       padding: "14px 0"
     }
-  }, "Arquivo vazio.") : arquivoPorMes(arq).map(function (_ref205) {
-    var _ref206 = _slicedToArray(_ref205, 2),
-      k = _ref206[0],
-      itens = _ref206[1];
+  }, "Arquivo vazio.") : arquivoPorMes(arq).map(function (_ref206) {
+    var _ref207 = _slicedToArray(_ref206, 2),
+      k = _ref207[0],
+      itens = _ref207[1];
     var aberto = mesAberto(k);
     return React.createElement("div", {
       key: k,
@@ -18390,9 +18564,9 @@ var AdminNotesSection = function AdminNotesSection(_ref186) {
     }));
   }))));
 };
-var AdminStatusSection = function AdminStatusSection(_ref207) {
-  var token = _ref207.token,
-    onSaved = _ref207.onSaved;
+var AdminStatusSection = function AdminStatusSection(_ref208) {
+  var token = _ref208.token,
+    onSaved = _ref208.onSaved;
   var _useState391 = useState({
       status: "loading",
       row: null,
@@ -18421,7 +18595,7 @@ var AdminStatusSection = function AdminStatusSection(_ref207) {
     msg = _useState400[0],
     setMsg = _useState400[1];
   var load = function () {
-    var _ref208 = _asyncToGenerator(_regenerator().m(function _callee65() {
+    var _ref209 = _asyncToGenerator(_regenerator().m(function _callee65() {
       var row, _t76, _t77;
       return _regenerator().w(function (_context65) {
         while (1) switch (_context65.p = _context65.n) {
@@ -18466,14 +18640,14 @@ var AdminStatusSection = function AdminStatusSection(_ref207) {
       }, _callee65, null, [[1, 4]]);
     }));
     return function load() {
-      return _ref208.apply(this, arguments);
+      return _ref209.apply(this, arguments);
     };
   }();
   useEffect(function () {
     load();
   }, []);
   var save = function () {
-    var _ref209 = _asyncToGenerator(_regenerator().m(function _callee66() {
+    var _ref210 = _asyncToGenerator(_regenerator().m(function _callee66() {
       var t, _t78;
       return _regenerator().w(function (_context66) {
         while (1) switch (_context66.p = _context66.n) {
@@ -18522,7 +18696,7 @@ var AdminStatusSection = function AdminStatusSection(_ref207) {
       }, _callee66, null, [[2, 5]]);
     }));
     return function save() {
-      return _ref209.apply(this, arguments);
+      return _ref210.apply(this, arguments);
     };
   }();
   if (st.status === "loading") return React.createElement("p", {
@@ -18636,13 +18810,13 @@ var AdminStatusSection = function AdminStatusSection(_ref207) {
     color: T.navy
   }, busy ? "A guardar…" : "Guardar"));
 };
-var AppAdminTab = function AppAdminTab(_ref210) {
-  var token = _ref210.token,
-    onBack = _ref210.onBack,
-    onOpenTeam = _ref210.onOpenTeam,
-    initialSection = _ref210.initialSection,
-    initialTeams = _ref210.initialTeams,
-    onStatusSaved = _ref210.onStatusSaved;
+var AppAdminTab = function AppAdminTab(_ref211) {
+  var token = _ref211.token,
+    onBack = _ref211.onBack,
+    onOpenTeam = _ref211.onOpenTeam,
+    initialSection = _ref211.initialSection,
+    initialTeams = _ref211.initialTeams,
+    onStatusSaved = _ref211.onStatusSaved;
   var _useState401 = useState(null),
     _useState402 = _slicedToArray(_useState401, 2),
     stats = _useState402[0],
@@ -18684,7 +18858,7 @@ var AppAdminTab = function AppAdminTab(_ref210) {
     if (act.status === "idle" || act.status === "error") loadActivity();
   };
   var loadActivity = function () {
-    var _ref211 = _asyncToGenerator(_regenerator().m(function _callee67() {
+    var _ref212 = _asyncToGenerator(_regenerator().m(function _callee67() {
       var _yield$Promise$all, _yield$Promise$all2, tot, ov, _t79;
       return _regenerator().w(function (_context67) {
         while (1) switch (_context67.p = _context67.n) {
@@ -18723,7 +18897,7 @@ var AppAdminTab = function AppAdminTab(_ref210) {
       }, _callee67, null, [[1, 3]]);
     }));
     return function loadActivity() {
-      return _ref211.apply(this, arguments);
+      return _ref212.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -18738,7 +18912,7 @@ var AppAdminTab = function AppAdminTab(_ref210) {
     growth = _useState418[0],
     setGrowth = _useState418[1];
   var loadGrowth = function () {
-    var _ref212 = _asyncToGenerator(_regenerator().m(function _callee68() {
+    var _ref213 = _asyncToGenerator(_regenerator().m(function _callee68() {
       var _t80, _t81, _t82, _t83;
       return _regenerator().w(function (_context68) {
         while (1) switch (_context68.p = _context68.n) {
@@ -18776,7 +18950,7 @@ var AppAdminTab = function AppAdminTab(_ref210) {
       }, _callee68, null, [[1, 3]]);
     }));
     return function loadGrowth() {
-      return _ref212.apply(this, arguments);
+      return _ref213.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -18802,7 +18976,7 @@ var AppAdminTab = function AppAdminTab(_ref210) {
     teamQ = _useState422[0],
     setTeamQ = _useState422[1];
   var loadLocs = function () {
-    var _ref213 = _asyncToGenerator(_regenerator().m(function _callee69() {
+    var _ref214 = _asyncToGenerator(_regenerator().m(function _callee69() {
       var _t84, _t85, _t86, _t87;
       return _regenerator().w(function (_context69) {
         while (1) switch (_context69.p = _context69.n) {
@@ -18840,7 +19014,7 @@ var AppAdminTab = function AppAdminTab(_ref210) {
       }, _callee69, null, [[1, 3]]);
     }));
     return function loadLocs() {
-      return _ref213.apply(this, arguments);
+      return _ref214.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -18856,7 +19030,7 @@ var AppAdminTab = function AppAdminTab(_ref210) {
     setLoadTick = _useState426[1];
   useEffect(function () {
     var load = function () {
-      var _ref214 = _asyncToGenerator(_regenerator().m(function _callee70() {
+      var _ref215 = _asyncToGenerator(_regenerator().m(function _callee70() {
         var rpc, _yield$Promise$all3, _yield$Promise$all4, sr, tr, _t88, _t89, _t90, _t91;
         return _regenerator().w(function (_context70) {
           while (1) switch (_context70.p = _context70.n) {
@@ -18929,7 +19103,7 @@ var AppAdminTab = function AppAdminTab(_ref210) {
         }, _callee70, null, [[1, 8]]);
       }));
       return function load() {
-        return _ref214.apply(this, arguments);
+        return _ref215.apply(this, arguments);
       };
     }();
     load();
@@ -19015,11 +19189,11 @@ var AppAdminTab = function AppAdminTab(_ref210) {
         cursor: "pointer",
         fontFamily: "inherit"
       }
-    }, "Abrir equipa"), rows.map(function (_ref215) {
-      var _ref216 = _slicedToArray(_ref215, 3),
-        icon = _ref216[0],
-        label = _ref216[1],
-        val = _ref216[2];
+    }, "Abrir equipa"), rows.map(function (_ref216) {
+      var _ref217 = _slicedToArray(_ref216, 3),
+        icon = _ref217[0],
+        label = _ref217[1],
+        val = _ref217[2];
       return React.createElement("div", {
         key: label,
         style: {
@@ -19059,13 +19233,13 @@ var AppAdminTab = function AppAdminTab(_ref210) {
       }
     }, "S\xF3 totais: o painel n\xE3o mostra nomes, emails nem valores por pessoa.")));
   }
-  var StatCard = function StatCard(_ref217) {
-    var label = _ref217.label,
-      value = _ref217.value,
-      color = _ref217.color,
-      _ref217$cols = _ref217.cols,
-      cols = _ref217$cols === void 0 ? 2 : _ref217$cols,
-      sub = _ref217.sub;
+  var StatCard = function StatCard(_ref218) {
+    var label = _ref218.label,
+      value = _ref218.value,
+      color = _ref218.color,
+      _ref218$cols = _ref218.cols,
+      cols = _ref218$cols === void 0 ? 2 : _ref218$cols,
+      sub = _ref218.sub;
     return React.createElement("div", {
       style: {
         background: T.card,
@@ -19173,10 +19347,10 @@ var AppAdminTab = function AppAdminTab(_ref210) {
       borderBottom: "1px solid ".concat(T.border),
       flexWrap: "wrap"
     }
-  }, tabs.map(function (_ref218) {
-    var _ref219 = _slicedToArray(_ref218, 2),
-      id = _ref219[0],
-      label = _ref219[1];
+  }, tabs.map(function (_ref219) {
+    var _ref220 = _slicedToArray(_ref219, 2),
+      id = _ref220[0],
+      label = _ref220[1];
     return React.createElement("button", {
       key: id,
       onClick: function onClick() {
@@ -19470,12 +19644,12 @@ var AppAdminTab = function AppAdminTab(_ref210) {
         display: "flex",
         gap: 6
       }
-    }, [["👥", t.members_count, "membro", "membros"], ["🟥", t.fines_count, "multa", "multas"], ["💸", fmtMoney(t.unpaid_total, curCode(t.currency)), "por pagar", "por pagar"], ["📅", t.trainings_count, "treino", "treinos"]].map(function (_ref220) {
-      var _ref221 = _slicedToArray(_ref220, 4),
-        icon = _ref221[0],
-        val = _ref221[1],
-        one = _ref221[2],
-        many = _ref221[3];
+    }, [["👥", t.members_count, "membro", "membros"], ["🟥", t.fines_count, "multa", "multas"], ["💸", fmtMoney(t.unpaid_total, curCode(t.currency)), "por pagar", "por pagar"], ["📅", t.trainings_count, "treino", "treinos"]].map(function (_ref221) {
+      var _ref222 = _slicedToArray(_ref221, 4),
+        icon = _ref222[0],
+        val = _ref222[1],
+        one = _ref222[2],
+        many = _ref222[3];
       var label = Number(val) === 1 ? one : many;
       return React.createElement("div", {
         key: many,
@@ -19528,12 +19702,12 @@ var AppAdminTab = function AppAdminTab(_ref210) {
     token: token
   })));
 };
-var LoadWarn = function LoadWarn(_ref222) {
-  var id = _ref222.id,
-    children = _ref222.children,
-    onRetry = _ref222.onRetry,
-    _ref222$retryLabel = _ref222.retryLabel,
-    retryLabel = _ref222$retryLabel === void 0 ? "Tentar novamente" : _ref222$retryLabel;
+var LoadWarn = function LoadWarn(_ref223) {
+  var id = _ref223.id,
+    children = _ref223.children,
+    onRetry = _ref223.onRetry,
+    _ref223$retryLabel = _ref223.retryLabel,
+    retryLabel = _ref223$retryLabel === void 0 ? "Tentar novamente" : _ref223$retryLabel;
   return React.createElement("div", {
     role: "alert",
     "data-warn": id,
@@ -19599,7 +19773,7 @@ var InviteCard = function InviteCard() {
     setSeen(true);
   };
   var share = function () {
-    var _ref223 = _asyncToGenerator(_regenerator().m(function _callee71() {
+    var _ref224 = _asyncToGenerator(_regenerator().m(function _callee71() {
       var _t92, _t93;
       return _regenerator().w(function (_context71) {
         while (1) switch (_context71.p = _context71.n) {
@@ -19654,7 +19828,7 @@ var InviteCard = function InviteCard() {
       }, _callee71, null, [[4, 7], [0, 3]]);
     }));
     return function share() {
-      return _ref223.apply(this, arguments);
+      return _ref224.apply(this, arguments);
     };
   }();
   var btn = function btn(bg, fg, border) {
@@ -19776,9 +19950,9 @@ var moodOf = function moodOf(id) {
     return m.id === id;
   }) || null;
 };
-var SeasonFeedbackCard = function SeasonFeedbackCard(_ref224) {
-  var token = _ref224.token,
-    teamId = _ref224.teamId;
+var SeasonFeedbackCard = function SeasonFeedbackCard(_ref225) {
+  var token = _ref225.token,
+    teamId = _ref225.teamId;
   var season = feedbackSeason(todayLocal());
   var _useState431 = useState(function () {
       try {
@@ -19820,7 +19994,7 @@ var SeasonFeedbackCard = function SeasonFeedbackCard(_ref224) {
     setErr = _useState444[1];
   var flight = React.useRef(false);
   var load = function () {
-    var _ref225 = _asyncToGenerator(_regenerator().m(function _callee72() {
+    var _ref226 = _asyncToGenerator(_regenerator().m(function _callee72() {
       var r, row, _t94;
       return _regenerator().w(function (_context72) {
         while (1) switch (_context72.p = _context72.n) {
@@ -19864,7 +20038,7 @@ var SeasonFeedbackCard = function SeasonFeedbackCard(_ref224) {
       }, _callee72, null, [[1, 3]]);
     }));
     return function load() {
-      return _ref225.apply(this, arguments);
+      return _ref226.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -19879,7 +20053,7 @@ var SeasonFeedbackCard = function SeasonFeedbackCard(_ref224) {
     setHidden(true);
   };
   var save = function () {
-    var _ref226 = _asyncToGenerator(_regenerator().m(function _callee73() {
+    var _ref227 = _asyncToGenerator(_regenerator().m(function _callee73() {
       var r, row, _t95;
       return _regenerator().w(function (_context73) {
         while (1) switch (_context73.p = _context73.n) {
@@ -19928,11 +20102,11 @@ var SeasonFeedbackCard = function SeasonFeedbackCard(_ref224) {
       }, _callee73, null, [[2, 4]]);
     }));
     return function save() {
-      return _ref226.apply(this, arguments);
+      return _ref227.apply(this, arguments);
     };
   }();
   var remove = function () {
-    var _ref227 = _asyncToGenerator(_regenerator().m(function _callee74() {
+    var _ref228 = _asyncToGenerator(_regenerator().m(function _callee74() {
       var _t96;
       return _regenerator().w(function (_context74) {
         while (1) switch (_context74.p = _context74.n) {
@@ -19981,7 +20155,7 @@ var SeasonFeedbackCard = function SeasonFeedbackCard(_ref224) {
       }, _callee74, null, [[3, 5]]);
     }));
     return function remove() {
-      return _ref227.apply(this, arguments);
+      return _ref228.apply(this, arguments);
     };
   }();
   var btn = function btn(bg, fg) {
@@ -20173,7 +20347,7 @@ var useAdminFeedback = function useAdminFeedback(token) {
     st = _useState446[0],
     setSt = _useState446[1];
   var load = function () {
-    var _ref228 = _asyncToGenerator(_regenerator().m(function _callee75() {
+    var _ref229 = _asyncToGenerator(_regenerator().m(function _callee75() {
       var r, _t97;
       return _regenerator().w(function (_context75) {
         while (1) switch (_context75.p = _context75.n) {
@@ -20214,13 +20388,13 @@ var useAdminFeedback = function useAdminFeedback(token) {
       }, _callee75, null, [[1, 3]]);
     }));
     return function load() {
-      return _ref228.apply(this, arguments);
+      return _ref229.apply(this, arguments);
     };
   }();
   return [st, load];
 };
-var FeedbackSection = function FeedbackSection(_ref229) {
-  var token = _ref229.token;
+var FeedbackSection = function FeedbackSection(_ref230) {
+  var token = _ref230.token;
   var _useAdminFeedback3 = useAdminFeedback(token),
     _useAdminFeedback4 = _slicedToArray(_useAdminFeedback3, 2),
     st = _useAdminFeedback4[0],
@@ -20233,9 +20407,9 @@ var FeedbackSection = function FeedbackSection(_ref229) {
     onRetry: load
   });
 };
-var FeedbackList = function FeedbackList(_ref230) {
-  var st = _ref230.st,
-    onRetry = _ref230.onRetry;
+var FeedbackList = function FeedbackList(_ref231) {
+  var st = _ref231.st,
+    onRetry = _ref231.onRetry;
   var head = React.createElement("p", {
     style: {
       margin: "20px 0 8px",
@@ -20445,32 +20619,32 @@ var PrivacySection = function PrivacySection() {
     }
   }, "Contacto"), "."));
 };
-var GeneralTab = function GeneralTab(_ref231) {
-  var adminTeamIds = _ref231.adminTeamIds,
-    activeTeam = _ref231.activeTeam,
-    user = _ref231.user,
-    myUserId = _ref231.myUserId,
-    teams = _ref231.teams,
-    members = _ref231.members,
-    onEditProfile = _ref231.onEditProfile,
-    onManageTeam = _ref231.onManageTeam,
-    onCreateTeam = _ref231.onCreateTeam,
-    onJoinTeam = _ref231.onJoinTeam,
-    onLeaveTeam = _ref231.onLeaveTeam,
-    onLogout = _ref231.onLogout,
-    onAdminOpen = _ref231.onAdminOpen,
-    isAppAdmin = _ref231.isAppAdmin,
-    token = _ref231.token,
-    readOnly = _ref231.readOnly,
-    myClaims = _ref231.myClaims,
-    onEditClaimNote = _ref231.onEditClaimNote,
-    onCancelClaim = _ref231.onCancelClaim,
-    onAnswerClaim = _ref231.onAnswerClaim,
-    claimCounts = _ref231.claimCounts,
-    pushIssue = _ref231.pushIssue,
-    onRetryPush = _ref231.onRetryPush,
-    claimsWarn = _ref231.claimsWarn,
-    onRetryClaims = _ref231.onRetryClaims;
+var GeneralTab = function GeneralTab(_ref232) {
+  var adminTeamIds = _ref232.adminTeamIds,
+    activeTeam = _ref232.activeTeam,
+    user = _ref232.user,
+    myUserId = _ref232.myUserId,
+    teams = _ref232.teams,
+    members = _ref232.members,
+    onEditProfile = _ref232.onEditProfile,
+    onManageTeam = _ref232.onManageTeam,
+    onCreateTeam = _ref232.onCreateTeam,
+    onJoinTeam = _ref232.onJoinTeam,
+    onLeaveTeam = _ref232.onLeaveTeam,
+    onLogout = _ref232.onLogout,
+    onAdminOpen = _ref232.onAdminOpen,
+    isAppAdmin = _ref232.isAppAdmin,
+    token = _ref232.token,
+    readOnly = _ref232.readOnly,
+    myClaims = _ref232.myClaims,
+    onEditClaimNote = _ref232.onEditClaimNote,
+    onCancelClaim = _ref232.onCancelClaim,
+    onAnswerClaim = _ref232.onAnswerClaim,
+    claimCounts = _ref232.claimCounts,
+    pushIssue = _ref232.pushIssue,
+    onRetryPush = _ref232.onRetryPush,
+    claimsWarn = _ref232.claimsWarn,
+    onRetryClaims = _ref232.onRetryClaims;
   var myTeams = readOnly ? teams : teams.filter(function (t) {
     return members.some(function (m) {
       return m.teamId === t.id && m.userId === myUserId;
@@ -20535,7 +20709,7 @@ var GeneralTab = function GeneralTab(_ref231) {
     }, 800);
   };
   var openTeamMembers = function () {
-    var _ref232 = _asyncToGenerator(_regenerator().m(function _callee76(teamId) {
+    var _ref233 = _asyncToGenerator(_regenerator().m(function _callee76(teamId) {
       var mRaw, uids, profilesMap, profs, direct, merged, _t98, _t99;
       return _regenerator().w(function (_context76) {
         while (1) switch (_context76.p = _context76.n) {
@@ -20626,7 +20800,7 @@ var GeneralTab = function GeneralTab(_ref231) {
       }, _callee76, null, [[4, 6], [2, 11]]);
     }));
     return function openTeamMembers(_x38) {
-      return _ref232.apply(this, arguments);
+      return _ref233.apply(this, arguments);
     };
   }();
   if (showMembers) {
@@ -20845,11 +21019,11 @@ var GeneralTab = function GeneralTab(_ref231) {
       gridTemplateColumns: "1fr 1fr",
       gap: 10
     }
-  }, [["".concat(posIcon(activeTeam), " Posi\xE7\xE3o"), user.position || "—", false], ["📱 Telefone", user.phone || "—", false], ["🎂 Aniversário", user.birthday ? "".concat(fmtDate(user.birthday)).concat(myAge ? " \xB7 ".concat(myAge, " anos") : "") : "—", true]].map(function (_ref233) {
-    var _ref234 = _slicedToArray(_ref233, 3),
-      l = _ref234[0],
-      v = _ref234[1],
-      full = _ref234[2];
+  }, [["".concat(posIcon(activeTeam), " Posi\xE7\xE3o"), user.position || "—", false], ["📱 Telefone", user.phone || "—", false], ["🎂 Aniversário", user.birthday ? "".concat(fmtDate(user.birthday)).concat(myAge ? " \xB7 ".concat(myAge, " anos") : "") : "—", true]].map(function (_ref234) {
+    var _ref235 = _slicedToArray(_ref234, 3),
+      l = _ref235[0],
+      v = _ref235[1],
+      full = _ref235[2];
     return React.createElement("div", {
       key: l,
       style: {
@@ -21071,10 +21245,10 @@ var GeneralTab = function GeneralTab(_ref231) {
   }, "Terminar sess\xE3o"), React.createElement(PrivacySection, null));
 };
 var FINE_EMOJIS = ["🟨", "🟥", "⏰", "⌚", "🏃", "🏃‍♂️", "👕", "🎽", "👟", "⚽", "🚫", "❌", "🤦", "😤", "🗣️", "📵", "🤕", "💪", "🏋️", "🦵", "🍺", "💸", "🚗", "🎯", "💬", "🤳"];
-var EmojiPicker = function EmojiPicker(_ref235) {
-  var value = _ref235.value,
-    onChange = _ref235.onChange,
-    color = _ref235.color;
+var EmojiPicker = function EmojiPicker(_ref236) {
+  var value = _ref236.value,
+    onChange = _ref236.onChange,
+    color = _ref236.color;
   return React.createElement("div", {
     style: {
       marginBottom: 12
@@ -21126,13 +21300,13 @@ var EmojiPicker = function EmojiPicker(_ref235) {
     }
   }, value)));
 };
-var FineTypesManager = function FineTypesManager(_ref236) {
-  var team = _ref236.team,
-    fineTypes = _ref236.fineTypes,
-    onAdded = _ref236.onAdded,
-    onDeleted = _ref236.onDeleted,
-    onUpdated = _ref236.onUpdated,
-    token = _ref236.token;
+var FineTypesManager = function FineTypesManager(_ref237) {
+  var team = _ref237.team,
+    fineTypes = _ref237.fineTypes,
+    onAdded = _ref237.onAdded,
+    onDeleted = _ref237.onDeleted,
+    onUpdated = _ref237.onUpdated,
+    token = _ref237.token;
   var money = useMoney();
   var _useState459 = useState(false),
     _useState460 = _slicedToArray(_useState459, 2),
@@ -21178,7 +21352,7 @@ var FineTypesManager = function FineTypesManager(_ref236) {
     return f.teamId === team.id;
   });
   var save = function () {
-    var _ref237 = _asyncToGenerator(_regenerator().m(function _callee77() {
+    var _ref238 = _asyncToGenerator(_regenerator().m(function _callee77() {
       var ft, _t100, _t101;
       return _regenerator().w(function (_context77) {
         while (1) switch (_context77.p = _context77.n) {
@@ -21221,7 +21395,7 @@ var FineTypesManager = function FineTypesManager(_ref236) {
       }, _callee77, null, [[2, 4]]);
     }));
     return function save() {
-      return _ref237.apply(this, arguments);
+      return _ref238.apply(this, arguments);
     };
   }();
   var startEdit = function startEdit(ft) {
@@ -21231,7 +21405,7 @@ var FineTypesManager = function FineTypesManager(_ref236) {
     setEditAmount(String(ft.amount));
   };
   var saveEdit = function () {
-    var _ref238 = _asyncToGenerator(_regenerator().m(function _callee78(id) {
+    var _ref239 = _asyncToGenerator(_regenerator().m(function _callee78(id) {
       var em, _t102, _t103;
       return _regenerator().w(function (_context78) {
         while (1) switch (_context78.p = _context78.n) {
@@ -21274,11 +21448,11 @@ var FineTypesManager = function FineTypesManager(_ref236) {
       }, _callee78, null, [[2, 4]]);
     }));
     return function saveEdit(_x39) {
-      return _ref238.apply(this, arguments);
+      return _ref239.apply(this, arguments);
     };
   }();
   var del = function () {
-    var _ref239 = _asyncToGenerator(_regenerator().m(function _callee79(id) {
+    var _ref240 = _asyncToGenerator(_regenerator().m(function _callee79(id) {
       var still, _t104;
       return _regenerator().w(function (_context79) {
         while (1) switch (_context79.p = _context79.n) {
@@ -21310,7 +21484,7 @@ var FineTypesManager = function FineTypesManager(_ref236) {
       }, _callee79, null, [[0, 4]]);
     }));
     return function del(_x40) {
-      return _ref239.apply(this, arguments);
+      return _ref240.apply(this, arguments);
     };
   }();
   return React.createElement("div", {
@@ -21504,9 +21678,9 @@ var FineTypesManager = function FineTypesManager(_ref236) {
     }
   }, "\u2795 Adicionar tipo de multa"));
 };
-var TeamDataSection = function TeamDataSection(_ref240) {
-  var team = _ref240.team,
-    onSave = _ref240.onSave;
+var TeamDataSection = function TeamDataSection(_ref241) {
+  var team = _ref241.team,
+    onSave = _ref241.onSave;
   var opt = function opt(list, cur) {
     return cur && !list.includes(cur) ? [cur].concat(_toConsumableArray(list)) : list;
   };
@@ -21580,7 +21754,7 @@ var TeamDataSection = function TeamDataSection(_ref240) {
     setEditing(true);
   };
   var save = function () {
-    var _ref241 = _asyncToGenerator(_regenerator().m(function _callee80() {
+    var _ref242 = _asyncToGenerator(_regenerator().m(function _callee80() {
       var cur, next, patch, _t105;
       return _regenerator().w(function (_context80) {
         while (1) switch (_context80.p = _context80.n) {
@@ -21635,12 +21809,12 @@ var TeamDataSection = function TeamDataSection(_ref240) {
       }, _callee80, null, [[3, 5]]);
     }));
     return function save() {
-      return _ref241.apply(this, arguments);
+      return _ref242.apply(this, arguments);
     };
   }();
-  var Val = function Val(_ref242) {
-    var label = _ref242.label,
-      v = _ref242.v;
+  var Val = function Val(_ref243) {
+    var label = _ref243.label,
+      v = _ref243.v;
     return React.createElement("div", {
       style: {
         display: "flex",
@@ -22099,14 +22273,14 @@ var TeamDataSection = function TeamDataSection(_ref240) {
     color: f.color
   }, busy ? "A guardar…" : "Guardar")))));
 };
-var AbsenceForm = function AbsenceForm(_ref243) {
-  var title = _ref243.title,
-    initial = _ref243.initial,
-    withEnd = _ref243.withEnd,
-    saveLabel = _ref243.saveLabel,
-    onSave = _ref243.onSave,
-    onClose = _ref243.onClose,
-    color = _ref243.color;
+var AbsenceForm = function AbsenceForm(_ref244) {
+  var title = _ref244.title,
+    initial = _ref244.initial,
+    withEnd = _ref244.withEnd,
+    saveLabel = _ref244.saveLabel,
+    onSave = _ref244.onSave,
+    onClose = _ref244.onClose,
+    color = _ref244.color;
   var _useState493 = useState(initial.kind || "lesao"),
     _useState494 = _slicedToArray(_useState493, 2),
     kind = _useState494[0],
@@ -22135,7 +22309,7 @@ var AbsenceForm = function AbsenceForm(_ref243) {
   var noteOk = note.trim() !== "";
   var datesOk = !!start && (!withEnd || !!end && end >= start);
   var save = function () {
-    var _ref244 = _asyncToGenerator(_regenerator().m(function _callee81() {
+    var _ref245 = _asyncToGenerator(_regenerator().m(function _callee81() {
       var ok;
       return _regenerator().w(function (_context81) {
         while (1) switch (_context81.p = _context81.n) {
@@ -22173,7 +22347,7 @@ var AbsenceForm = function AbsenceForm(_ref243) {
       }, _callee81, null, [[2,, 4, 5]]);
     }));
     return function save() {
-      return _ref244.apply(this, arguments);
+      return _ref245.apply(this, arguments);
     };
   }();
   return React.createElement(Sheet, {
@@ -22185,10 +22359,10 @@ var AbsenceForm = function AbsenceForm(_ref243) {
       gap: 8,
       marginBottom: 14
     }
-  }, Object.entries(ABS_KINDS).map(function (_ref245) {
-    var _ref246 = _slicedToArray(_ref245, 2),
-      k = _ref246[0],
-      v = _ref246[1];
+  }, Object.entries(ABS_KINDS).map(function (_ref246) {
+    var _ref247 = _slicedToArray(_ref246, 2),
+      k = _ref247[0],
+      v = _ref247[1];
     return React.createElement("button", {
       key: k,
       onClick: function onClick() {
@@ -22285,18 +22459,18 @@ var AbsenceForm = function AbsenceForm(_ref243) {
     }
   }, "Cancelar"));
 };
-var CloseAbsenceSheet = function CloseAbsenceSheet(_ref247) {
-  var name = _ref247.name,
-    kind = _ref247.kind,
-    onConfirm = _ref247.onConfirm,
-    onCancel = _ref247.onCancel;
+var CloseAbsenceSheet = function CloseAbsenceSheet(_ref248) {
+  var name = _ref248.name,
+    kind = _ref248.kind,
+    onConfirm = _ref248.onConfirm,
+    onCancel = _ref248.onCancel;
   var _useState505 = useState(false),
     _useState506 = _slicedToArray(_useState505, 2),
     busy = _useState506[0],
     setBusy = _useState506[1];
   var lock = React.useRef(false);
   var go = function () {
-    var _ref248 = _asyncToGenerator(_regenerator().m(function _callee82() {
+    var _ref249 = _asyncToGenerator(_regenerator().m(function _callee82() {
       var ok;
       return _regenerator().w(function (_context82) {
         while (1) switch (_context82.p = _context82.n) {
@@ -22328,7 +22502,7 @@ var CloseAbsenceSheet = function CloseAbsenceSheet(_ref247) {
       }, _callee82, null, [[2,, 4, 5]]);
     }));
     return function go() {
-      return _ref248.apply(this, arguments);
+      return _ref249.apply(this, arguments);
     };
   }();
   return React.createElement(Sheet, {
@@ -22361,15 +22535,15 @@ var CloseAbsenceSheet = function CloseAbsenceSheet(_ref247) {
     }
   }, "Cancelar"));
 };
-var AbsenceCards = function AbsenceCards(_ref249) {
-  var records = _ref249.records,
-    showName = _ref249.showName,
-    color = _ref249.color,
-    onUpdate = _ref249.onUpdate,
-    onClose = _ref249.onClose,
-    onDelete = _ref249.onDelete,
-    emptyText = _ref249.emptyText,
-    readOnly = _ref249.readOnly;
+var AbsenceCards = function AbsenceCards(_ref250) {
+  var records = _ref250.records,
+    showName = _ref250.showName,
+    color = _ref250.color,
+    onUpdate = _ref250.onUpdate,
+    onClose = _ref250.onClose,
+    onDelete = _ref250.onDelete,
+    emptyText = _ref250.emptyText,
+    readOnly = _ref250.readOnly;
   var _useState507 = useState(null),
     _useState508 = _slicedToArray(_useState507, 2),
     editing = _useState508[0],
@@ -22493,13 +22667,13 @@ var AbsenceCards = function AbsenceCards(_ref249) {
     }
   }));
 };
-var AbsenceArchive = function AbsenceArchive(_ref250) {
-  var team = _ref250.team,
-    _ref250$absences = _ref250.absences,
-    absences = _ref250$absences === void 0 ? [] : _ref250$absences,
-    onUpdate = _ref250.onUpdate,
-    onClose = _ref250.onClose,
-    onDelete = _ref250.onDelete;
+var AbsenceArchive = function AbsenceArchive(_ref251) {
+  var team = _ref251.team,
+    _ref251$absences = _ref251.absences,
+    absences = _ref251$absences === void 0 ? [] : _ref251$absences,
+    onUpdate = _ref251.onUpdate,
+    onClose = _ref251.onClose,
+    onDelete = _ref251.onDelete;
   var _useState511 = useState(""),
     _useState512 = _slicedToArray(_useState511, 2),
     fPlayer = _useState512[0],
@@ -22553,10 +22727,10 @@ var AbsenceArchive = function AbsenceArchive(_ref250) {
     }
   }, React.createElement("option", {
     value: ""
-  }, "Todos os ".concat(roleWord(team.sport, true, true))), players.map(function (_ref251) {
-    var _ref252 = _slicedToArray(_ref251, 2),
-      k = _ref252[0],
-      n = _ref252[1];
+  }, "Todos os ".concat(roleWord(team.sport, true, true))), players.map(function (_ref252) {
+    var _ref253 = _slicedToArray(_ref252, 2),
+      k = _ref253[0],
+      n = _ref253[1];
     return React.createElement("option", {
       key: k,
       value: k
@@ -22613,11 +22787,11 @@ var AbsenceArchive = function AbsenceArchive(_ref250) {
     emptyText: absences.length ? "Nenhum registo com estes filtros" : "Ainda sem lesões nem ausências registadas"
   }));
 };
-var DeleteTeamModal = function DeleteTeamModal(_ref253) {
-  var team = _ref253.team,
-    token = _ref253.token,
-    onDelete = _ref253.onDelete,
-    onClose = _ref253.onClose;
+var DeleteTeamModal = function DeleteTeamModal(_ref254) {
+  var team = _ref254.team,
+    token = _ref254.token,
+    onDelete = _ref254.onDelete,
+    onClose = _ref254.onClose;
   var _useState517 = useState(null),
     _useState518 = _slicedToArray(_useState517, 2),
     counts = _useState518[0],
@@ -22657,16 +22831,16 @@ var DeleteTeamModal = function DeleteTeamModal(_ref253) {
     }).catch(function () {
       return [null, null];
     });
-    Promise.all([n("team_members"), n("fines"), n("trainings"), n("cards"), n("expenses"), abs]).then(function (_ref254) {
-      var _ref255 = _slicedToArray(_ref254, 6),
-        a = _ref255[0],
-        b = _ref255[1],
-        c = _ref255[2],
-        d = _ref255[3],
-        e = _ref255[4],
-        _ref255$ = _slicedToArray(_ref255[5], 2),
-        l = _ref255$[0],
-        au = _ref255$[1];
+    Promise.all([n("team_members"), n("fines"), n("trainings"), n("cards"), n("expenses"), abs]).then(function (_ref255) {
+      var _ref256 = _slicedToArray(_ref255, 6),
+        a = _ref256[0],
+        b = _ref256[1],
+        c = _ref256[2],
+        d = _ref256[3],
+        e = _ref256[4],
+        _ref256$ = _slicedToArray(_ref256[5], 2),
+        l = _ref256$[0],
+        au = _ref256$[1];
       if (alive) setCounts([a, b, c, d, e, l, au]);
     });
     return function () {
@@ -22684,7 +22858,7 @@ var DeleteTeamModal = function DeleteTeamModal(_ref253) {
   };
   var match = text === team.name;
   var go = function () {
-    var _ref256 = _asyncToGenerator(_regenerator().m(function _callee83() {
+    var _ref257 = _asyncToGenerator(_regenerator().m(function _callee83() {
       var _t106;
       return _regenerator().w(function (_context83) {
         while (1) switch (_context83.p = _context83.n) {
@@ -22714,7 +22888,7 @@ var DeleteTeamModal = function DeleteTeamModal(_ref253) {
       }, _callee83, null, [[2, 4]]);
     }));
     return function go() {
-      return _ref256.apply(this, arguments);
+      return _ref257.apply(this, arguments);
     };
   }();
   return React.createElement(Sheet, {
@@ -22792,14 +22966,14 @@ var DeleteTeamModal = function DeleteTeamModal(_ref253) {
     }
   }, busy ? "A apagar…" : "Apagar definitivamente"));
 };
-var UnavailableControl = function UnavailableControl(_ref257) {
-  var m = _ref257.m,
-    record = _ref257.record,
-    color = _ref257.color,
-    onOpen = _ref257.onOpen,
-    onClose = _ref257.onClose,
-    onUpdate = _ref257.onUpdate,
-    onLegacy = _ref257.onLegacy;
+var UnavailableControl = function UnavailableControl(_ref258) {
+  var m = _ref258.m,
+    record = _ref258.record,
+    color = _ref258.color,
+    onOpen = _ref258.onOpen,
+    onClose = _ref258.onClose,
+    onUpdate = _ref258.onUpdate,
+    onLegacy = _ref258.onLegacy;
   var _useState527 = useState(null),
     _useState528 = _slicedToArray(_useState527, 2),
     box = _useState528[0],
@@ -22935,26 +23109,26 @@ var UnavailableControl = function UnavailableControl(_ref257) {
     onCancel: done
   }));
 };
-var ManageTeamScreen = function ManageTeamScreen(_ref258) {
-  var team = _ref258.team,
-    members = _ref258.members,
-    fineTypes = _ref258.fineTypes,
-    token = _ref258.token,
-    myUserId = _ref258.myUserId,
-    onBack = _ref258.onBack,
-    onAddMember = _ref258.onAddMember,
-    onToggleRole = _ref258.onToggleRole,
-    onRemoveMember = _ref258.onRemoveMember,
-    onEditMember = _ref258.onEditMember,
-    onRegenerateCode = _ref258.onRegenerateCode,
-    onDeleteTeam = _ref258.onDeleteTeam,
-    onEditTeam = _ref258.onEditTeam,
-    absences = _ref258.absences,
-    absHandlers = _ref258.absHandlers,
-    setFineTypes = _ref258.setFineTypes,
-    onClaimsChanged = _ref258.onClaimsChanged,
-    joinNotices = _ref258.joinNotices,
-    onJoinNoticesChanged = _ref258.onJoinNoticesChanged;
+var ManageTeamScreen = function ManageTeamScreen(_ref259) {
+  var team = _ref259.team,
+    members = _ref259.members,
+    fineTypes = _ref259.fineTypes,
+    token = _ref259.token,
+    myUserId = _ref259.myUserId,
+    onBack = _ref259.onBack,
+    onAddMember = _ref259.onAddMember,
+    onToggleRole = _ref259.onToggleRole,
+    onRemoveMember = _ref259.onRemoveMember,
+    onEditMember = _ref259.onEditMember,
+    onRegenerateCode = _ref259.onRegenerateCode,
+    onDeleteTeam = _ref259.onDeleteTeam,
+    onEditTeam = _ref259.onEditTeam,
+    absences = _ref259.absences,
+    absHandlers = _ref259.absHandlers,
+    setFineTypes = _ref259.setFineTypes,
+    onClaimsChanged = _ref259.onClaimsChanged,
+    joinNotices = _ref259.joinNotices,
+    onJoinNoticesChanged = _ref259.onJoinNoticesChanged;
   var tm = members.filter(function (m) {
     return m.teamId === team.id;
   });
@@ -23033,7 +23207,7 @@ var ManageTeamScreen = function ManageTeamScreen(_ref258) {
     roleErr = _useState536[0],
     setRoleErr = _useState536[1];
   var changeRole = function () {
-    var _ref259 = _asyncToGenerator(_regenerator().m(function _callee84(m, r) {
+    var _ref260 = _asyncToGenerator(_regenerator().m(function _callee84(m, r) {
       var _t107;
       return _regenerator().w(function (_context84) {
         while (1) switch (_context84.p = _context84.n) {
@@ -23058,7 +23232,7 @@ var ManageTeamScreen = function ManageTeamScreen(_ref258) {
       }, _callee84, null, [[1, 3]]);
     }));
     return function changeRole(_x41, _x42) {
-      return _ref259.apply(this, arguments);
+      return _ref260.apply(this, arguments);
     };
   }();
   var _useState537 = useState(null),
@@ -23078,7 +23252,7 @@ var ManageTeamScreen = function ManageTeamScreen(_ref258) {
     setRemoveErr("");
   };
   var doRemove = function () {
-    var _ref260 = _asyncToGenerator(_regenerator().m(function _callee85() {
+    var _ref261 = _asyncToGenerator(_regenerator().m(function _callee85() {
       var _t108;
       return _regenerator().w(function (_context85) {
         while (1) switch (_context85.p = _context85.n) {
@@ -23110,7 +23284,7 @@ var ManageTeamScreen = function ManageTeamScreen(_ref258) {
       }, _callee85, null, [[2, 4]]);
     }));
     return function doRemove() {
-      return _ref260.apply(this, arguments);
+      return _ref261.apply(this, arguments);
     };
   }();
   var _useState543 = useState(null),
@@ -23131,8 +23305,8 @@ var ManageTeamScreen = function ManageTeamScreen(_ref258) {
     _useState548 = _slicedToArray(_useState547, 2),
     expandedMember = _useState548[0],
     setExpandedMember = _useState548[1];
-  var Row = function Row(_ref261) {
-    var m = _ref261.m;
+  var Row = function Row(_ref262) {
+    var m = _ref262.m;
     var expanded = expandedMember === m.id;
     var subLine = [realPosition(m.position), m.unavailable ? "Indispon\xEDvel".concat(fmtDM(m.unavailableSince) ? " desde ".concat(fmtDM(m.unavailableSince)) : "") : ""].filter(Boolean).join(" · ");
     return React.createElement("div", {
@@ -23305,11 +23479,11 @@ var ManageTeamScreen = function ManageTeamScreen(_ref258) {
         gap: 4,
         flexWrap: "wrap"
       }
-    }, [["admin", "🛡 Admin", "#1D3557"], ["player", "\uD83D\uDC64 ".concat(roleWord(team.sport)), "#6B6B72"]].map(function (_ref262) {
-      var _ref263 = _slicedToArray(_ref262, 3),
-        r = _ref263[0],
-        l = _ref263[1],
-        c = _ref263[2];
+    }, [["admin", "🛡 Admin", "#1D3557"], ["player", "\uD83D\uDC64 ".concat(roleWord(team.sport)), "#6B6B72"]].map(function (_ref263) {
+      var _ref264 = _slicedToArray(_ref263, 3),
+        r = _ref264[0],
+        l = _ref264[1],
+        c = _ref264[2];
       return React.createElement("button", {
         key: r,
         onClick: function onClick() {
@@ -23756,18 +23930,18 @@ var ManageTeamScreen = function ManageTeamScreen(_ref258) {
     }
   }));
 };
-var MemberDetailScreen = function MemberDetailScreen(_ref264) {
-  var member = _ref264.member,
-    team = _ref264.team,
-    fines = _ref264.fines,
-    onBack = _ref264.onBack,
-    onTogglePaid = _ref264.onTogglePaid,
-    onDeleteFine = _ref264.onDeleteFine,
-    isAdmin = _ref264.isAdmin,
-    absences = _ref264.absences,
-    absHandlers = _ref264.absHandlers,
-    readOnly = _ref264.readOnly,
-    trainings = _ref264.trainings;
+var MemberDetailScreen = function MemberDetailScreen(_ref265) {
+  var member = _ref265.member,
+    team = _ref265.team,
+    fines = _ref265.fines,
+    onBack = _ref265.onBack,
+    onTogglePaid = _ref265.onTogglePaid,
+    onDeleteFine = _ref265.onDeleteFine,
+    isAdmin = _ref265.isAdmin,
+    absences = _ref265.absences,
+    absHandlers = _ref265.absHandlers,
+    readOnly = _ref265.readOnly,
+    trainings = _ref265.trainings;
   var money = useMoney();
   var _useState549 = useState("multas"),
     _useState550 = _slicedToArray(_useState549, 2),
@@ -23923,10 +24097,10 @@ var MemberDetailScreen = function MemberDetailScreen(_ref264) {
       gap: 8,
       marginBottom: 6
     }
-  }, [["multas", "Multas"], ["historico", "Histórico"]].map(function (_ref265) {
-    var _ref266 = _slicedToArray(_ref265, 2),
-      k = _ref266[0],
-      l = _ref266[1];
+  }, [["multas", "Multas"], ["historico", "Histórico"]].map(function (_ref266) {
+    var _ref267 = _slicedToArray(_ref266, 2),
+      k = _ref267[0],
+      l = _ref267[1];
     return React.createElement("button", {
       key: k,
       role: "tab",
@@ -24120,8 +24294,8 @@ var lastEmailClear = function lastEmailClear() {
     window.localStorage.removeItem(LAST_EMAIL_KEY);
   } catch (e) {}
 };
-var LoginScreen = function LoginScreen(_ref267) {
-  var onLogin = _ref267.onLogin;
+var LoginScreen = function LoginScreen(_ref268) {
+  var onLogin = _ref268.onLogin;
   var _useState553 = useState(""),
     _useState554 = _slicedToArray(_useState553, 2),
     email = _useState554[0],
@@ -24232,9 +24406,9 @@ var LoginScreen = function LoginScreen(_ref267) {
     }
   }, "N\xE3o tens conta? Pede ao teu admin.")));
 };
-var ResetPasswordScreen = function ResetPasswordScreen(_ref268) {
-  var accessToken = _ref268.accessToken,
-    onDone = _ref268.onDone;
+var ResetPasswordScreen = function ResetPasswordScreen(_ref269) {
+  var accessToken = _ref269.accessToken,
+    onDone = _ref269.onDone;
   var _useState557 = useState(""),
     _useState558 = _slicedToArray(_useState557, 2),
     pass = _useState558[0],
@@ -24273,7 +24447,7 @@ var ResetPasswordScreen = function ResetPasswordScreen(_ref268) {
     fontFamily: "inherit"
   };
   var save = function () {
-    var _ref269 = _asyncToGenerator(_regenerator().m(function _callee86() {
+    var _ref270 = _asyncToGenerator(_regenerator().m(function _callee86() {
       var _t109;
       return _regenerator().w(function (_context86) {
         while (1) switch (_context86.p = _context86.n) {
@@ -24312,7 +24486,7 @@ var ResetPasswordScreen = function ResetPasswordScreen(_ref268) {
       }, _callee86, null, [[3, 5]]);
     }));
     return function save() {
-      return _ref269.apply(this, arguments);
+      return _ref270.apply(this, arguments);
     };
   }();
   return React.createElement("div", {
@@ -24430,12 +24604,12 @@ var ResetPasswordScreen = function ResetPasswordScreen(_ref268) {
     }
   }, loading ? "A guardar..." : "💾 Guardar password")));
 };
-var AuthScreen = function AuthScreen(_ref270) {
-  var onLogin = _ref270.onLogin,
-    onRegister = _ref270.onRegister,
-    error = _ref270.error,
-    loading = _ref270.loading,
-    appStatus = _ref270.appStatus;
+var AuthScreen = function AuthScreen(_ref271) {
+  var onLogin = _ref271.onLogin,
+    onRegister = _ref271.onRegister,
+    error = _ref271.error,
+    loading = _ref271.loading,
+    appStatus = _ref271.appStatus;
   var _useState569 = useState("login"),
     _useState570 = _slicedToArray(_useState569, 2),
     mode = _useState570[0],
@@ -24589,10 +24763,10 @@ var AuthScreen = function AuthScreen(_ref270) {
       padding: 4,
       marginBottom: 20
     }
-  }, [["login", "Entrar"], ["register", "Criar conta"]].map(function (_ref271) {
-    var _ref272 = _slicedToArray(_ref271, 2),
-      m = _ref272[0],
-      l = _ref272[1];
+  }, [["login", "Entrar"], ["register", "Criar conta"]].map(function (_ref272) {
+    var _ref273 = _slicedToArray(_ref272, 2),
+      m = _ref273[0],
+      l = _ref273[1];
     return React.createElement("button", {
       key: m,
       onClick: function onClick() {
@@ -24824,9 +24998,9 @@ var AuthScreen = function AuthScreen(_ref270) {
     }
   }, "Contacto"))));
 };
-var Spinner = function Spinner(_ref275) {
-  var _ref275$msg = _ref275.msg,
-    msg = _ref275$msg === void 0 ? "A carregar..." : _ref275$msg;
+var Spinner = function Spinner(_ref276) {
+  var _ref276$msg = _ref276.msg,
+    msg = _ref276$msg === void 0 ? "A carregar..." : _ref276$msg;
   return React.createElement("div", {
     style: {
       minHeight: "100vh",
@@ -24857,21 +25031,21 @@ var Spinner = function Spinner(_ref275) {
 var plur = function plur(n, one, many) {
   return "".concat(n, " ").concat(n === 1 ? one : many);
 };
-var KindPicker = function KindPicker(_ref276) {
-  var value = _ref276.value,
-    onChange = _ref276.onChange;
+var KindPicker = function KindPicker(_ref277) {
+  var value = _ref277.value,
+    onChange = _ref277.onChange;
   return React.createElement("div", {
     style: {
       display: "flex",
       gap: 10,
       marginBottom: 14
     }
-  }, [["amarelo", "🟨 Amarelo", T.yellow, "#1D1D1F"], ["vermelho", "🟥 Vermelho", T.brand, "#fff"]].map(function (_ref277) {
-    var _ref278 = _slicedToArray(_ref277, 4),
-      k = _ref278[0],
-      l = _ref278[1],
-      bg = _ref278[2],
-      fg = _ref278[3];
+  }, [["amarelo", "🟨 Amarelo", T.yellow, "#1D1D1F"], ["vermelho", "🟥 Vermelho", T.brand, "#fff"]].map(function (_ref278) {
+    var _ref279 = _slicedToArray(_ref278, 4),
+      k = _ref279[0],
+      l = _ref279[1],
+      bg = _ref279[2],
+      fg = _ref279[3];
     return React.createElement("button", {
       key: k,
       onClick: function onClick() {
@@ -24892,12 +25066,12 @@ var KindPicker = function KindPicker(_ref276) {
     }, l);
   }));
 };
-var AddCardModal = function AddCardModal(_ref279) {
-  var team = _ref279.team,
-    members = _ref279.members,
-    cards = _ref279.cards,
-    onAdd = _ref279.onAdd,
-    onClose = _ref279.onClose;
+var AddCardModal = function AddCardModal(_ref280) {
+  var team = _ref280.team,
+    members = _ref280.members,
+    cards = _ref280.cards,
+    onAdd = _ref280.onAdd,
+    onClose = _ref280.onClose;
   var tm = sortMembers(members.filter(function (m) {
     return m.teamId === team.id;
   }));
@@ -24952,7 +25126,7 @@ var AddCardModal = function AddCardModal(_ref279) {
     strong: false
   };
   var save = function () {
-    var _ref280 = _asyncToGenerator(_regenerator().m(function _callee89() {
+    var _ref281 = _asyncToGenerator(_regenerator().m(function _callee89() {
       var _t110;
       return _regenerator().w(function (_context89) {
         while (1) switch (_context89.p = _context89.n) {
@@ -24990,7 +25164,7 @@ var AddCardModal = function AddCardModal(_ref279) {
       }, _callee89, null, [[2, 4]]);
     }));
     return function save() {
-      return _ref280.apply(this, arguments);
+      return _ref281.apply(this, arguments);
     };
   }();
   return React.createElement(Sheet, {
@@ -25111,10 +25285,10 @@ var AddCardModal = function AddCardModal(_ref279) {
     disabled: !mid || !date || saving
   }, saving ? "A guardar..." : "Lan\xE7ar ".concat(kind)));
 };
-var EditCardModal = function EditCardModal(_ref281) {
-  var card = _ref281.card,
-    onSave = _ref281.onSave,
-    onClose = _ref281.onClose;
+var EditCardModal = function EditCardModal(_ref282) {
+  var card = _ref282.card,
+    onSave = _ref282.onSave,
+    onClose = _ref282.onClose;
   var _useState595 = useState(card.kind),
     _useState596 = _slicedToArray(_useState595, 2),
     kind = _useState596[0],
@@ -25136,7 +25310,7 @@ var EditCardModal = function EditCardModal(_ref281) {
     saving = _useState604[0],
     setSaving = _useState604[1];
   var save = function () {
-    var _ref282 = _asyncToGenerator(_regenerator().m(function _callee90() {
+    var _ref283 = _asyncToGenerator(_regenerator().m(function _callee90() {
       var done;
       return _regenerator().w(function (_context90) {
         while (1) switch (_context90.n) {
@@ -25164,7 +25338,7 @@ var EditCardModal = function EditCardModal(_ref281) {
       }, _callee90);
     }));
     return function save() {
-      return _ref282.apply(this, arguments);
+      return _ref283.apply(this, arguments);
     };
   }();
   return React.createElement(Sheet, {
@@ -25236,9 +25410,9 @@ var cardSegments = function cardSegments(r) {
   });
   return segs;
 };
-var CompletedCards = function CompletedCards(_ref283) {
-  var count = _ref283.count,
-    children = _ref283.children;
+var CompletedCards = function CompletedCards(_ref284) {
+  var count = _ref284.count,
+    children = _ref284.children;
   var _useState605 = useState(false),
     _useState606 = _slicedToArray(_useState605, 2),
     show = _useState606[0],
@@ -25285,16 +25459,16 @@ var CompletedCards = function CompletedCards(_ref283) {
     }
   }, "Contam para a \xE9poca, n\xE3o para a suspens\xE3o."), children));
 };
-var CardsTab = function CardsTab(_ref284) {
-  var team = _ref284.team,
-    cards = _ref284.cards,
-    members = _ref284.members,
-    canManage = _ref284.canManage,
-    readOnly = _ref284.readOnly,
-    onAddCard = _ref284.onAddCard,
-    onEditCard = _ref284.onEditCard,
-    onDeleteCard = _ref284.onDeleteCard,
-    onServeSuspension = _ref284.onServeSuspension;
+var CardsTab = function CardsTab(_ref285) {
+  var team = _ref285.team,
+    cards = _ref285.cards,
+    members = _ref285.members,
+    canManage = _ref285.canManage,
+    readOnly = _ref285.readOnly,
+    onAddCard = _ref285.onAddCard,
+    onEditCard = _ref285.onEditCard,
+    onDeleteCard = _ref285.onDeleteCard,
+    onServeSuspension = _ref285.onServeSuspension;
   var _useState607 = useState(null),
     _useState608 = _slicedToArray(_useState607, 2),
     open = _useState608[0],
@@ -25658,10 +25832,10 @@ var SessionSplash = function SessionSplash() {
     }
   }, "A entrar\u2026"));
 };
-var SessionOffline = function SessionOffline(_ref285) {
-  var onRetry = _ref285.onRetry,
-    onOther = _ref285.onOther,
-    busy = _ref285.busy;
+var SessionOffline = function SessionOffline(_ref286) {
+  var onRetry = _ref286.onRetry,
+    onOther = _ref286.onOther,
+    busy = _ref286.busy;
   return React.createElement("div", {
     "data-session-offline": true,
     style: {
@@ -25884,7 +26058,7 @@ function App() {
   })) === null || _members$find === void 0 ? void 0 : _members$find.role) || "player";
   var canManageTrainings = !roMode && (isAdmin || myRole === "treinador" || myRole === "diretor");
   var loadMembersOf = function () {
-    var _ref286 = _asyncToGenerator(_regenerator().m(function _callee91(tok, tid, sport) {
+    var _ref287 = _asyncToGenerator(_regenerator().m(function _callee91(tok, tid, sport) {
       var mRaw, profilesMap, profFailed, profs, uids, _profs, _t111, _t112;
       return _regenerator().w(function (_context91) {
         while (1) switch (_context91.p = _context91.n) {
@@ -25965,11 +26139,11 @@ function App() {
       }, _callee91, null, [[6, 9], [2, 4]]);
     }));
     return function loadMembersOf(_x43, _x44, _x45) {
-      return _ref286.apply(this, arguments);
+      return _ref287.apply(this, arguments);
     };
   }();
   var loadTeam = function () {
-    var _ref287 = _asyncToGenerator(_regenerator().m(function _callee92(tok, tid) {
+    var _ref288 = _asyncToGenerator(_regenerator().m(function _callee92(tok, tid) {
       var failedParts, soft, _yield$Promise$all5, _yield$Promise$all6, mRaw, ftData, fData, eData, tData, pData, cData, aData, profilesMap, profFailed, profs, uids, _profs2, mData, presMap, _t113, _t114;
       return _regenerator().w(function (_context92) {
         while (1) switch (_context92.p = _context92.n) {
@@ -26083,7 +26257,7 @@ function App() {
       }, _callee92, null, [[6, 9], [2, 4]]);
     }));
     return function loadTeam(_x46, _x47) {
-      return _ref287.apply(this, arguments);
+      return _ref288.apply(this, arguments);
     };
   }();
   var roErrPt = function roErrPt(e) {
@@ -26095,7 +26269,7 @@ function App() {
     return errPt(e, "erro desconhecido");
   };
   var loadTeamAdmin = function () {
-    var _ref288 = _asyncToGenerator(_regenerator().m(function _callee93(tok, tid) {
+    var _ref289 = _asyncToGenerator(_regenerator().m(function _callee93(tok, tid) {
       var raw, r, bad, lst, mRaw, fData, eData, tData, ftData, pData, cData, aData, profs, profilesMap, presMap;
       return _regenerator().w(function (_context93) {
         while (1) switch (_context93.n) {
@@ -26157,7 +26331,7 @@ function App() {
       }, _callee93);
     }));
     return function loadTeamAdmin(_x48, _x49) {
-      return _ref288.apply(this, arguments);
+      return _ref289.apply(this, arguments);
     };
   }();
   var applyAdminData = function applyAdminData(td) {
@@ -26178,7 +26352,7 @@ function App() {
     setAbsences(td.absences);
   };
   var loadAdmin = function () {
-    var _ref289 = _asyncToGenerator(_regenerator().m(function _callee94(id) {
+    var _ref290 = _asyncToGenerator(_regenerator().m(function _callee94(id) {
       var _t115, _t116;
       return _regenerator().w(function (_context94) {
         while (1) switch (_context94.p = _context94.n) {
@@ -26208,11 +26382,11 @@ function App() {
       }, _callee94, null, [[1, 3]]);
     }));
     return function loadAdmin(_x50) {
-      return _ref289.apply(this, arguments);
+      return _ref290.apply(this, arguments);
     };
   }();
   var openAdminTeam = function () {
-    var _ref290 = _asyncToGenerator(_regenerator().m(function _callee95(id, list) {
+    var _ref291 = _asyncToGenerator(_regenerator().m(function _callee95(id, list) {
       return _regenerator().w(function (_context95) {
         while (1) switch (_context95.n) {
           case 0:
@@ -26246,11 +26420,11 @@ function App() {
       }, _callee95);
     }));
     return function openAdminTeam(_x51, _x52) {
-      return _ref290.apply(this, arguments);
+      return _ref291.apply(this, arguments);
     };
   }();
   var exitAdminView = function () {
-    var _ref291 = _asyncToGenerator(_regenerator().m(function _callee96(opts) {
+    var _ref292 = _asyncToGenerator(_regenerator().m(function _callee96(opts) {
       var toTeams, ok;
       return _regenerator().w(function (_context96) {
         while (1) switch (_context96.n) {
@@ -26296,7 +26470,7 @@ function App() {
       }, _callee96);
     }));
     return function exitAdminView(_x53) {
-      return _ref291.apply(this, arguments);
+      return _ref292.apply(this, arguments);
     };
   }();
   exitRoRef.current = exitAdminView;
@@ -26324,7 +26498,7 @@ function App() {
     };
   }, []);
   var initApp = function () {
-    var _ref292 = _asyncToGenerator(_regenerator().m(function _callee97(tok, uid) {
+    var _ref293 = _asyncToGenerator(_regenerator().m(function _callee97(tok, uid) {
       var p, mine, profData, created, membershipsR, adapted, memberships, teamIds, teamsR, teamsJson, first, mySeq, td, _t117, _t118, _t119;
       return _regenerator().w(function (_context97) {
         while (1) switch (_context97.p = _context97.n) {
@@ -26489,11 +26663,11 @@ function App() {
       }, _callee97, null, [[8, 10], [2, 4], [1, 22, 23, 24]]);
     }));
     return function initApp(_x54, _x55) {
-      return _ref292.apply(this, arguments);
+      return _ref293.apply(this, arguments);
     };
   }();
   var switchTeam = function () {
-    var _ref293 = _asyncToGenerator(_regenerator().m(function _callee98(id) {
+    var _ref294 = _asyncToGenerator(_regenerator().m(function _callee98(id) {
       var my, td, _t120;
       return _regenerator().w(function (_context98) {
         while (1) switch (_context98.p = _context98.n) {
@@ -26542,11 +26716,11 @@ function App() {
       }, _callee98, null, [[3, 5]]);
     }));
     return function switchTeam(_x56) {
-      return _ref293.apply(this, arguments);
+      return _ref294.apply(this, arguments);
     };
   }();
   var refresh = useCallback(function () {
-    var _ref294 = _asyncToGenerator(_regenerator().m(function _callee99(opts) {
+    var _ref295 = _asyncToGenerator(_regenerator().m(function _callee99(opts) {
       var notify, my, td, _t121, _t122, _t123;
       return _regenerator().w(function (_context99) {
         while (1) switch (_context99.p = _context99.n) {
@@ -26614,7 +26788,7 @@ function App() {
       }, _callee99, null, [[7, 9], [2, 4]]);
     }));
     return function (_x57) {
-      return _ref294.apply(this, arguments);
+      return _ref295.apply(this, arguments);
     };
   }(), [token, teamId, refreshing, roMode]);
   useEffect(function () {
@@ -26635,7 +26809,7 @@ function App() {
     document.head.appendChild(st);
   }, []);
   var handleLogin = function () {
-    var _ref295 = _asyncToGenerator(_regenerator().m(function _callee100(email, pass) {
+    var _ref296 = _asyncToGenerator(_regenerator().m(function _callee100(email, pass) {
       var _d$session, _d$user, d, tok, uid, ss, _t124;
       return _regenerator().w(function (_context100) {
         while (1) switch (_context100.p = _context100.n) {
@@ -26676,11 +26850,11 @@ function App() {
       }, _callee100, null, [[1, 5]]);
     }));
     return function handleLogin(_x58, _x59) {
-      return _ref295.apply(this, arguments);
+      return _ref296.apply(this, arguments);
     };
   }();
   var handleRegister = function () {
-    var _ref296 = _asyncToGenerator(_regenerator().m(function _callee101(email, pass, name) {
+    var _ref297 = _asyncToGenerator(_regenerator().m(function _callee101(email, pass, name) {
       var _d$session2, _d$user2, d, tok, uid, nameFailed, ss, _d2$session, d2, tok2, _ss, _t125, _t126, _t127, _t128;
       return _regenerator().w(function (_context101) {
         while (1) switch (_context101.p = _context101.n) {
@@ -26779,7 +26953,7 @@ function App() {
       }, _callee101, null, [[9, 14], [3, 5], [1, 18]]);
     }));
     return function handleRegister(_x60, _x61, _x62) {
-      return _ref296.apply(this, arguments);
+      return _ref297.apply(this, arguments);
     };
   }();
   var handleLogout = function handleLogout(opts) {
@@ -26806,7 +26980,7 @@ function App() {
     setTab("home");
   };
   var addFine = function () {
-    var _ref297 = _asyncToGenerator(_regenerator().m(function _callee102(d) {
+    var _ref298 = _asyncToGenerator(_regenerator().m(function _callee102(d) {
       var _needRows, _needRows2, f, _t129;
       return _regenerator().w(function (_context102) {
         while (1) switch (_context102.n) {
@@ -26835,7 +27009,7 @@ function App() {
       }, _callee102);
     }));
     return function addFine(_x63) {
-      return _ref297.apply(this, arguments);
+      return _ref298.apply(this, arguments);
     };
   }();
   var writeFailed = function writeFailed(what, e) {
@@ -26846,7 +27020,7 @@ function App() {
     return res;
   };
   var confirmGone = function () {
-    var _ref298 = _asyncToGenerator(_regenerator().m(function _callee103(path) {
+    var _ref299 = _asyncToGenerator(_regenerator().m(function _callee103(path) {
       var still;
       return _regenerator().w(function (_context103) {
         while (1) switch (_context103.n) {
@@ -26866,11 +27040,11 @@ function App() {
       }, _callee103);
     }));
     return function confirmGone(_x64) {
-      return _ref298.apply(this, arguments);
+      return _ref299.apply(this, arguments);
     };
   }();
   var togglePaid = function () {
-    var _ref299 = _asyncToGenerator(_regenerator().m(function _callee104(id) {
+    var _ref300 = _asyncToGenerator(_regenerator().m(function _callee104(id) {
       var f, paid, _t130, _t131;
       return _regenerator().w(function (_context104) {
         while (1) switch (_context104.p = _context104.n) {
@@ -26913,11 +27087,11 @@ function App() {
       }, _callee104, null, [[2, 4]]);
     }));
     return function togglePaid(_x65) {
-      return _ref299.apply(this, arguments);
+      return _ref300.apply(this, arguments);
     };
   }();
   var delFine = function () {
-    var _ref300 = _asyncToGenerator(_regenerator().m(function _callee105(id) {
+    var _ref301 = _asyncToGenerator(_regenerator().m(function _callee105(id) {
       var _t132;
       return _regenerator().w(function (_context105) {
         while (1) switch (_context105.p = _context105.n) {
@@ -26946,11 +27120,11 @@ function App() {
       }, _callee105, null, [[0, 3]]);
     }));
     return function delFine(_x66) {
-      return _ref300.apply(this, arguments);
+      return _ref301.apply(this, arguments);
     };
   }();
   var editFine = function () {
-    var _ref301 = _asyncToGenerator(_regenerator().m(function _callee106(id, data) {
+    var _ref302 = _asyncToGenerator(_regenerator().m(function _callee106(id, data) {
       var _t133, _t134;
       return _regenerator().w(function (_context106) {
         while (1) switch (_context106.p = _context106.n) {
@@ -26982,11 +27156,11 @@ function App() {
       }, _callee106, null, [[0, 2]]);
     }));
     return function editFine(_x67, _x68) {
-      return _ref301.apply(this, arguments);
+      return _ref302.apply(this, arguments);
     };
   }();
   var addCard = function () {
-    var _ref302 = _asyncToGenerator(_regenerator().m(function _callee107(d) {
+    var _ref303 = _asyncToGenerator(_regenerator().m(function _callee107(d) {
       var _needRows3, _needRows4, c, _t135;
       return _regenerator().w(function (_context107) {
         while (1) switch (_context107.n) {
@@ -27015,7 +27189,7 @@ function App() {
       }, _callee107);
     }));
     return function addCard(_x69) {
-      return _ref302.apply(this, arguments);
+      return _ref303.apply(this, arguments);
     };
   }();
   var editCard = function editCard(id, d) {
@@ -27208,7 +27382,7 @@ function App() {
     })));
   };
   var addExpense = function () {
-    var _ref308 = _asyncToGenerator(_regenerator().m(function _callee113(d) {
+    var _ref309 = _asyncToGenerator(_regenerator().m(function _callee113(d) {
       var _updated3, _updated4, e, _t144, _t145;
       return _regenerator().w(function (_context113) {
         while (1) switch (_context113.p = _context113.n) {
@@ -27241,11 +27415,11 @@ function App() {
       }, _callee113, null, [[0, 2]]);
     }));
     return function addExpense(_x70) {
-      return _ref308.apply(this, arguments);
+      return _ref309.apply(this, arguments);
     };
   }();
   var logSession = function () {
-    var _ref309 = _asyncToGenerator(_regenerator().m(function _callee114(recurring, date, currentPresences) {
+    var _ref310 = _asyncToGenerator(_regenerator().m(function _callee114(recurring, date, currentPresences) {
       var alreadyLogged, newT, presArr, saved, okArr, names, shown, _t146, _t147;
       return _regenerator().w(function (_context114) {
         while (1) switch (_context114.p = _context114.n) {
@@ -27281,9 +27455,9 @@ function App() {
             setTrainings(function (p) {
               return [].concat(_toConsumableArray(p), [aTraining(newT)]);
             });
-            presArr = Object.entries(currentPresences || {}).filter(function (_ref310) {
-              var _ref311 = _slicedToArray(_ref310, 2),
-                s = _ref311[1];
+            presArr = Object.entries(currentPresences || {}).filter(function (_ref311) {
+              var _ref312 = _slicedToArray(_ref311, 2),
+                s = _ref312[1];
               return s;
             });
             if (!(presArr.length > 0)) {
@@ -27291,10 +27465,10 @@ function App() {
               break;
             }
             _context114.n = 3;
-            return Promise.all(presArr.map(function (_ref312) {
-              var _ref313 = _slicedToArray(_ref312, 2),
-                mid = _ref313[0],
-                status = _ref313[1];
+            return Promise.all(presArr.map(function (_ref313) {
+              var _ref314 = _slicedToArray(_ref313, 2),
+                mid = _ref314[0],
+                status = _ref314[1];
               return api.upsert("presences", {
                 training_id: newT.id,
                 member_id: mid,
@@ -27316,9 +27490,9 @@ function App() {
             if (okArr.length < presArr.length) {
               names = presArr.filter(function (_, i) {
                 return !saved[i];
-              }).map(function (_ref314) {
-                var _ref315 = _slicedToArray(_ref314, 1),
-                  mid = _ref315[0];
+              }).map(function (_ref315) {
+                var _ref316 = _slicedToArray(_ref315, 1),
+                  mid = _ref316[0];
                 return (members.find(function (x) {
                   return String(x.id) === String(mid);
                 }) || {}).name || "membro";
@@ -27339,11 +27513,11 @@ function App() {
       }, _callee114, null, [[1, 5]]);
     }));
     return function logSession(_x71, _x72, _x73) {
-      return _ref309.apply(this, arguments);
+      return _ref310.apply(this, arguments);
     };
   }();
   var addTraining = function () {
-    var _ref316 = _asyncToGenerator(_regenerator().m(function _callee115(d) {
+    var _ref317 = _asyncToGenerator(_regenerator().m(function _callee115(d) {
       var res, t, tm, isJogo, title, body, _t148;
       return _regenerator().w(function (_context115) {
         while (1) switch (_context115.n) {
@@ -27395,7 +27569,7 @@ function App() {
       }, _callee115);
     }));
     return function addTraining(_x74) {
-      return _ref316.apply(this, arguments);
+      return _ref317.apply(this, arguments);
     };
   }();
   var delTraining = function delTraining(id) {
@@ -27470,7 +27644,7 @@ function App() {
     })));
   };
   var logSessionOcc = function () {
-    var _ref319 = _asyncToGenerator(_regenerator().m(function _callee118(recurring, date, fallback) {
+    var _ref320 = _asyncToGenerator(_regenerator().m(function _callee118(recurring, date, fallback) {
       var map, rows, _t152;
       return _regenerator().w(function (_context118) {
         while (1) switch (_context118.p = _context118.n) {
@@ -27497,7 +27671,7 @@ function App() {
       }, _callee118, null, [[1, 3]]);
     }));
     return function logSessionOcc(_x75, _x76, _x77) {
-      return _ref319.apply(this, arguments);
+      return _ref320.apply(this, arguments);
     };
   }();
   var setPresence = function setPresence(tid, mid, status) {
@@ -27638,7 +27812,7 @@ function App() {
     })));
   };
   var addMember = function () {
-    var _ref321 = _asyncToGenerator(_regenerator().m(function _callee120(d) {
+    var _ref322 = _asyncToGenerator(_regenerator().m(function _callee120(d) {
       var _r2, j, m, _t156, _t157;
       return _regenerator().w(function (_context120) {
         while (1) switch (_context120.p = _context120.n) {
@@ -27719,11 +27893,11 @@ function App() {
       }, _callee120, null, [[3, 5], [1, 9]]);
     }));
     return function addMember(_x78) {
-      return _ref321.apply(this, arguments);
+      return _ref322.apply(this, arguments);
     };
   }();
   var leaveTeam = function () {
-    var _ref322 = _asyncToGenerator(_regenerator().m(function _callee121(tid) {
+    var _ref323 = _asyncToGenerator(_regenerator().m(function _callee121(tid) {
       var m, remaining, _t158;
       return _regenerator().w(function (_context121) {
         while (1) switch (_context121.p = _context121.n) {
@@ -27776,7 +27950,7 @@ function App() {
       }, _callee121, null, [[1, 5]]);
     }));
     return function leaveTeam(_x79) {
-      return _ref322.apply(this, arguments);
+      return _ref323.apply(this, arguments);
     };
   }();
   var ROLE_LABEL = {
@@ -27791,7 +27965,7 @@ function App() {
     }).length;
   };
   var toggleRole = function () {
-    var _ref323 = _asyncToGenerator(_regenerator().m(function _callee122(id, newRole) {
+    var _ref324 = _asyncToGenerator(_regenerator().m(function _callee122(id, newRole) {
       var _find;
       var m, nr, res;
       return _regenerator().w(function (_context122) {
@@ -27841,11 +28015,11 @@ function App() {
       }, _callee122);
     }));
     return function toggleRole(_x80, _x81) {
-      return _ref323.apply(this, arguments);
+      return _ref324.apply(this, arguments);
     };
   }();
   var removeMember = function () {
-    var _ref324 = _asyncToGenerator(_regenerator().m(function _callee123(id) {
+    var _ref325 = _asyncToGenerator(_regenerator().m(function _callee123(id) {
       var m, still;
       return _regenerator().w(function (_context123) {
         while (1) switch (_context123.n) {
@@ -27890,12 +28064,12 @@ function App() {
       }, _callee123);
     }));
     return function removeMember(_x82) {
-      return _ref324.apply(this, arguments);
+      return _ref325.apply(this, arguments);
     };
   }();
   var absLock = React.useRef(new Set());
   var guarded = function () {
-    var _ref325 = _asyncToGenerator(_regenerator().m(function _callee124(key, fn) {
+    var _ref326 = _asyncToGenerator(_regenerator().m(function _callee124(key, fn) {
       return _regenerator().w(function (_context124) {
         while (1) switch (_context124.p = _context124.n) {
           case 0:
@@ -27921,7 +28095,7 @@ function App() {
       }, _callee124, null, [[2,, 4, 5]]);
     }));
     return function guarded(_x83, _x84) {
-      return _ref325.apply(this, arguments);
+      return _ref326.apply(this, arguments);
     };
   }();
   var setMemberUnavail = function setMemberUnavail(memberId, a) {
@@ -27958,7 +28132,7 @@ function App() {
     });
   };
   var callOpen = function () {
-    var _ref326 = _asyncToGenerator(_regenerator().m(function _callee125(memberId, v) {
+    var _ref327 = _asyncToGenerator(_regenerator().m(function _callee125(memberId, v) {
       var _t159;
       return _regenerator().w(function (_context125) {
         while (1) switch (_context125.n) {
@@ -27978,11 +28152,11 @@ function App() {
       }, _callee125);
     }));
     return function callOpen(_x85, _x86) {
-      return _ref326.apply(this, arguments);
+      return _ref327.apply(this, arguments);
     };
   }();
   var callClose = function () {
-    var _ref327 = _asyncToGenerator(_regenerator().m(function _callee126(a, end) {
+    var _ref328 = _asyncToGenerator(_regenerator().m(function _callee126(a, end) {
       var _t160;
       return _regenerator().w(function (_context126) {
         while (1) switch (_context126.n) {
@@ -27999,7 +28173,7 @@ function App() {
       }, _callee126);
     }));
     return function callClose(_x87, _x88) {
-      return _ref327.apply(this, arguments);
+      return _ref328.apply(this, arguments);
     };
   }();
   var absOpen = function absOpen(memberId, v) {
@@ -28313,14 +28487,14 @@ function App() {
             same = function same(a, b) {
               return String(a == null ? "" : a).trim() === String(b == null ? "" : b).trim();
             };
-            diff = [["nome", data.name, saved.name], ["telefone", data.phone, saved.phone], ["aniversário", data.birthday, saved.birthday], ["posição", data.position, saved.position]].filter(function (_ref335) {
-              var _ref336 = _slicedToArray(_ref335, 3),
-                sent = _ref336[1],
-                got = _ref336[2];
+            diff = [["nome", data.name, saved.name], ["telefone", data.phone, saved.phone], ["aniversário", data.birthday, saved.birthday], ["posição", data.position, saved.position]].filter(function (_ref336) {
+              var _ref337 = _slicedToArray(_ref336, 3),
+                sent = _ref337[1],
+                got = _ref337[2];
               return !same(sent, got);
-            }).map(function (_ref337) {
-              var _ref338 = _slicedToArray(_ref337, 1),
-                n = _ref338[0];
+            }).map(function (_ref338) {
+              var _ref339 = _slicedToArray(_ref338, 1),
+                n = _ref339[0];
               return n;
             });
             if (!diff.length) {
@@ -28344,7 +28518,7 @@ function App() {
     teamError = _useState674[0],
     setTeamError = _useState674[1];
   var createTeam = function () {
-    var _ref339 = _asyncToGenerator(_regenerator().m(function _callee134(d) {
+    var _ref340 = _asyncToGenerator(_regenerator().m(function _callee134(d) {
       var criada, nome, issue, tid, invCode, sr, se, tr, newTeam, msg, _t171;
       return _regenerator().w(function (_context134) {
         while (1) switch (_context134.p = _context134.n) {
@@ -28448,11 +28622,11 @@ function App() {
       }, _callee134, null, [[1, 10]]);
     }));
     return function createTeam(_x89) {
-      return _ref339.apply(this, arguments);
+      return _ref340.apply(this, arguments);
     };
   }();
   var editTeam = function () {
-    var _ref340 = _asyncToGenerator(_regenerator().m(function _callee135(id, patch) {
+    var _ref341 = _asyncToGenerator(_regenerator().m(function _callee135(id, patch) {
       var nome, issue, res, _t172;
       return _regenerator().w(function (_context135) {
         while (1) switch (_context135.p = _context135.n) {
@@ -28510,11 +28684,11 @@ function App() {
       }, _callee135, null, [[2, 4]]);
     }));
     return function editTeam(_x90, _x91) {
-      return _ref340.apply(this, arguments);
+      return _ref341.apply(this, arguments);
     };
   }();
   var deleteTeam = function () {
-    var _ref341 = _asyncToGenerator(_regenerator().m(function _callee136(teamId) {
+    var _ref342 = _asyncToGenerator(_regenerator().m(function _callee136(teamId) {
       var still, remaining, _t173;
       return _regenerator().w(function (_context136) {
         while (1) switch (_context136.p = _context136.n) {
@@ -28570,7 +28744,7 @@ function App() {
       }, _callee136, null, [[3, 7]]);
     }));
     return function deleteTeam(_x92) {
-      return _ref341.apply(this, arguments);
+      return _ref342.apply(this, arguments);
     };
   }();
   var _useState675 = useState(null),
@@ -28616,7 +28790,7 @@ function App() {
     return o;
   }();
   var refreshJoinNotices = function () {
-    var _ref342 = _asyncToGenerator(_regenerator().m(function _callee138() {
+    var _ref343 = _asyncToGenerator(_regenerator().m(function _callee138() {
       var ids, novas;
       return _regenerator().w(function (_context138) {
         while (1) switch (_context138.n) {
@@ -28635,7 +28809,7 @@ function App() {
             novas = {};
             _context138.n = 2;
             return Promise.all(ids.map(function () {
-              var _ref343 = _asyncToGenerator(_regenerator().m(function _callee137(id) {
+              var _ref344 = _asyncToGenerator(_regenerator().m(function _callee137(id) {
                 var _t174;
                 return _regenerator().w(function (_context137) {
                   while (1) switch (_context137.p = _context137.n) {
@@ -28660,7 +28834,7 @@ function App() {
                 }, _callee137, null, [[0, 2]]);
               }));
               return function (_x93) {
-                return _ref343.apply(this, arguments);
+                return _ref344.apply(this, arguments);
               };
             }()));
           case 2:
@@ -28673,13 +28847,13 @@ function App() {
       }, _callee138);
     }));
     return function refreshJoinNotices() {
-      return _ref342.apply(this, arguments);
+      return _ref343.apply(this, arguments);
     };
   }();
   var claimsFlight = React.useRef(false);
   var claimsAgain = React.useRef(false);
   var _refreshClaims = function () {
-    var _ref344 = _asyncToGenerator(_regenerator().m(function _callee140() {
+    var _ref345 = _asyncToGenerator(_regenerator().m(function _callee140() {
       var warns, mine, list, fresh, ids, rows, counts, countFailed, _t176, _t177, _t178;
       return _regenerator().w(function (_context140) {
         while (1) switch (_context140.p = _context140.n) {
@@ -28762,7 +28936,7 @@ function App() {
                 return t.id === id;
               });
             }).map(function () {
-              var _ref345 = _asyncToGenerator(_regenerator().m(function _callee139(id) {
+              var _ref346 = _asyncToGenerator(_regenerator().m(function _callee139(id) {
                 var _r5, _t175;
                 return _regenerator().w(function (_context139) {
                   while (1) switch (_context139.p = _context139.n) {
@@ -28791,7 +28965,7 @@ function App() {
                 }, _callee139, null, [[0, 2]]);
               }));
               return function (_x94) {
-                return _ref345.apply(this, arguments);
+                return _ref346.apply(this, arguments);
               };
             }()));
           case 14:
@@ -28820,7 +28994,7 @@ function App() {
       }, _callee140, null, [[10, 12], [9, 15], [4, 8], [3,, 17, 18]]);
     }));
     return function refreshClaims() {
-      return _ref344.apply(this, arguments);
+      return _ref345.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -28842,7 +29016,7 @@ function App() {
     if (tab === "geral" && appReady && token && myUserId && !RO.on) _refreshClaims();
   }, [tab]);
   var listClaimable = function () {
-    var _ref346 = _asyncToGenerator(_regenerator().m(function _callee141(code) {
+    var _ref347 = _asyncToGenerator(_regenerator().m(function _callee141(code) {
       var _r6, _t179;
       return _regenerator().w(function (_context141) {
         while (1) switch (_context141.p = _context141.n) {
@@ -28866,11 +29040,11 @@ function App() {
       }, _callee141, null, [[0, 2]]);
     }));
     return function listClaimable(_x95) {
-      return _ref346.apply(this, arguments);
+      return _ref347.apply(this, arguments);
     };
   }();
   var requestClaim = function () {
-    var _ref347 = _asyncToGenerator(_regenerator().m(function _callee142(code, memberId, note) {
+    var _ref348 = _asyncToGenerator(_regenerator().m(function _callee142(code, memberId, note) {
       return _regenerator().w(function (_context142) {
         while (1) switch (_context142.n) {
           case 0:
@@ -28889,11 +29063,11 @@ function App() {
       }, _callee142);
     }));
     return function requestClaim(_x96, _x97, _x98) {
-      return _ref347.apply(this, arguments);
+      return _ref348.apply(this, arguments);
     };
   }();
   var editClaimNote = function () {
-    var _ref348 = _asyncToGenerator(_regenerator().m(function _callee143(id, note) {
+    var _ref349 = _asyncToGenerator(_regenerator().m(function _callee143(id, note) {
       return _regenerator().w(function (_context143) {
         while (1) switch (_context143.n) {
           case 0:
@@ -28913,11 +29087,11 @@ function App() {
       }, _callee143);
     }));
     return function editClaimNote(_x99, _x100) {
-      return _ref348.apply(this, arguments);
+      return _ref349.apply(this, arguments);
     };
   }();
   var answerClaim = function () {
-    var _ref349 = _asyncToGenerator(_regenerator().m(function _callee144(id, text) {
+    var _ref350 = _asyncToGenerator(_regenerator().m(function _callee144(id, text) {
       return _regenerator().w(function (_context144) {
         while (1) switch (_context144.n) {
           case 0:
@@ -28937,14 +29111,14 @@ function App() {
       }, _callee144);
     }));
     return function answerClaim(_x101, _x102) {
-      return _ref349.apply(this, arguments);
+      return _ref350.apply(this, arguments);
     };
   }();
   var myQuestionCount = Array.isArray(myClaims) ? myClaims.filter(function (c) {
     return c.status === "pendente" && c.question && !c.answer;
   }).length : 0;
   var cancelClaim = function () {
-    var _ref350 = _asyncToGenerator(_regenerator().m(function _callee145(id) {
+    var _ref351 = _asyncToGenerator(_regenerator().m(function _callee145(id) {
       return _regenerator().w(function (_context145) {
         while (1) switch (_context145.n) {
           case 0:
@@ -28963,11 +29137,11 @@ function App() {
       }, _callee145);
     }));
     return function cancelClaim(_x103) {
-      return _ref350.apply(this, arguments);
+      return _ref351.apply(this, arguments);
     };
   }();
   var claimsChanged = function () {
-    var _ref351 = _asyncToGenerator(_regenerator().m(function _callee146() {
+    var _ref352 = _asyncToGenerator(_regenerator().m(function _callee146() {
       return _regenerator().w(function (_context146) {
         while (1) switch (_context146.n) {
           case 0:
@@ -28982,11 +29156,11 @@ function App() {
       }, _callee146);
     }));
     return function claimsChanged() {
-      return _ref351.apply(this, arguments);
+      return _ref352.apply(this, arguments);
     };
   }();
   var joinTeam = function () {
-    var _ref352 = _asyncToGenerator(_regenerator().m(function _callee147(t, code) {
+    var _ref353 = _asyncToGenerator(_regenerator().m(function _callee147(t, code) {
       var raw, tr, _t180, _t181;
       return _regenerator().w(function (_context147) {
         while (1) switch (_context147.p = _context147.n) {
@@ -29054,11 +29228,11 @@ function App() {
       }, _callee147, null, [[6, 8], [0, 2]]);
     }));
     return function joinTeam(_x104, _x105) {
-      return _ref352.apply(this, arguments);
+      return _ref353.apply(this, arguments);
     };
   }();
   var findTeamByCode = function () {
-    var _ref353 = _asyncToGenerator(_regenerator().m(function _callee148(code) {
+    var _ref354 = _asyncToGenerator(_regenerator().m(function _callee148(code) {
       var r, d, t, _t182;
       return _regenerator().w(function (_context148) {
         while (1) switch (_context148.p = _context148.n) {
@@ -29105,7 +29279,7 @@ function App() {
       }, _callee148, null, [[3, 5]]);
     }));
     return function findTeamByCode(_x106) {
-      return _ref353.apply(this, arguments);
+      return _ref354.apply(this, arguments);
     };
   }();
   var _useState685 = useState(function () {
@@ -29130,7 +29304,7 @@ function App() {
     }
   }, [appReady, pendingInvite, teams]);
   var subscribeToPush = function () {
-    var _ref354 = _asyncToGenerator(_regenerator().m(function _callee149(tok, uid) {
+    var _ref355 = _asyncToGenerator(_regenerator().m(function _callee149(tok, uid) {
       var reg, _sub, existing, subJson, res, _subJson$keys, _subJson$keys2, _t183, _t184, _t185, _t186;
       return _regenerator().w(function (_context149) {
         while (1) switch (_context149.p = _context149.n) {
@@ -29234,11 +29408,11 @@ function App() {
       }, _callee149, null, [[9, 11], [3, 7], [1, 14]]);
     }));
     return function subscribeToPush(_x107, _x108) {
-      return _ref354.apply(this, arguments);
+      return _ref355.apply(this, arguments);
     };
   }();
   var checkPush = function () {
-    var _ref355 = _asyncToGenerator(_regenerator().m(function _callee150(tok, uid, ask) {
+    var _ref356 = _asyncToGenerator(_regenerator().m(function _callee150(tok, uid, ask) {
       var perm;
       return _regenerator().w(function (_context150) {
         while (1) switch (_context150.n) {
@@ -29304,7 +29478,7 @@ function App() {
       }, _callee150);
     }));
     return function checkPush(_x109, _x110, _x111) {
-      return _ref355.apply(this, arguments);
+      return _ref356.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -29333,7 +29507,7 @@ function App() {
     }, 3000);
   };
   var sendPushToTeam = function () {
-    var _ref356 = _asyncToGenerator(_regenerator().m(function _callee151(teamId, members, title, body) {
+    var _ref357 = _asyncToGenerator(_regenerator().m(function _callee151(teamId, members, title, body) {
       var userIds, res, det, _t187, _t188;
       return _regenerator().w(function (_context151) {
         while (1) switch (_context151.p = _context151.n) {
@@ -29401,11 +29575,11 @@ function App() {
       }, _callee151, null, [[4, 6], [2, 9]]);
     }));
     return function sendPushToTeam(_x112, _x113, _x114, _x115) {
-      return _ref356.apply(this, arguments);
+      return _ref357.apply(this, arguments);
     };
   }();
   var addFineWithToast = function () {
-    var _ref357 = _asyncToGenerator(_regenerator().m(function _callee152(d) {
+    var _ref358 = _asyncToGenerator(_regenerator().m(function _callee152(d) {
       var m;
       return _regenerator().w(function (_context152) {
         while (1) switch (_context152.n) {
@@ -29430,11 +29604,11 @@ function App() {
       }, _callee152);
     }));
     return function addFineWithToast(_x116) {
-      return _ref357.apply(this, arguments);
+      return _ref358.apply(this, arguments);
     };
   }();
   var addCardWithAlert = function () {
-    var _ref358 = _asyncToGenerator(_regenerator().m(function _callee153(d) {
+    var _ref359 = _asyncToGenerator(_regenerator().m(function _callee153(d) {
       var c, m, name, y, managers;
       return _regenerator().w(function (_context153) {
         while (1) switch (_context153.n) {
@@ -29479,7 +29653,7 @@ function App() {
       }, _callee153);
     }));
     return function addCardWithAlert(_x117) {
-      return _ref358.apply(this, arguments);
+      return _ref359.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -29539,7 +29713,7 @@ function App() {
   var statusAt = React.useRef(0),
     statusSeq = React.useRef(0);
   var loadStatus = useCallback(function () {
-    var _ref359 = _asyncToGenerator(_regenerator().m(function _callee154(force) {
+    var _ref360 = _asyncToGenerator(_regenerator().m(function _callee154(force) {
       var now, my, next, _t189, _t190;
       return _regenerator().w(function (_context154) {
         while (1) switch (_context154.p = _context154.n) {
@@ -29574,7 +29748,7 @@ function App() {
       }, _callee154, null, [[2, 4]]);
     }));
     return function (_x118) {
-      return _ref359.apply(this, arguments);
+      return _ref360.apply(this, arguments);
     };
   }(), []);
   useEffect(function () {
@@ -29629,7 +29803,7 @@ function App() {
   var logoutRef = React.useRef(null);
   logoutRef.current = handleLogout;
   var restoreSession = function () {
-    var _ref360 = _asyncToGenerator(_regenerator().m(function _callee155(silent) {
+    var _ref361 = _asyncToGenerator(_regenerator().m(function _callee155(silent) {
       var r, okInit;
       return _regenerator().w(function (_context155) {
         while (1) switch (_context155.n) {
@@ -29675,7 +29849,7 @@ function App() {
       }, _callee155);
     }));
     return function restoreSession(_x119) {
-      return _ref360.apply(this, arguments);
+      return _ref361.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -29703,7 +29877,7 @@ function App() {
       t = setTimeout(_tick, Math.min(Math.max(2000, ss.exp - ss.m - Date.now()), 2147000000));
     };
     var _tick = function () {
-      var _ref361 = _asyncToGenerator(_regenerator().m(function _callee156() {
+      var _ref362 = _asyncToGenerator(_regenerator().m(function _callee156() {
         var r;
         return _regenerator().w(function (_context156) {
           while (1) switch (_context156.n) {
@@ -29732,7 +29906,7 @@ function App() {
         }, _callee156);
       }));
       return function tick() {
-        return _ref361.apply(this, arguments);
+        return _ref362.apply(this, arguments);
       };
     }();
     var wake = function wake() {
@@ -30219,7 +30393,7 @@ function App() {
     onListClaimable: listClaimable,
     onRequestClaim: requestClaim,
     onJoin: (function () {
-      var _ref362 = _asyncToGenerator(_regenerator().m(function _callee157(t, c) {
+      var _ref363 = _asyncToGenerator(_regenerator().m(function _callee157(t, c) {
         return _regenerator().w(function (_context157) {
           while (1) switch (_context157.n) {
             case 0:
@@ -30234,7 +30408,7 @@ function App() {
         }, _callee157);
       }));
       return function (_x120, _x121) {
-        return _ref362.apply(this, arguments);
+        return _ref363.apply(this, arguments);
       };
     }()),
     initialCode: pendingInvite || "",
@@ -30246,7 +30420,7 @@ function App() {
   }), modal === "profile" && React.createElement(EditProfileModal, {
     user: profile || {},
     onSave: (function () {
-      var _ref363 = _asyncToGenerator(_regenerator().m(function _callee158(u) {
+      var _ref364 = _asyncToGenerator(_regenerator().m(function _callee158(u) {
         var _t191, _t192;
         return _regenerator().w(function (_context158) {
           while (1) switch (_context158.p = _context158.n) {
@@ -30280,7 +30454,7 @@ function App() {
         }, _callee158, null, [[0, 2]]);
       }));
       return function (_x122) {
-        return _ref363.apply(this, arguments);
+        return _ref364.apply(this, arguments);
       };
     }()),
     onClose: function onClose() {
@@ -30382,7 +30556,7 @@ function App() {
     onListClaimable: listClaimable,
     onRequestClaim: requestClaim,
     onJoin: (function () {
-      var _ref364 = _asyncToGenerator(_regenerator().m(function _callee159(t, c) {
+      var _ref365 = _asyncToGenerator(_regenerator().m(function _callee159(t, c) {
         return _regenerator().w(function (_context159) {
           while (1) switch (_context159.n) {
             case 0:
@@ -30397,7 +30571,7 @@ function App() {
         }, _callee159);
       }));
       return function (_x123, _x124) {
-        return _ref364.apply(this, arguments);
+        return _ref365.apply(this, arguments);
       };
     }()),
     initialCode: pendingInvite || "",
@@ -30880,7 +31054,7 @@ function App() {
     }) : profile || {},
     team: team,
     onSave: (function () {
-      var _ref365 = _asyncToGenerator(_regenerator().m(function _callee160(u) {
+      var _ref366 = _asyncToGenerator(_regenerator().m(function _callee160(u) {
         var _members$find5;
         var _t193, _t194;
         return _regenerator().w(function (_context160) {
@@ -30926,7 +31100,7 @@ function App() {
         }, _callee160, null, [[0, 2]]);
       }));
       return function (_x125) {
-        return _ref365.apply(this, arguments);
+        return _ref366.apply(this, arguments);
       };
     }()),
     onClose: function onClose() {
@@ -30939,7 +31113,7 @@ function App() {
     onListClaimable: listClaimable,
     onRequestClaim: requestClaim,
     onJoin: (function () {
-      var _ref366 = _asyncToGenerator(_regenerator().m(function _callee161(t, c) {
+      var _ref367 = _asyncToGenerator(_regenerator().m(function _callee161(t, c) {
         return _regenerator().w(function (_context161) {
           while (1) switch (_context161.n) {
             case 0:
@@ -30954,7 +31128,7 @@ function App() {
         }, _callee161);
       }));
       return function (_x126, _x127) {
-        return _ref366.apply(this, arguments);
+        return _ref367.apply(this, arguments);
       };
     }()),
     initialCode: pendingInvite || "",
