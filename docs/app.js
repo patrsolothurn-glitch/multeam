@@ -10121,6 +10121,18 @@ var HomeTab = function HomeTab(_ref114) {
     motD = _useMotivarResumo2[0],
     setMotD = _useMotivarResumo2[1],
     motRecarregar = _useMotivarResumo2[2];
+  var _React$useState37 = React.useState(false),
+    _React$useState38 = _slicedToArray(_React$useState37, 2),
+    verRanking = _React$useState38[0],
+    setVerRanking = _React$useState38[1];
+  var _React$useState39 = React.useState(false),
+    _React$useState40 = _slicedToArray(_React$useState39, 2),
+    verTodasMultas = _React$useState40[0],
+    setVerTodasMultas = _React$useState40[1];
+  React.useEffect(function () {
+    setVerRanking(false);
+    setVerTodasMultas(false);
+  }, [team && team.id]);
   var collected = tf.filter(function (f) {
     return f.paid;
   }).reduce(function (s, f) {
@@ -10183,8 +10195,8 @@ var HomeTab = function HomeTab(_ref114) {
     style: {
       background: "linear-gradient(135deg, ".concat(team.color, ", ").concat(team.color, "cc)"),
       borderRadius: 22,
-      padding: "22px 22px 18px",
-      marginBottom: 14,
+      padding: "16px 20px 14px",
+      marginBottom: 10,
       color: "#fff",
       boxShadow: "0 6px 24px ".concat(team.color, "44")
     }
@@ -10198,10 +10210,11 @@ var HomeTab = function HomeTab(_ref114) {
     }
   }, "Caixa \xB7 ", team.season), React.createElement("p", {
     style: {
-      margin: "2px 0 16px",
+      margin: "0 0 10px",
       fontSize: 44,
       fontWeight: 900,
-      letterSpacing: -2
+      letterSpacing: -2,
+      lineHeight: 1.1
     }
   }, money(balance)), React.createElement("div", {
     style: {
@@ -10264,8 +10277,8 @@ var HomeTab = function HomeTab(_ref114) {
         background: T.card,
         border: "1px solid ".concat(T.border),
         borderRadius: 14,
-        padding: "13px 14px",
-        marginBottom: 14
+        padding: "10px 14px",
+        marginBottom: 10
       }
     }, React.createElement("p", {
       style: {
@@ -10315,11 +10328,11 @@ var HomeTab = function HomeTab(_ref114) {
       color: "#fff",
       border: "none",
       borderRadius: 14,
-      padding: "15px",
+      padding: "13px",
       fontSize: 16,
       fontWeight: 800,
       cursor: "pointer",
-      marginBottom: 10,
+      marginBottom: 8,
       fontFamily: "inherit"
     }
   }, "\uD83D\uDFE5 Atribuir multa"), React.createElement("button", {
@@ -10332,11 +10345,11 @@ var HomeTab = function HomeTab(_ref114) {
       background: T.card,
       border: "1.5px solid ".concat(T.border),
       borderRadius: 14,
-      padding: "12px",
+      padding: "10px",
       fontSize: 14,
       fontWeight: 700,
       cursor: "pointer",
-      marginBottom: 18,
+      marginBottom: 12,
       fontFamily: "inherit",
       color: T.text,
       display: "flex",
@@ -10393,7 +10406,7 @@ var HomeTab = function HomeTab(_ref114) {
     var hidden = devedores.length - 3;
     return React.createElement("div", {
       style: {
-        marginBottom: 18
+        marginBottom: 12
       }
     }, React.createElement("div", {
       style: {
@@ -10401,8 +10414,8 @@ var HomeTab = function HomeTab(_ref114) {
         alignItems: "center",
         justifyContent: "center",
         gap: 8,
-        marginBottom: 12,
-        padding: "10px 14px",
+        marginBottom: 8,
+        padding: "8px 14px",
         background: "".concat(T.brand, "10"),
         borderRadius: 12
       }
@@ -10492,10 +10505,10 @@ var HomeTab = function HomeTab(_ref114) {
     if (!bdays.length) return null;
     return React.createElement("div", {
       style: {
-        marginBottom: 12,
+        marginBottom: 10,
         background: "#FFF8E7",
         borderRadius: 10,
-        padding: "8px 12px"
+        padding: "6px 12px"
       }
     }, React.createElement("div", {
       style: {
@@ -10662,11 +10675,11 @@ var HomeTab = function HomeTab(_ref114) {
     };
     return React.createElement("div", {
       style: {
-        marginBottom: 20
+        marginBottom: 12
       }
     }, React.createElement("p", {
       style: {
-        margin: "0 0 12px",
+        margin: "0 0 8px",
         fontSize: 12,
         fontWeight: 700,
         color: T.sub,
@@ -10785,71 +10798,111 @@ var HomeTab = function HomeTab(_ref114) {
           color: "rgba(0,0,0,0.25)"
         }
       }, place)));
-    }))), rest.map(function (m, i) {
+    }))), rest.length > 0 && function () {
+      var meuIdx = myMember ? ranked.findIndex(function (x) {
+        return x.id === myMember.id;
+      }) : -1;
+      var eu = meuIdx >= 3 ? ranked[meuIdx] : null;
       return React.createElement("div", {
-        key: m.id,
+        "data-ranking-resto": true
+      }, !verRanking && eu && React.createElement("p", {
+        "data-ranking-tu": true,
         style: {
-          background: T.card,
-          borderRadius: 14,
-          padding: "12px 16px",
+          margin: "8px 2px 0",
+          fontSize: 14,
+          fontWeight: 700,
+          color: T.text
+        }
+      }, "Tu: ", meuIdx + 1, ".\xBA \xB7 ", eu.unpaid > 0 ? money(eu.unpaid) : "✓"), React.createElement("button", {
+        type: "button",
+        "data-ranking-mais": true,
+        "aria-expanded": verRanking,
+        onClick: function onClick() {
+          return setVerRanking(function (v) {
+            return !v;
+          });
+        },
+        style: {
+          width: "100%",
+          minHeight: 44,
           marginTop: 6,
-          display: "flex",
-          alignItems: "center",
-          gap: 12
+          background: T.card,
+          border: "1.5px solid ".concat(T.border),
+          borderRadius: 12,
+          padding: "0 12px",
+          fontSize: 14,
+          fontWeight: 700,
+          color: T.navy,
+          cursor: "pointer",
+          fontFamily: "inherit"
         }
-      }, React.createElement("span", {
-        style: {
-          fontSize: 16,
-          width: 28,
-          textAlign: "center",
-          color: T.sub,
-          fontWeight: 700
-        }
-      }, i + 4), React.createElement("div", {
-        style: {
-          width: 36,
-          height: 36,
-          borderRadius: 18,
-          background: T.bg,
-          border: "2px solid ".concat(T.border),
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontWeight: 800,
-          fontSize: 12,
-          color: T.sub
-        }
-      }, m.initials), React.createElement("div", {
-        style: {
-          flex: 1,
-          minWidth: 0
-        }
-      }, React.createElement("p", {
-        style: {
-          margin: 0,
-          fontWeight: 600,
-          fontSize: 15,
-          overflowWrap: "anywhere"
-        }
-      }, m.name), m.paid > 0 && React.createElement("p", {
-        "data-rank-pago": true,
-        style: {
-          margin: "2px 0 0",
-          fontSize: 12,
-          fontWeight: 600,
-          color: T.sub
-        }
-      }, money(m.paid))), React.createElement("p", {
-        style: {
-          margin: 0,
-          fontWeight: 800,
-          fontSize: 15,
-          flexShrink: 0,
-          whiteSpace: "nowrap",
-          color: m.unpaid > 0 ? T.brand : T.sub
-        }
-      }, m.unpaid > 0 ? money(m.unpaid) : "✓"));
-    }));
+      }, verRanking ? "Esconder" : ranked.length === 4 ? "Ver o 4.º" : "Ver do 4.\xBA ao ".concat(ranked.length, ".\xBA")), verRanking && rest.map(function (m, i) {
+        return React.createElement("div", {
+          key: m.id,
+          style: {
+            background: T.card,
+            borderRadius: 12,
+            padding: "8px 14px",
+            marginTop: 5,
+            display: "flex",
+            alignItems: "center",
+            gap: 10
+          }
+        }, React.createElement("span", {
+          style: {
+            fontSize: 15,
+            width: 28,
+            textAlign: "center",
+            color: T.sub,
+            fontWeight: 700
+          }
+        }, i + 4), React.createElement("div", {
+          style: {
+            width: 30,
+            height: 30,
+            borderRadius: 15,
+            background: T.bg,
+            border: "2px solid ".concat(T.border),
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontWeight: 800,
+            fontSize: 11,
+            color: T.sub,
+            flexShrink: 0
+          }
+        }, m.initials), React.createElement("div", {
+          style: {
+            flex: 1,
+            minWidth: 0
+          }
+        }, React.createElement("p", {
+          style: {
+            margin: 0,
+            fontWeight: 600,
+            fontSize: 15,
+            overflowWrap: "anywhere"
+          }
+        }, m.name), m.paid > 0 && React.createElement("p", {
+          "data-rank-pago": true,
+          style: {
+            margin: "1px 0 0",
+            fontSize: 12,
+            fontWeight: 600,
+            color: T.sub
+          }
+        }, money(m.paid))), React.createElement("p", {
+          style: {
+            margin: 0,
+            fontWeight: 800,
+            fontSize: 15,
+            flexShrink: 0,
+            whiteSpace: "nowrap",
+            color: m.unpaid > 0 ? T.brand : T.sub
+          }
+        }, m.unpaid > 0 ? money(m.unpaid) : "✓"));
+      }));
+    }());
   }(), (upcoming.length > 0 || recurring.length > 0) && React.createElement(React.Fragment, null, React.createElement(Sec, {
     label: "Pr\xF3ximos"
   }), recurring.map(function (t) {
@@ -10860,8 +10913,8 @@ var HomeTab = function HomeTab(_ref114) {
       style: {
         background: T.card,
         borderRadius: 14,
-        padding: "13px 14px",
-        marginBottom: 8,
+        padding: "9px 12px",
+        marginBottom: 6,
         display: "flex",
         alignItems: "center",
         gap: 12
@@ -10919,8 +10972,8 @@ var HomeTab = function HomeTab(_ref114) {
       style: {
         background: T.card,
         borderRadius: 14,
-        padding: "13px 14px",
-        marginBottom: 8,
+        padding: "9px 12px",
+        marginBottom: 6,
         display: "flex",
         alignItems: "center",
         gap: 12
@@ -10992,13 +11045,39 @@ var HomeTab = function HomeTab(_ref114) {
       textAlign: "center",
       padding: "16px 0"
     }
-  }, "Sem multas ainda \uD83C\uDF89"), fineGrupos(recent, gm).map(function (g) {
-    return React.createElement(FineGroupHome, {
-      key: g.key,
-      group: g,
-      color: team.color
-    });
-  }));
+  }, "Sem multas ainda \uD83C\uDF89"), function () {
+    var grupos = fineGrupos(recent, gm);
+    var vis = verTodasMultas ? grupos : grupos.slice(0, 3);
+    return React.createElement(React.Fragment, null, vis.map(function (g) {
+      return React.createElement(FineGroupHome, {
+        key: g.key,
+        group: g,
+        color: team.color
+      });
+    }), grupos.length > 3 && React.createElement("button", {
+      type: "button",
+      "data-multas-mais": true,
+      "aria-expanded": verTodasMultas,
+      onClick: function onClick() {
+        return setVerTodasMultas(function (v) {
+          return !v;
+        });
+      },
+      style: {
+        width: "100%",
+        minHeight: 44,
+        background: T.card,
+        border: "1.5px solid ".concat(T.border),
+        borderRadius: 12,
+        padding: "0 12px",
+        fontSize: 14,
+        fontWeight: 700,
+        color: T.navy,
+        cursor: "pointer",
+        fontFamily: "inherit"
+      }
+    }, verTodasMultas ? "Mostrar menos" : "Ver todas (".concat(grupos.length, ")")));
+  }());
 };
 var FinesTab = function FinesTab(_ref118) {
   var team = _ref118.team,
@@ -11402,10 +11481,10 @@ var PresBar = function PresBar(_ref123) {
     members = _ref123.members,
     onSetPresence = _ref123.onSetPresence,
     isAdmin = _ref123.isAdmin;
-  var _React$useState37 = React.useState(false),
-    _React$useState38 = _slicedToArray(_React$useState37, 2),
-    expanded = _React$useState38[0],
-    setExpanded = _React$useState38[1];
+  var _React$useState41 = React.useState(false),
+    _React$useState42 = _slicedToArray(_React$useState41, 2),
+    expanded = _React$useState42[0],
+    setExpanded = _React$useState42[1];
   var pres = presences[t.id] || {};
   var tm = sortMembers(members.filter(function (m) {
     return m.teamId === team.id;
