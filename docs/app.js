@@ -7,16 +7,16 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 function _objectWithoutProperties(e, t) { if (null == e) return {}; var o, r, i = _objectWithoutPropertiesLoose(e, t); if (Object.getOwnPropertySymbols) { var n = Object.getOwnPropertySymbols(e); for (r = 0; r < n.length; r++) o = n[r], -1 === t.indexOf(o) && {}.propertyIsEnumerable.call(e, o) && (i[o] = e[o]); } return i; }
 function _objectWithoutPropertiesLoose(r, e) { if (null == r) return {}; var t = {}; for (var n in r) if ({}.hasOwnProperty.call(r, n)) { if (-1 !== e.indexOf(n)) continue; t[n] = r[n]; } return t; }
 function _toArray(r) { return _arrayWithHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableRest(); }
-function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
-function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
 function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
 function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
@@ -993,6 +993,7 @@ var aMember = function aMember(m, sport) {
   };
 };
 var aFine = function aFine(f) {
+  var _f$member_id;
   var localDate = f.created_at ? function () {
     var d = new Date(f.created_at);
     return "".concat(d.getFullYear(), "-").concat(String(d.getMonth() + 1).padStart(2, '0'), "-").concat(String(d.getDate()).padStart(2, '0'));
@@ -1000,7 +1001,8 @@ var aFine = function aFine(f) {
   return {
     id: f.id,
     teamId: f.team_id,
-    memberId: f.member_id,
+    memberId: (_f$member_id = f.member_id) !== null && _f$member_id !== void 0 ? _f$member_id : null,
+    memberName: f.member_name || null,
     amount: Number(f.amount),
     reason: f.reason || '',
     emoji: iconForFine(f.reason, f.emoji),
@@ -1008,6 +1010,47 @@ var aFine = function aFine(f) {
     paidAt: f.paid_at || null,
     date: f.date || localDate
   };
+};
+var fineSemMembro = function fineSemMembro(f) {
+  return !!f && (f.memberId === null || f.memberId === undefined || f.memberId === "");
+};
+var fineNomeRemovido = function fineNomeRemovido(f) {
+  return "".concat(f && f.memberName && String(f.memberName).trim() || "Jogador", " (removido)");
+};
+var fineChave = function fineChave(f) {
+  return fineSemMembro(f) ? "n:".concat((f.memberName || "").trim()) : "m:".concat(f.memberId);
+};
+var fineGrupos = function fineGrupos(list, gm) {
+  var g = new Map();
+  (list || []).forEach(function (f) {
+    var k = fineChave(f);
+    if (!g.has(k)) {
+      var rem = fineSemMembro(f);
+      var m = rem ? null : gm(f.memberId);
+      var nome = rem ? fineNomeRemovido(f) : (m === null || m === void 0 ? void 0 : m.name) || "?";
+      g.set(k, {
+        key: k,
+        removed: rem,
+        id: k,
+        name: nome,
+        initials: rem ? mk(nome.replace(/ \(removido\)$/, "") || "J") : (m === null || m === void 0 ? void 0 : m.initials) || "?",
+        avatarUrl: rem ? null : (m === null || m === void 0 ? void 0 : m.avatarUrl) || null,
+        fines: [],
+        total: 0,
+        unpaid: 0
+      });
+    }
+    var x = g.get(k);
+    x.fines.push(f);
+    x.total += f.amount;
+    if (!f.paid) x.unpaid += f.amount;
+  });
+  var arr = _toConsumableArray(g.values());
+  return [].concat(_toConsumableArray(arr.filter(function (x) {
+    return !x.removed;
+  })), _toConsumableArray(arr.filter(function (x) {
+    return x.removed;
+  })));
 };
 var MULTEAM_ICON = "multeam";
 var storableIcon = function storableIcon(ic) {
@@ -8651,7 +8694,24 @@ var TabelaMultasModal = function TabelaMultasModal(_ref101) {
     return m.unpaid > 0;
   }).sort(function (a, b) {
     return b.unpaid - a.unpaid;
-  });
+  }).concat(fineGrupos(fines.filter(function (f) {
+    return f.teamId === team.id && fineSemMembro(f) && !f.paid;
+  }), function () {
+    return null;
+  }).filter(function (g) {
+    return g.unpaid > 0;
+  }).sort(function (a, b) {
+    return b.unpaid - a.unpaid;
+  }).map(function (g) {
+    return {
+      id: g.key,
+      name: g.name,
+      initials: g.initials,
+      avatarUrl: null,
+      unpaid: g.unpaid,
+      count: g.fines.length
+    };
+  }));
   return React.createElement(Sheet, {
     title: "\uD83D\uDCCB Tabela de Multas \u2014 ".concat(team.name),
     onClose: onClose
@@ -10311,7 +10371,23 @@ var HomeTab = function HomeTab(_ref114) {
       return m.unpaid > 0;
     }).sort(function (a, b) {
       return b.unpaid - a.unpaid;
-    });
+    }).concat(fineGrupos(tf.filter(function (f) {
+      return fineSemMembro(f) && !f.paid;
+    }), gm).filter(function (g) {
+      return g.unpaid > 0;
+    }).sort(function (a, b) {
+      return b.unpaid - a.unpaid;
+    }).map(function (g) {
+      return {
+        id: g.key,
+        name: g.name,
+        initials: g.initials,
+        avatarUrl: null,
+        unpaid: g.unpaid,
+        fines: g.fines,
+        removed: true
+      };
+    }));
     if (!devedores.length) return null;
     var visible = showAll ? devedores : devedores.slice(0, 3);
     var hidden = devedores.length - 3;
@@ -10350,7 +10426,7 @@ var HomeTab = function HomeTab(_ref114) {
         isTop: i === 0,
         color: team.color,
         onOpen: function onOpen() {
-          return onSelectMember && onSelectMember(m);
+          return !m.removed && onSelectMember && onSelectMember(m);
         }
       });
     }), !showAll && hidden > 0 && React.createElement("button", {
@@ -10916,31 +10992,13 @@ var HomeTab = function HomeTab(_ref114) {
       textAlign: "center",
       padding: "16px 0"
     }
-  }, "Sem multas ainda \uD83C\uDF89"), function () {
-    var grouped = {};
-    recent.forEach(function (f) {
-      var m = gm(f.memberId);
-      var k = f.memberId;
-      if (!grouped[k]) grouped[k] = {
-        name: (m === null || m === void 0 ? void 0 : m.name) || "?",
-        initials: (m === null || m === void 0 ? void 0 : m.initials) || "?",
-        avatarUrl: (m === null || m === void 0 ? void 0 : m.avatarUrl) || null,
-        fines: [],
-        total: 0,
-        unpaid: 0
-      };
-      grouped[k].fines.push(f);
-      grouped[k].total += f.amount;
-      if (!f.paid) grouped[k].unpaid += f.amount;
+  }, "Sem multas ainda \uD83C\uDF89"), fineGrupos(recent, gm).map(function (g) {
+    return React.createElement(FineGroupHome, {
+      key: g.key,
+      group: g,
+      color: team.color
     });
-    return Object.values(grouped).map(function (g) {
-      return React.createElement(FineGroupHome, {
-        key: g.name,
-        group: g,
-        color: team.color
-      });
-    });
-  }());
+  }));
 };
 var FinesTab = function FinesTab(_ref118) {
   var team = _ref118.team,
@@ -11200,25 +11258,9 @@ var FinesTab = function FinesTab(_ref118) {
           color: T.sub
         }
       }, isCol ? "▶" : "▼")), !isCol && function () {
-        var grouped = {};
-        mfines.forEach(function (f) {
-          var m = gm(f.memberId);
-          var k = f.memberId;
-          if (!grouped[k]) grouped[k] = {
-            name: (m === null || m === void 0 ? void 0 : m.name) || "?",
-            initials: (m === null || m === void 0 ? void 0 : m.initials) || "?",
-            avatarUrl: (m === null || m === void 0 ? void 0 : m.avatarUrl) || null,
-            fines: [],
-            total: 0,
-            unpaid: 0
-          };
-          grouped[k].fines.push(f);
-          grouped[k].total += f.amount;
-          if (!f.paid) grouped[k].unpaid += f.amount;
-        });
-        return Object.values(grouped).map(function (g) {
+        return fineGrupos(mfines, gm).map(function (g) {
           return React.createElement(FineGroupHome, {
-            key: g.name,
+            key: g.key,
             group: g,
             color: team.color,
             renderFine: function renderFine(f) {
@@ -11254,22 +11296,7 @@ var FinesTab = function FinesTab(_ref118) {
   var filtered = tf.filter(function (f) {
     return filter === "all" || (filter === "unpaid" ? !f.paid : f.paid);
   }).sort(byDayDesc);
-  var grouped = {};
-  filtered.forEach(function (f) {
-    var m = gm(f.memberId);
-    var k = f.memberId;
-    if (!grouped[k]) grouped[k] = {
-      name: (m === null || m === void 0 ? void 0 : m.name) || "?",
-      initials: (m === null || m === void 0 ? void 0 : m.initials) || "?",
-      avatarUrl: (m === null || m === void 0 ? void 0 : m.avatarUrl) || null,
-      fines: [],
-      total: 0,
-      unpaid: 0
-    };
-    grouped[k].fines.push(f);
-    grouped[k].total += f.amount;
-    if (!f.paid) grouped[k].unpaid += f.amount;
-  });
+  var grouped = fineGrupos(filtered, gm);
   return React.createElement("div", {
     style: {
       padding: "14px 16px 100px"
@@ -11316,9 +11343,9 @@ var FinesTab = function FinesTab(_ref118) {
       color: T.sub,
       padding: 40
     }
-  }, "Sem multas \uD83D\uDE4C"), Object.values(grouped).map(function (g) {
+  }, "Sem multas \uD83D\uDE4C"), grouped.map(function (g) {
     return React.createElement(FineGroupHome, {
-      key: g.name,
+      key: g.key,
       group: g,
       color: team.color,
       renderFine: function renderFine(f) {
@@ -14210,7 +14237,7 @@ var TreasuryTab = function TreasuryTab(_ref153) {
     var _gm;
     return _objectSpread(_objectSpread({}, f), {}, {
       type: "in",
-      label: "Multa \u2014 ".concat((_gm = gm(f.memberId)) === null || _gm === void 0 ? void 0 : _gm.name),
+      label: "Multa \u2014 ".concat(fineSemMembro(f) ? fineNomeRemovido(f) : (_gm = gm(f.memberId)) === null || _gm === void 0 ? void 0 : _gm.name),
       day: localDay(f.paidAt) || localDay(f.date)
     });
   })), _toConsumableArray(te.map(function (e) {
@@ -23875,7 +23902,7 @@ var ManageTeamScreen = function ManageTeamScreen(_ref259) {
       textAlign: "center",
       margin: "0 0 24px"
     }
-  }, "Este ", roleWord(team.sport, false, true), " perder\xE1 o acesso \xE0 equipa. Podes adicion\xE1-lo novamente com um novo convite."), removeErr && React.createElement("p", {
+  }, "Este ", roleWord(team.sport, false, true), " perder\xE1 o acesso \xE0 equipa. Podes adicion\xE1-lo novamente com um novo convite. As multas e o dinheiro dele ficam registados na equipa."), removeErr && React.createElement("p", {
     style: {
       margin: "-12px 0 16px",
       fontSize: 13,
@@ -28050,6 +28077,12 @@ function App() {
               return p.filter(function (x) {
                 return x.id !== id;
               });
+            });
+            if (m && String(m.teamId) === String(teamId)) api.get("fines?team_id=eq.".concat(m.teamId, "&order=created_at.desc"), token).then(function (r) {
+              return setFines(r.map(aFine));
+            }).catch(function (e) {
+              console.warn('fines reload failed:', e);
+              showToast("Membro removido, mas não foi possível atualizar as multas. Atualiza a página.", T.brand);
             });
             if (m) api.get("member_absences?team_id=eq.".concat(m.teamId, "&order=start_date.desc,created_at.desc"), token).then(function (r) {
               return setAbsences(r.map(aAbsence));

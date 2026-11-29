@@ -185,7 +185,29 @@ const semDadosPrivados = p => (p && typeof p === "object") ? { ...p, phone:null,
 const aMember = (m, sport) => ({ id:m.id, teamId:m.team_id, userId:m.user_id, role:m.role, name:m.profiles?.name||'Utilizador', initials:mk(m.profiles?.name||'U'), position:isFreeSport(sport)?(m.position||''):(m.position||m.profiles?.position||'Jogador'), phone:m.profiles?.phone||'', birthday:m.profiles?.birthday||'', avatarUrl:m.profiles?.avatar_url||null, unavailable:!!m.unavailable, unavailableNote:m.unavailable_note||'', unavailableSince:m.unavailable_since||'', unavailableEmoji:m.unavailable_emoji||'🤕' });
 const aFine = f => {
   const localDate = f.created_at ? (() => { const d = new Date(f.created_at); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })() : '';
-  return { id:f.id, teamId:f.team_id, memberId:f.member_id, amount:Number(f.amount), reason:f.reason||'', emoji:iconForFine(f.reason, f.emoji), paid:f.paid, paidAt:f.paid_at||null, date:f.date||localDate };
+  return { id:f.id, teamId:f.team_id, memberId:f.member_id ?? null, memberName:f.member_name || null, amount:Number(f.amount), reason:f.reason||'', emoji:iconForFine(f.reason, f.emoji), paid:f.paid, paidAt:f.paid_at||null, date:f.date||localDate };
+};
+// Multas de membros removidos: ficam na equipa (member_id passa a nulo e o nome fica em member_name, gravado por um trigger).
+// Sem nome (SQL antigo ou multa antiga) cai para "Jogador (removido)". Dois removidos nunca se misturam (chave n:<nome>).
+const fineSemMembro = f => !!f && (f.memberId === null || f.memberId === undefined || f.memberId === "");
+const fineNomeRemovido = f => `${(f && f.memberName && String(f.memberName).trim()) || "Jogador"} (removido)`;
+const fineChave = f => fineSemMembro(f) ? `n:${(f.memberName || "").trim()}` : `m:${f.memberId}`;
+// Agrupa multas por membro; os removidos ficam no fim. gm = procura do membro atual pelo id.
+const fineGrupos = (list, gm) => {
+  const g = new Map();
+  (list || []).forEach(f => {
+    const k = fineChave(f);
+    if (!g.has(k)) {
+      const rem = fineSemMembro(f);
+      const m = rem ? null : gm(f.memberId);
+      const nome = rem ? fineNomeRemovido(f) : (m?.name || "?");
+      g.set(k, { key:k, removed:rem, id:k, name:nome, initials:rem ? mk(nome.replace(/ \(removido\)$/, "") || "J") : (m?.initials || "?"), avatarUrl:rem ? null : (m?.avatarUrl || null), fines:[], total:0, unpaid:0 });
+    }
+    const x = g.get(k);
+    x.fines.push(f); x.total += f.amount; if (!f.paid) x.unpaid += f.amount;
+  });
+  const arr = [...g.values()];
+  return [...arr.filter(x => !x.removed), ...arr.filter(x => x.removed)];
 };
 // ── ÍCONE AUTOMÁTICO das multas e dos tipos de multa (nada é gravado para multas antigas) ──
 // Regras por palavra-chave, por prioridade (nome sem maiúsculas nem acentos). Cartão amarelo/vermelho/expulsão primeiro, para nunca mudar o 🟥 desses nomes.
@@ -2438,7 +2460,9 @@ const TabelaMultasModal = ({ team, fineTypes, fines, members, onClose }) => {
     ...m,
     unpaid: fines.filter(f=>f.teamId===team.id&&f.memberId===m.id&&!f.paid).reduce((s,f)=>s+f.amount,0),
     count: fines.filter(f=>f.teamId===team.id&&f.memberId===m.id&&!f.paid).length
-  })).filter(m=>m.unpaid>0).sort((a,b)=>b.unpaid-a.unpaid);
+  })).filter(m=>m.unpaid>0).sort((a,b)=>b.unpaid-a.unpaid)
+    // membros removidos com multas por pagar: no fim, como "Nome (removido)"
+    .concat(fineGrupos(fines.filter(f=>f.teamId===team.id&&fineSemMembro(f)&&!f.paid), () => null).filter(g=>g.unpaid>0).sort((a,b)=>b.unpaid-a.unpaid).map(g => ({ id:g.key, name:g.name, initials:g.initials, avatarUrl:null, unpaid:g.unpaid, count:g.fines.length })));
   return (
     <Sheet title={`📋 Tabela de Multas — ${team.name}`} onClose={onClose}>
       <div style={{ display:"flex", gap:8, marginBottom:16 }}>
@@ -2889,7 +2913,9 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
           ...m,
           unpaid: tf.filter(f=>f.memberId===m.id&&!f.paid).reduce((s,f)=>s+f.amount,0),
           fines: tf.filter(f=>f.memberId===m.id&&!f.paid)
-        })).filter(m=>m.unpaid>0).sort((a,b)=>b.unpaid-a.unpaid);
+        })).filter(m=>m.unpaid>0).sort((a,b)=>b.unpaid-a.unpaid)
+          // membros removidos com multas por pagar: no fim, como "Nome (removido)" (as multas e o dinheiro ficam na equipa)
+          .concat(fineGrupos(tf.filter(f=>fineSemMembro(f)&&!f.paid), gm).filter(g=>g.unpaid>0).sort((a,b)=>b.unpaid-a.unpaid).map(g => ({ id:g.key, name:g.name, initials:g.initials, avatarUrl:null, unpaid:g.unpaid, fines:g.fines, removed:true })));
         if (!devedores.length) return null;
         const visible = showAll ? devedores : devedores.slice(0, 3);
         const hidden = devedores.length - 3;
@@ -2900,7 +2926,7 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
               <p style={{ margin:0, fontSize:13, fontWeight:800, color:T.brand, textTransform:"uppercase", letterSpacing:1.5 }}>Devedores</p>
             </div>
             {visible.map((m,i) => (
-              <DevedorCard key={m.id} member={m} isTop={i===0} color={team.color} onOpen={()=>onSelectMember&&onSelectMember(m)} />
+              <DevedorCard key={m.id} member={m} isTop={i===0} color={team.color} onOpen={()=>!m.removed&&onSelectMember&&onSelectMember(m)} />
             ))}
             {!showAll && hidden > 0 && (
               <button onClick={() => setShowAll(true)} style={{ width:"100%", background:T.card, border:`1px solid ${T.border}`, borderRadius:12, padding:"11px", fontSize:13, fontWeight:700, cursor:"pointer", color:T.sub, fontFamily:"inherit" }}>
@@ -3067,20 +3093,9 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
       )}
       <Sec label="Multas recentes" />
       {recent.length === 0 && <p style={{ color:T.sub, textAlign:"center", padding:"16px 0" }}>Sem multas ainda 🎉</p>}
-      {(() => {
-        const grouped = {};
-        recent.forEach(f => {
-          const m = gm(f.memberId);
-          const k = f.memberId;
-          if (!grouped[k]) grouped[k] = { name:m?.name||"?", initials:m?.initials||"?", avatarUrl:m?.avatarUrl||null, fines:[], total:0, unpaid:0 };
-          grouped[k].fines.push(f);
-          grouped[k].total += f.amount;
-          if (!f.paid) grouped[k].unpaid += f.amount;
-        });
-        return Object.values(grouped).map(g => (
-          <FineGroupHome key={g.name} group={g} color={team.color} />
-        ));
-      })()}
+      {fineGrupos(recent, gm).map(g => (
+        <FineGroupHome key={g.key} group={g} color={team.color} />
+      ))}
     </div>
   );
 };
@@ -3146,17 +3161,8 @@ const FinesTab = ({ team, fines, members, isAdmin, onAddFine, onTogglePaid, onDe
               </button>
               {!isCol && (() => {
                 // Group by member within month
-                const grouped = {};
-                mfines.forEach(f => {
-                  const m = gm(f.memberId);
-                  const k = f.memberId;
-                  if (!grouped[k]) grouped[k] = { name:m?.name||"?", initials:m?.initials||"?", avatarUrl:m?.avatarUrl||null, fines:[], total:0, unpaid:0 };
-                  grouped[k].fines.push(f);
-                  grouped[k].total += f.amount;
-                  if (!f.paid) grouped[k].unpaid += f.amount;
-                });
-                return Object.values(grouped).map(g => (
-                  <FineGroupHome key={g.name} group={g} color={team.color} renderFine={f => <FineCard key={f.id} f={f} />} />
+                return fineGrupos(mfines, gm).map(g => (
+                  <FineGroupHome key={g.key} group={g} color={team.color} renderFine={f => <FineCard key={f.id} f={f} />} />
                 ));
               })()}
             </div>
@@ -3169,15 +3175,7 @@ const FinesTab = ({ team, fines, members, isAdmin, onAddFine, onTogglePaid, onDe
 
   // Vista por membro (default)
   const filtered = tf.filter(f=>filter==="all"||(filter==="unpaid"?!f.paid:f.paid)).sort(byDayDesc);
-  const grouped = {};
-  filtered.forEach(f => {
-    const m = gm(f.memberId);
-    const k = f.memberId;
-    if (!grouped[k]) grouped[k] = { name:m?.name||"?", initials:m?.initials||"?", avatarUrl:m?.avatarUrl||null, fines:[], total:0, unpaid:0 };
-    grouped[k].fines.push(f);
-    grouped[k].total += f.amount;
-    if (!f.paid) grouped[k].unpaid += f.amount;
-  });
+  const grouped = fineGrupos(filtered, gm);
 
   return (
     <div style={{ padding:"14px 16px 100px" }}>
@@ -3188,8 +3186,8 @@ const FinesTab = ({ team, fines, members, isAdmin, onAddFine, onTogglePaid, onDe
         <Chip active={filter==="month"}  color={T.navy}     onClick={() => setFilter("month")}>📅 Por mês</Chip>
       </div>
       {filtered.length===0 && <p style={{ textAlign:"center", color:T.sub, padding:40 }}>Sem multas 🙌</p>}
-      {Object.values(grouped).map(g => (
-        <FineGroupHome key={g.name} group={g} color={team.color} renderFine={f => <FineCard key={f.id} f={f} />} />
+      {grouped.map(g => (
+        <FineGroupHome key={g.key} group={g} color={team.color} renderFine={f => <FineCard key={f.id} f={f} />} />
       ))}
       {isAdmin && <button onClick={onAddFine} style={{ position:"fixed", bottom:76, right:20, width:56, height:56, borderRadius:28, background:T.brand, border:"none", color:"#fff", fontSize:30, cursor:"pointer", boxShadow:`0 4px 20px ${T.brand}55`, display:"flex", alignItems:"center", justifyContent:"center" }}>+</button>}
     </div>
@@ -3834,7 +3832,7 @@ const TreasuryTab = ({ team, fines, members, expenses, isAdmin, onAddExpense, on
   const balance = income - spent;
   const gm = id => members.find(m=>m.id===id);
   // data do movimento: multas pagas pela data do pagamento (paid_at, dia local), com a data da multa como recurso; despesas pelo dia local
-  const allTx = [...tf.map(f=>({...f,type:"in",label:`Multa — ${gm(f.memberId)?.name}`,day:localDay(f.paidAt)||localDay(f.date)})),...te.map(e=>({...e,type:"out",label:e.description,day:localDay(e.date)}))].sort((a,b)=>b.day.localeCompare(a.day));
+  const allTx = [...tf.map(f=>({...f,type:"in",label:`Multa — ${fineSemMembro(f) ? fineNomeRemovido(f) : gm(f.memberId)?.name}`,day:localDay(f.paidAt)||localDay(f.date)})),...te.map(e=>({...e,type:"out",label:e.description,day:localDay(e.date)}))].sort((a,b)=>b.day.localeCompare(a.day));
   // agrupar por mês (AAAA-MM); sem data (ou inválida) fica num grupo à parte, no fim
   const months = [];
   const at = {};
@@ -6291,7 +6289,7 @@ const ManageTeamScreen = ({ team, members, fineTypes, token, myUserId, onBack, o
           <div style={{ background:T.card, borderRadius:20, padding:"24px", width:"100%", maxWidth:360 }}>
             <p style={{ fontSize:36, textAlign:"center", margin:"0 0 10px" }}>⚠️</p>
             <p style={{ fontWeight:800, fontSize:18, textAlign:"center", margin:"0 0 8px" }}>Remover {confirmRemove.name}?</p>
-            <p style={{ color:T.sub, fontSize:14, textAlign:"center", margin:"0 0 24px" }}>Este {roleWord(team.sport, false, true)} perderá o acesso à equipa. Podes adicioná-lo novamente com um novo convite.</p>
+            <p style={{ color:T.sub, fontSize:14, textAlign:"center", margin:"0 0 24px" }}>Este {roleWord(team.sport, false, true)} perderá o acesso à equipa. Podes adicioná-lo novamente com um novo convite. As multas e o dinheiro dele ficam registados na equipa.</p>
             {removeErr && <p style={{ margin:"-12px 0 16px", fontSize:13, fontWeight:600, color:T.brand, textAlign:"center" }}>{removeErr}</p>}
             <div style={{ display:"flex", gap:10 }}>
               <button onClick={closeRemove} disabled={removeBusy} style={{ flex:1, padding:"13px", borderRadius:12, border:`1.5px solid ${T.border}`, background:"transparent", fontWeight:700, cursor:"pointer", fontFamily:"inherit", fontSize:15 }}>Cancelar</button>
@@ -7406,6 +7404,8 @@ export default function App() {
     if (still.length) throw new Error("Não foi possível remover (sem permissão?)");
     setMembers(p => p.filter(x => x.id !== id));
     // o trigger da base de dados fechou os registos abertos do jogador e o member_id passou a nulo: reler (não bloqueia)
+    // as multas dele ficam (member_id nulo + nome guardado): reler as multas da equipa em ecrã para mostrar "Nome (removido)" sem recarregar a página (não bloqueia)
+    if (m && String(m.teamId) === String(teamId)) api.get(`fines?team_id=eq.${m.teamId}&order=created_at.desc`, token).then(r => setFines(r.map(aFine))).catch(e => { console.warn('fines reload failed:', e); showToast("Membro removido, mas não foi possível atualizar as multas. Atualiza a página.", T.brand); });
     if (m) api.get(`member_absences?team_id=eq.${m.teamId}&order=start_date.desc,created_at.desc`, token).then(r => setAbsences(r.map(aAbsence))).catch(e => { console.warn('absences reload failed:', e); showToast("Membro removido, mas não foi possível atualizar o histórico de ausências. Puxa para atualizar.", T.brand); });
     showToast(`${m ? m.name : "Membro"} removido da equipa`, T.navy);
   };
