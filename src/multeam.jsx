@@ -2528,7 +2528,76 @@ const TacticNotice = ({ userId }) => {
   );
 };
 
-const HomeTab = ({ appStatus, noticeUserId, team, fines, members, expenses, trainings, isAdmin, onAddFine, onSelectMember, fineTypes, presences, myMember, onSetPresence }) => {
+// ── MOTIVAR EQUIPAS (ranking semanal de utilização; rpc motivar_resumo / motivar_definir_nome) ──
+// Falha segura: sem o SQL, sem rede, sem sessão ou resposta com outro formato = não aparece nada e nada bloqueia.
+// A app só recebe: vencedor(es) da última semana (nome ou "Equipa anónima"), a posição da própria equipa e o seu histórico. Nunca o total de equipas.
+const motivarMedal = n => n === 1 ? "🥇" : n === 2 ? "🥈" : n === 3 ? "🥉" : `${n}.º`;
+const motivarClean = j => {
+  if (!j || typeof j !== "object" || Array.isArray(j)) return null;
+  const iso = Number(j.iso);
+  const venc = Array.isArray(j.vencedores) ? j.vencedores.filter(v => v && typeof v === "object").map(v => ({ nome: typeof v.nome === "string" ? v.nome.slice(0, 80) : "", anonimo: v.anonimo === true || typeof v.nome !== "string" })) : [];
+  const pos = x => (x && Number.isInteger(Number(x.posicao)) && Number(x.posicao) >= 1) ? { posicao: Number(x.posicao), empate: x.empate === true, iso: Number.isInteger(Number(x.iso)) ? Number(x.iso) : null, semana: typeof x.semana === "string" ? x.semana : "" } : null;
+  const minha = pos(j.minha);
+  const hist = (Array.isArray(j.historico) ? j.historico : []).map(pos).filter(Boolean).slice(0, 26);
+  if (!venc.length && !minha && !hist.length) return null;
+  return { iso: Number.isInteger(iso) ? iso : null, vencedores: venc, minha, historico: hist, mostrarNome: typeof j.mostrar_nome === "boolean" ? j.mostrar_nome : null };
+};
+const MotivarCard = ({ team, token, isAdmin }) => {
+  const [d, setD] = React.useState(null);
+  const [verHist, setVerHist] = React.useState(false);
+  const [erro, setErro] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  React.useEffect(() => {
+    let vivo = true;
+    setD(null); setVerHist(false); setErro("");
+    if (!token || !team || !team.id) return undefined;
+    rpcCall("motivar_resumo", { p_team_id: team.id }, token).then(j => { if (vivo) setD(motivarClean(j)); }).catch(() => { if (vivo) setD(null); });
+    return () => { vivo = false; };
+  }, [team && team.id, token]);
+  if (!d) return null;
+  const nomes = d.vencedores.map(v => v.anonimo || !v.nome ? "Equipa anónima" : v.nome).join(" · ");
+  const mudarNome = async () => {
+    if (busy || d.mostrarNome === null) return;
+    const novo = !d.mostrarNome;
+    setBusy(true); setErro("");
+    try { await rpcCall("motivar_definir_nome", { p_team_id: team.id, p_mostrar: novo }, token); setD(x => x ? { ...x, mostrarNome: novo } : x); }
+    catch (e) { setErro("Não foi possível guardar. Tenta outra vez."); }
+    setBusy(false);
+  };
+  return (
+    <div data-motivar style={{ marginBottom:12, background:T.card, border:`1.5px solid ${T.border}`, borderRadius:14, padding:"12px 14px" }}>
+      {d.vencedores.length > 0 && (
+        <p data-motivar-vencedor style={{ margin:"0 0 6px", fontSize:14, fontWeight:800, color:T.navy, overflowWrap:"anywhere" }}>🏆 {d.iso ? `Semana ${d.iso}: ` : ""}{nomes}</p>
+      )}
+      {d.minha && (
+        <p data-motivar-minha style={{ margin:"0 0 6px", fontSize:14, fontWeight:700, color:T.text }}>
+          {d.minha.posicao <= 3 && <span style={{ fontSize:20 }}>{motivarMedal(d.minha.posicao)} </span>}
+          A tua equipa: {d.minha.posicao}.º lugar{d.minha.empate ? " (empate)" : ""}{d.minha.iso ? ` · Semana ${d.minha.iso}` : ""}
+        </p>
+      )}
+      {d.historico.length > 0 && (
+        <button type="button" data-motivar-hist onClick={() => setVerHist(v => !v)} style={{ minHeight:44, background:"none", border:"none", padding:"0 2px", color:T.sub, fontSize:13, fontWeight:700, textDecoration:"underline", cursor:"pointer", fontFamily:"inherit" }}>
+          {verHist ? "Esconder o meu histórico" : "Ver o meu histórico"}
+        </button>
+      )}
+      {verHist && (
+        <div data-motivar-hist-lista style={{ marginTop:2 }}>
+          {d.historico.map((h, i) => (
+            <p key={i} style={{ margin:"3px 0", fontSize:13, color:T.sub }}>{h.iso ? `Semana ${h.iso}` : h.semana} — {h.posicao <= 3 ? `${motivarMedal(h.posicao)} ${h.posicao}.º` : `${h.posicao}.º`}{h.empate ? " (empate)" : ""}</p>
+          ))}
+        </div>
+      )}
+      {isAdmin && d.mostrarNome !== null && (
+        <label data-motivar-nome style={{ display:"flex", alignItems:"center", gap:10, minHeight:44, marginTop:6, fontSize:13, color:T.text, cursor:"pointer" }}>
+          <input type="checkbox" checked={d.mostrarNome} disabled={busy} onChange={mudarNome} style={{ width:20, height:20 }} />
+          <span>Mostrar o nome da equipa quando ganhar</span>
+        </label>
+      )}
+      {erro && <p data-motivar-erro style={{ margin:"4px 0 0", fontSize:12, color:T.brand }}>{erro}</p>}
+    </div>
+  );
+};
+const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, expenses, trainings, isAdmin, onAddFine, onSelectMember, fineTypes, presences, myMember, onSetPresence }) => {
   const money = useMoney();
   const tf = fines.filter(f => f.teamId===team.id);
   const [showTabela, setShowTabela] = React.useState(false);
@@ -2596,6 +2665,7 @@ const HomeTab = ({ appStatus, noticeUserId, team, fines, members, expenses, trai
         📋 Tabela de multas & devedores
       </button>
       {showTabela && <TabelaMultasModal team={team} fineTypes={fineTypes||[]} fines={fines} members={members} onClose={()=>setShowTabela(false)} />}
+      <MotivarCard team={team} token={motivarToken} isAdmin={isAdmin} />
 
       {/* Aniversariantes do mês */}
       {(() => {
@@ -7793,7 +7863,7 @@ export default function App() {
         </div>
       </div>
 
-      {tab==="home"  && <HomeTab appStatus={appStatus} noticeUserId={(!roMode && myUserId && teams.some(t => t.createdBy===myUserId || members.some(m=>m.teamId===t.id&&m.userId===myUserId&&m.role==="admin"))) ? myUserId : null} team={team} fines={fines} members={members} expenses={expenses} trainings={trainings} isAdmin={isAdmin} onAddFine={()=>setModal("fine")} onSelectMember={m=>setSub({type:"member",data:m})} fineTypes={fineTypes} presences={presences} myMember={roMode ? null : members.find(m=>m.teamId===teamId&&m.userId===myUserId)} onSetPresence={roMode ? null : setPresence} />}
+      {tab==="home"  && <HomeTab appStatus={appStatus} motivarToken={roMode ? null : token} noticeUserId={(!roMode && myUserId && teams.some(t => t.createdBy===myUserId || members.some(m=>m.teamId===t.id&&m.userId===myUserId&&m.role==="admin"))) ? myUserId : null} team={team} fines={fines} members={members} expenses={expenses} trainings={trainings} isAdmin={isAdmin} onAddFine={()=>setModal("fine")} onSelectMember={m=>setSub({type:"member",data:m})} fineTypes={fineTypes} presences={presences} myMember={roMode ? null : members.find(m=>m.teamId===teamId&&m.userId===myUserId)} onSetPresence={roMode ? null : setPresence} />}
       {tab==="fines" && <FinesTab team={team} fines={fines} members={members} isAdmin={isAdmin} onAddFine={()=>setModal("fine")} onTogglePaid={togglePaid} onDeleteFine={delFine} onEditFine={f=>setEditingFine(f)} onSelectMember={m=>setSub({type:"member",data:m})} />}
       {tab==="cards" && <CardsTab team={team} cards={cards} members={members} canManage={canManageTrainings} readOnly={roMode} onAddCard={()=>setModal("card")} onEditCard={c=>setEditingCard(c)} onDeleteCard={delCard} onServeSuspension={serveSuspension} />}
       {tab==="caixa" && <TreasuryTab team={team} fines={fines} members={members} expenses={expenses} isAdmin={isAdmin} onAddExpense={()=>setModal("expense")} onEditExpense={isAdmin?editExpense:null} onDeleteExpense={isAdmin?deleteExpense:null} />}
