@@ -2606,6 +2606,78 @@ const MotivarArquivo = ({ token, onChanged }) => {
     </div>
   );
 };
+// ── Partilhar o prémio (sem pedidos de rede: texto, ligações e cartão PNG feito no aparelho) ──
+// O nome da equipa só entra se a equipa deixou (mostrar_nome); senão "Uma equipa". Nunca vão dados pessoais.
+const motivarTextoPartilha = ({ tipo, nome, proprio }) => {
+  const qual = tipo === "mes" ? "do mês" : "da semana";
+  if (proprio) return `🏆 Somos a equipa ${qual} no Multeam!${nome ? ` (${nome})` : ""} multeam.ch`;
+  return `🏆 ${nome || "Uma equipa"} é a equipa ${qual} no Multeam! multeam.ch`;
+};
+const motivarLinkWhatsApp = texto => `https://wa.me/?text=${encodeURIComponent(texto)}`;
+const motivarLinkFacebook = () => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(APP_URL)}`;
+const motivarAbrir = url => { try { window.open(url, "_blank", "noopener,noreferrer"); } catch (e) { /* sem janela: nada a fazer */ } };
+// Cartão 1080x1350 desenhado em canvas (sem bibliotecas); devolve um Blob PNG ou null.
+const motivarCartaoPng = ({ tipo, periodo, nome }) => new Promise(resolve => {
+  try {
+    const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+    const g = c.getContext("2d");
+    if (!g) { resolve(null); return; }
+    const fundo = g.createLinearGradient(0, 0, 0, 1350); fundo.addColorStop(0, T.navy); fundo.addColorStop(1, "#0E1B2E");
+    g.fillStyle = fundo; g.fillRect(0, 0, 1080, 1350);
+    g.fillStyle = T.yellow; g.fillRect(0, 0, 1080, 18); g.fillRect(0, 1332, 1080, 18);
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = "340px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; g.fillStyle = T.yellow; g.fillText("🏆", 540, 360);
+    g.fillStyle = "#FFFFFF"; g.font = "800 76px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+    g.fillText(tipo === "mes" ? "Equipa do mês" : "Equipa da semana", 540, 640);
+    g.fillStyle = T.yellow; g.font = "800 104px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+    g.fillText(String(periodo || "").slice(0, 24), 540, 780);
+    // nome (ou "Uma equipa"): quebra em linhas e reduz o tamanho se for comprido
+    const texto = String(nome || "Uma equipa").slice(0, 80);
+    let tam = 84, linhas = [];
+    for (; tam >= 44; tam -= 8) {
+      g.font = `800 ${tam}px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif`;
+      linhas = []; let atual = "";
+      texto.split(/\s+/).forEach(w => { const t = atual ? `${atual} ${w}` : w; if (g.measureText(t).width <= 900 || !atual) atual = t; else { linhas.push(atual); atual = w; } });
+      if (atual) linhas.push(atual);
+      if (linhas.length <= 3 && linhas.every(l => g.measureText(l).width <= 940)) break;
+    }
+    g.fillStyle = "#FFFFFF";
+    linhas.slice(0, 3).forEach((l, i) => g.fillText(l, 540, 930 + i * (tam + 14)));
+    g.fillStyle = "rgba(255,255,255,0.85)"; g.font = "700 56px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+    g.fillText("multeam.ch", 540, 1250);
+    if (typeof c.toBlob === "function") c.toBlob(b => resolve(b || null), "image/png"); else resolve(null);
+  } catch (e) { resolve(null); }
+});
+const MotivarPartilha = ({ tipo, periodo, nome, proprio, compacto }) => {
+  const [msg, setMsg] = React.useState("");
+  const texto = motivarTextoPartilha({ tipo, nome, proprio });
+  const imagem = async () => {
+    setMsg("");
+    const blob = await motivarCartaoPng({ tipo, periodo, nome });
+    if (!blob) { setMsg("Não foi possível criar a imagem."); return; }
+    const ficheiro = (() => { try { return new File([blob], `multeam-equipa-${tipo === "mes" ? "do-mes" : "da-semana"}.png`, { type: "image/png" }); } catch (e) { return null; } })();
+    try {
+      if (ficheiro && typeof navigator !== "undefined" && navigator.canShare && navigator.canShare({ files: [ficheiro] }) && navigator.share) {
+        await navigator.share({ files: [ficheiro], text: texto }); return;
+      }
+    } catch (e) { if (e && e.name === "AbortError") return; /* outro erro: descarrega em vez de partilhar */ }
+    try {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `multeam-equipa-${tipo === "mes" ? "do-mes" : "da-semana"}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+    } catch (e) { setMsg("Não foi possível guardar a imagem."); }
+  };
+  const b = { minHeight:44, minWidth:44, padding:"0 12px", borderRadius:22, border:`1.5px solid ${T.border}`, background:T.card, color:T.navy, fontSize:compacto ? 12 : 13, fontWeight:800, cursor:"pointer", fontFamily:"inherit" };
+  return (
+    <div data-motivar-partilha={`${tipo}${proprio ? "-meu" : ""}`} style={{ display:"flex", flexWrap:"wrap", gap:6, margin:"4px 0 8px" }}>
+      <button type="button" data-partilha="whatsapp" onClick={() => motivarAbrir(motivarLinkWhatsApp(texto))} style={b}>WhatsApp</button>
+      <button type="button" data-partilha="facebook" onClick={() => motivarAbrir(motivarLinkFacebook())} style={b}>Facebook</button>
+      <button type="button" data-partilha="imagem" onClick={imagem} style={b}>Partilhar imagem</button>
+      {msg && <span data-partilha-erro style={{ flexBasis:"100%", fontSize:12, color:T.brand }}>{msg}</span>}
+    </div>
+  );
+};
 const MotivarCard = ({ team, token, isAdmin }) => {
   const [d, setD] = React.useState(null);
   const [verHist, setVerHist] = React.useState(false);
@@ -2632,8 +2704,23 @@ const MotivarCard = ({ team, token, isAdmin }) => {
   };
   return (
     <div data-motivar style={{ marginBottom:12, background:T.card, border:`1.5px solid ${T.border}`, borderRadius:14, padding:"12px 14px" }}>
+      {d.minha && d.minha.posicao === 1 && d.iso && (
+        <div data-motivar-banner="semana" style={{ margin:"0 0 8px", padding:"8px 10px", background:"#FFF8E1", border:"1.5px solid #F2D675", borderRadius:10 }}>
+          <p style={{ margin:"0 0 2px", fontSize:14, fontWeight:800, color:T.navy }}>🏆 Equipa da semana · multeam.ch</p>
+          <MotivarPartilha tipo="semana" periodo={`Semana ${d.iso}`} nome={(d.mostrarNome === true && team && team.name) ? String(team.name) : null} proprio={true} />
+        </div>
+      )}
+      {d.minhaMes && d.minhaMes.posicao === 1 && (
+        <div data-motivar-banner="mes" style={{ margin:"0 0 8px", padding:"8px 10px", background:"#FFF8E1", border:"1.5px solid #F2D675", borderRadius:10 }}>
+          <p style={{ margin:"0 0 2px", fontSize:14, fontWeight:800, color:T.navy }}>🏆 Equipa do mês · multeam.ch</p>
+          <MotivarPartilha tipo="mes" periodo={motivarMesNome(d.minhaMes.mes)} nome={(d.mostrarNome === true && team && team.name) ? String(team.name) : null} proprio={true} />
+        </div>
+      )}
       {d.vencedores.length > 0 && (
         <p data-motivar-vencedor style={{ margin:"0 0 6px", fontSize:14, fontWeight:800, color:T.navy, overflowWrap:"anywhere" }}>🏆 {d.iso ? `Semana ${d.iso}: ` : ""}{nomes}</p>
+      )}
+      {d.vencedores.length > 0 && d.iso && (
+        <MotivarPartilha tipo="semana" periodo={`Semana ${d.iso}`} nome={d.vencedores.some(v => v.anonimo || !v.nome) ? null : d.vencedores.map(v => v.nome).join(" e ")} proprio={false} compacto />
       )}
       {d.minha && (
         <p data-motivar-minha style={{ margin:"0 0 6px", fontSize:14, fontWeight:700, color:T.text }}>
@@ -2643,6 +2730,9 @@ const MotivarCard = ({ team, token, isAdmin }) => {
       )}
       {d.mesVencedores.length > 0 && (
         <p data-motivar-mes-vencedor style={{ margin:"0 0 6px", fontSize:14, fontWeight:800, color:T.navy, overflowWrap:"anywhere" }}>🏆 Mês de {motivarMesNome(d.mes)}: {motivarNomes(d.mesVencedores)}</p>
+      )}
+      {d.mesVencedores.length > 0 && (
+        <MotivarPartilha tipo="mes" periodo={motivarMesNome(d.mes)} nome={d.mesVencedores.some(v => v.anonimo || !v.nome) ? null : d.mesVencedores.map(v => v.nome).join(" e ")} proprio={false} compacto />
       )}
       {d.minhaMes && (
         <p data-motivar-mes-minha style={{ margin:"0 0 6px", fontSize:14, fontWeight:700, color:T.text }}>
