@@ -2532,28 +2532,94 @@ const TacticNotice = ({ userId }) => {
 // Falha segura: sem o SQL, sem rede, sem sessão ou resposta com outro formato = não aparece nada e nada bloqueia.
 // A app só recebe: vencedor(es) da última semana (nome ou "Equipa anónima"), a posição da própria equipa e o seu histórico. Nunca o total de equipas.
 const motivarMedal = n => n === 1 ? "🥇" : n === 2 ? "🥈" : n === 3 ? "🥉" : `${n}.º`;
+const MOTIVAR_MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+// "2026-11-01" -> "Novembro" (lido do texto, sem fusos: o servidor já devolveu o mês em Europe/Zurich)
+const motivarMesNome = d => { const m = /^(\d{4})-(\d{2})-\d{2}/.exec(String(d || "")); const i = m ? Number(m[2]) - 1 : -1; return i >= 0 && i < 12 ? MOTIVAR_MESES[i] : ""; };
+const motivarVenc = a => (Array.isArray(a) ? a : []).filter(v => v && typeof v === "object").map(v => ({ nome: typeof v.nome === "string" ? v.nome.slice(0, 80) : "", anonimo: v.anonimo === true || typeof v.nome !== "string" }));
 const motivarClean = j => {
   if (!j || typeof j !== "object" || Array.isArray(j)) return null;
   const iso = Number(j.iso);
-  const venc = Array.isArray(j.vencedores) ? j.vencedores.filter(v => v && typeof v === "object").map(v => ({ nome: typeof v.nome === "string" ? v.nome.slice(0, 80) : "", anonimo: v.anonimo === true || typeof v.nome !== "string" })) : [];
+  const venc = motivarVenc(j.vencedores);
   const pos = x => (x && Number.isInteger(Number(x.posicao)) && Number(x.posicao) >= 1) ? { posicao: Number(x.posicao), empate: x.empate === true, iso: Number.isInteger(Number(x.iso)) ? Number(x.iso) : null, semana: typeof x.semana === "string" ? x.semana : "" } : null;
+  const posM = x => (x && Number.isInteger(Number(x.posicao)) && Number(x.posicao) >= 1 && motivarMesNome(x.mes)) ? { posicao: Number(x.posicao), empate: x.empate === true, mes: x.mes } : null;
   const minha = pos(j.minha);
   const hist = (Array.isArray(j.historico) ? j.historico : []).map(pos).filter(Boolean).slice(0, 26);
-  if (!venc.length && !minha && !hist.length) return null;
-  return { iso: Number.isInteger(iso) ? iso : null, vencedores: venc, minha, historico: hist, mostrarNome: typeof j.mostrar_nome === "boolean" ? j.mostrar_nome : null };
+  const mes = motivarMesNome(j.mes) ? j.mes : "";
+  const mesVenc = mes ? motivarVenc(j.mes_vencedores) : [];
+  const minhaMes = posM(j.minha_mes);
+  const histMes = (Array.isArray(j.historico_meses) ? j.historico_meses : []).map(posM).filter(Boolean).slice(0, 24);
+  if (!venc.length && !minha && !hist.length && !mesVenc.length && !minhaMes && !histMes.length) return null;
+  return { iso: Number.isInteger(iso) ? iso : null, vencedores: venc, minha, historico: hist, mes, mesVencedores: mesVenc, minhaMes, historicoMeses: histMes, mostrarNome: typeof j.mostrar_nome === "boolean" ? j.mostrar_nome : null };
+};
+// Arquivo: só vencedores (nunca a classificação completa). Super admin: pode ocultar/repor entradas (rpc motivar_arquivo_ocultar / motivar_arquivo_repor).
+const motivarArqClean = j => {
+  if (!j || typeof j !== "object" || Array.isArray(j)) return null;
+  const sem = (Array.isArray(j.semanas) ? j.semanas : []).filter(x => x && typeof x.semana === "string").map(x => ({ tipo: "semana", periodo: x.semana, iso: Number.isInteger(Number(x.iso)) ? Number(x.iso) : null, vencedores: motivarVenc(x.vencedores) }));
+  const mes = (Array.isArray(j.meses) ? j.meses : []).filter(x => x && motivarMesNome(x.mes)).map(x => ({ tipo: "mes", periodo: x.mes, iso: null, vencedores: motivarVenc(x.vencedores) }));
+  const sa = j.super_admin === true;
+  const ocultos = sa ? (Array.isArray(j.ocultos) ? j.ocultos : []).filter(x => x && (x.tipo === "semana" || x.tipo === "mes") && typeof x.periodo === "string").map(x => ({ tipo: x.tipo, periodo: x.periodo, iso: null, vencedores: motivarVenc(x.vencedores) })) : [];
+  return { semanas: sem, meses: mes, superAdmin: sa, ocultos };
+};
+const motivarNomes = v => v.length ? v.map(x => x.anonimo || !x.nome ? "Equipa anónima" : x.nome).join(" · ") : "—";
+const motivarRotulo = e => e.tipo === "mes" ? `Mês de ${motivarMesNome(e.periodo)}` : `Semana ${e.iso || e.periodo}`;
+const MotivarArquivo = ({ token, onChanged }) => {
+  const [a, setA] = React.useState(undefined); // undefined = a carregar; null = falhou
+  const [pedir, setPedir] = React.useState(null); // entrada à espera de confirmação
+  const [busy, setBusy] = React.useState(false);
+  const [erro, setErro] = React.useState("");
+  const carregar = React.useCallback(() => rpcCall("motivar_arquivo", {}, token).then(j => setA(motivarArqClean(j))).catch(() => setA(null)), [token]);
+  React.useEffect(() => { let vivo = true; rpcCall("motivar_arquivo", {}, token).then(j => { if (vivo) setA(motivarArqClean(j)); }).catch(() => { if (vivo) setA(null); }); return () => { vivo = false; }; }, [token]);
+  const agir = async (fn, e) => {
+    if (busy) return;
+    setBusy(true); setErro("");
+    try { await rpcCall(fn, { p_tipo: e.tipo, p_periodo: e.periodo }, token); setPedir(null); await carregar(); if (onChanged) onChanged(); }
+    catch (x) { setPedir(null); setErro("Não foi possível guardar. Tenta outra vez."); }
+    setBusy(false);
+  };
+  if (a === undefined) return <p data-motivar-arq-carregar style={{ margin:"6px 0", fontSize:13, color:T.sub }}>A carregar…</p>;
+  if (a === null) return <p data-motivar-arq-erro style={{ margin:"6px 0", fontSize:13, color:T.sub }}>Não foi possível carregar o arquivo.</p>;
+  const btn = { minHeight:44, minWidth:44, padding:"0 12px", borderRadius:10, border:`1.5px solid ${T.border}`, background:T.card, color:T.text, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit" };
+  const linha = (e, repor) => {
+    const chave = `${e.tipo}:${e.periodo}`;
+    return (
+      <div key={chave} data-motivar-arq-linha={chave} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:8, flexWrap:"wrap", margin:"2px 0" }}>
+        <span style={{ fontSize:13, color:T.text, overflowWrap:"anywhere", flex:"1 1 160px" }}>🏆 {motivarRotulo(e)}: {motivarNomes(e.vencedores)}</span>
+        {a.superAdmin && (pedir === chave
+          ? <span style={{ display:"flex", gap:6 }}>
+              <button type="button" data-motivar-confirmar disabled={busy} onClick={() => agir(repor ? "motivar_arquivo_repor" : "motivar_arquivo_ocultar", e)} style={{ ...btn, background:T.brand, color:"#fff", borderColor:T.brand }}>{repor ? "Confirmar repor" : "Confirmar ocultar"}</button>
+              <button type="button" data-motivar-cancelar disabled={busy} onClick={() => setPedir(null)} style={btn}>Cancelar</button>
+            </span>
+          : <button type="button" data-motivar-acao={repor ? "repor" : "ocultar"} onClick={() => { setPedir(chave); setErro(""); }} style={btn}>{repor ? "Repor" : "Ocultar"}</button>)}
+      </div>
+    );
+  };
+  return (
+    <div data-motivar-arq style={{ marginTop:4 }}>
+      {a.meses.length > 0 && <p style={{ margin:"6px 0 2px", fontSize:12, fontWeight:800, color:T.sub }}>MESES</p>}
+      {a.meses.map(e => linha(e, false))}
+      {a.semanas.length > 0 && <p style={{ margin:"8px 0 2px", fontSize:12, fontWeight:800, color:T.sub }}>SEMANAS</p>}
+      {a.semanas.map(e => linha(e, false))}
+      {!a.meses.length && !a.semanas.length && <p style={{ margin:"6px 0", fontSize:13, color:T.sub }}>Ainda não há vencedores no arquivo.</p>}
+      {a.superAdmin && a.ocultos.length > 0 && <p style={{ margin:"8px 0 2px", fontSize:12, fontWeight:800, color:T.sub }}>OCULTOS</p>}
+      {a.superAdmin && a.ocultos.map(e => linha(e, true))}
+      {erro && <p data-motivar-erro style={{ margin:"4px 0 0", fontSize:12, color:T.brand }}>{erro}</p>}
+    </div>
+  );
 };
 const MotivarCard = ({ team, token, isAdmin }) => {
   const [d, setD] = React.useState(null);
   const [verHist, setVerHist] = React.useState(false);
   const [erro, setErro] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  const [verArq, setVerArq] = React.useState(false);
+  const [rev, setRev] = React.useState(0);
   React.useEffect(() => {
     let vivo = true;
-    setD(null); setVerHist(false); setErro("");
+    if (rev === 0) { setD(null); setVerHist(false); setErro(""); setVerArq(false); }
     if (!token || !team || !team.id) return undefined;
-    rpcCall("motivar_resumo", { p_team_id: team.id }, token).then(j => { if (vivo) setD(motivarClean(j)); }).catch(() => { if (vivo) setD(null); });
+    rpcCall("motivar_resumo", { p_team_id: team.id }, token).then(j => { if (vivo) setD(motivarClean(j)); }).catch(() => { if (vivo && rev === 0) setD(null); });
     return () => { vivo = false; };
-  }, [team && team.id, token]);
+  }, [team && team.id, token, rev]);
   if (!d) return null;
   const nomes = d.vencedores.map(v => v.anonimo || !v.nome ? "Equipa anónima" : v.nome).join(" · ");
   const mudarNome = async () => {
@@ -2575,7 +2641,16 @@ const MotivarCard = ({ team, token, isAdmin }) => {
           A tua equipa: {d.minha.posicao}.º lugar{d.minha.empate ? " (empate)" : ""}{d.minha.iso ? ` · Semana ${d.minha.iso}` : ""}
         </p>
       )}
-      {d.historico.length > 0 && (
+      {d.mesVencedores.length > 0 && (
+        <p data-motivar-mes-vencedor style={{ margin:"0 0 6px", fontSize:14, fontWeight:800, color:T.navy, overflowWrap:"anywhere" }}>🏆 Mês de {motivarMesNome(d.mes)}: {motivarNomes(d.mesVencedores)}</p>
+      )}
+      {d.minhaMes && (
+        <p data-motivar-mes-minha style={{ margin:"0 0 6px", fontSize:14, fontWeight:700, color:T.text }}>
+          {d.minhaMes.posicao <= 3 && <span style={{ fontSize:20 }}>{motivarMedal(d.minhaMes.posicao)} </span>}
+          A tua equipa no mês: {d.minhaMes.posicao}.º lugar{d.minhaMes.empate ? " (empate)" : ""} · {motivarMesNome(d.minhaMes.mes)}
+        </p>
+      )}
+      {(d.historico.length > 0 || d.historicoMeses.length > 0) && (
         <button type="button" data-motivar-hist onClick={() => setVerHist(v => !v)} style={{ minHeight:44, background:"none", border:"none", padding:"0 2px", color:T.sub, fontSize:13, fontWeight:700, textDecoration:"underline", cursor:"pointer", fontFamily:"inherit" }}>
           {verHist ? "Esconder o meu histórico" : "Ver o meu histórico"}
         </button>
@@ -2585,8 +2660,15 @@ const MotivarCard = ({ team, token, isAdmin }) => {
           {d.historico.map((h, i) => (
             <p key={i} style={{ margin:"3px 0", fontSize:13, color:T.sub }}>{h.iso ? `Semana ${h.iso}` : h.semana} — {h.posicao <= 3 ? `${motivarMedal(h.posicao)} ${h.posicao}.º` : `${h.posicao}.º`}{h.empate ? " (empate)" : ""}</p>
           ))}
+          {d.historicoMeses.map((h, i) => (
+            <p key={`m${i}`} style={{ margin:"3px 0", fontSize:13, color:T.sub }}>Mês de {motivarMesNome(h.mes)} — {h.posicao <= 3 ? `${motivarMedal(h.posicao)} ${h.posicao}.º` : `${h.posicao}.º`}{h.empate ? " (empate)" : ""}</p>
+          ))}
         </div>
       )}
+      <button type="button" data-motivar-arq-btn onClick={() => setVerArq(v => !v)} style={{ display:"block", minHeight:44, background:"none", border:"none", padding:"0 2px", color:T.sub, fontSize:13, fontWeight:700, textDecoration:"underline", cursor:"pointer", fontFamily:"inherit" }}>
+        {verArq ? "Esconder o arquivo dos vencedores" : "Ver o arquivo dos vencedores"}
+      </button>
+      {verArq && <MotivarArquivo token={token} onChanged={() => setRev(r => r + 1)} />}
       {isAdmin && d.mostrarNome !== null && (
         <label data-motivar-nome style={{ display:"flex", alignItems:"center", gap:10, minHeight:44, marginTop:6, fontSize:13, color:T.text, cursor:"pointer" }}>
           <input type="checkbox" checked={d.mostrarNome} disabled={busy} onChange={mudarNome} style={{ width:20, height:20 }} />
