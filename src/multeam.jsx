@@ -897,6 +897,70 @@ const Sec = ({ label }) => (
   <p style={{ margin:"18px 0 8px", fontSize:11, fontWeight:700, color:T.sub, textTransform:"uppercase", letterSpacing:1 }}>{label}</p>
 );
 
+// ── LISTAS LONGAS: minimizar + filtro ─────────────────────────────────────────────────────
+// Regra: só os primeiros itens à vista e "Ver todos (N)" / "Mostrar menos" a um toque; a partir de 8 itens aparece a pesquisa por nome (e chips simples, se houver).
+// Nada é removido nem fica escondido para sempre. Ao mudar resetKey (ex.: trocar de equipa) volta ao estado por defeito.
+const minNorm = x => String(x == null ? "" : x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const MinList = ({ itens, renderItem, vis = 5, limiar = 8, filtrar, chips, placeholder = "Pesquisar por nome…", resetKey, dataId, vazio = "Sem resultados", forcarTodos = false }) => {
+  const [q, setQ] = React.useState("");
+  const [chip, setChip] = React.useState("todos");
+  const [todas, setTodas] = React.useState(false);
+  React.useEffect(() => { setQ(""); setChip("todos"); setTodas(false); }, [resetKey]);
+  const lst = Array.isArray(itens) ? itens : [];
+  const comFiltro = !!filtrar && lst.length >= limiar;
+  const nq = comFiltro ? minNorm(q) : "";
+  const cAtivo = comFiltro && chips ? chips.find(c => c.id === chip) : null;
+  let lista = lst;
+  if (nq) lista = lista.filter(x => filtrar(x, nq));
+  if (cAtivo) lista = lista.filter(cAtivo.test);
+  const filtrando = !!nq || !!cAtivo;
+  const aMostrar = (todas || filtrando || forcarTodos) ? lista : lista.slice(0, vis);
+  const btn = { width:"100%", minHeight:44, background:T.card, border:`1.5px solid ${T.border}`, borderRadius:12, padding:"0 12px", fontSize:14, fontWeight:700, color:T.navy, cursor:"pointer", fontFamily:"inherit", marginBottom:8 };
+  return (
+    <div data-minlist={dataId || "lista"}>
+      {comFiltro && (
+        <div style={{ marginBottom:8 }}>
+          <input data-minlist-q type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={placeholder} aria-label={placeholder}
+            style={{ width:"100%", boxSizing:"border-box", minHeight:44, padding:"0 14px", borderRadius:12, border:`1.5px solid ${T.border}`, background:T.card, fontSize:15, fontFamily:"inherit", outline:"none" }} />
+          {chips && chips.length > 0 && (
+            <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginTop:6 }}>
+              {[{ id:"todos", label:"Todos" }, ...chips].map(c => (
+                <button type="button" key={c.id} data-minlist-chip={c.id} aria-pressed={chip === c.id} onClick={() => setChip(c.id)}
+                  style={{ minHeight:44, padding:"0 14px", borderRadius:22, border:`1.5px solid ${chip === c.id ? T.navy : T.border}`, background:chip === c.id ? T.navy : T.card, color:chip === c.id ? "#fff" : T.navy, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>{c.label}</button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {lista.length === 0 && lst.length > 0 && (
+        <div data-minlist-vazio style={{ textAlign:"center", padding:"10px 0 14px", color:T.sub, fontSize:14 }}>
+          <p style={{ margin:"0 0 6px" }}>{vazio}</p>
+          <button type="button" data-minlist-limpar onClick={() => { setQ(""); setChip("todos"); }} style={{ ...btn, width:"auto", padding:"0 18px", marginBottom:0 }}>Limpar filtro</button>
+        </div>
+      )}
+      {aMostrar.map((x, i) => renderItem(x, i))}
+      {!filtrando && !forcarTodos && lista.length > vis && (
+        <button type="button" data-minlist-mais aria-expanded={todas} onClick={() => setTodas(v => !v)} style={btn}>{todas ? "Mostrar menos" : `Ver todos (${lista.length})`}</button>
+      )}
+    </div>
+  );
+};
+// Secção longa com cabeçalho que minimiza/expande (com contador); fechada por defeito quando tem mais de 8 itens.
+const MinSec = ({ titulo, n, limiar = 8, resetKey, dataId, children }) => {
+  const [ov, setOv] = React.useState(null);
+  React.useEffect(() => { setOv(null); }, [resetKey]);
+  const aberto = ov === null ? n <= limiar : ov;
+  return (
+    <div data-minsec={dataId || titulo}>
+      <button type="button" aria-expanded={aberto} onClick={() => setOv(!aberto)} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", width:"100%", minHeight:44, background:"transparent", border:"none", cursor:"pointer", padding:"8px 0", fontFamily:"inherit" }}>
+        <span style={{ fontSize:11, fontWeight:700, color:T.sub, textTransform:"uppercase", letterSpacing:1 }}>{titulo} ({n})</span>
+        <span aria-hidden="true" style={{ fontSize:14, color:T.sub }}>{aberto ? "▼" : "▶"}</span>
+      </button>
+      {aberto && children}
+    </div>
+  );
+};
+
 // ── SHARED BOTTOM SHEET ───────────────────────────────────────
 const Sheet = ({ onClose, title, children }) => (
   <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.55)", display:"flex", alignItems:"flex-end", zIndex:200 }}
@@ -1423,6 +1487,24 @@ const ConvocadoChip = ({ m, on, team, onToggle }) => {
     </button>
   );
 };
+// Convocatória: a partir de 8 jogadores há pesquisa por nome (os chips mantêm-se todos acessíveis; nada fica escondido)
+const ConvocadoLista = ({ tm, squad, team, onToggle }) => {
+  const [q, setQ] = React.useState("");
+  const nq = minNorm(q);
+  const lista = nq ? tm.filter(m => minNorm(m.name).includes(nq)) : tm;
+  return (
+    <>
+      {tm.length >= 8 && (
+        <input data-convocatoria-q type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Pesquisar jogador…" aria-label="Pesquisar jogador"
+          style={{ width:"100%", boxSizing:"border-box", minHeight:44, padding:"0 14px", borderRadius:12, border:`1.5px solid ${T.border}`, background:T.card, fontSize:15, fontFamily:"inherit", outline:"none", marginBottom:8 }} />
+      )}
+      <div data-convocatoria style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:16 }}>
+        {lista.map(m => <ConvocadoChip key={m.id} m={m} on={squad.includes(m.id)} team={team} onToggle={() => onToggle(m.id)} />)}
+        {nq && lista.length === 0 && <p data-minlist-vazio style={{ margin:"4px 0", fontSize:14, color:T.sub }}>Sem resultados</p>}
+      </div>
+    </>
+  );
+};
 
 const AddMatchModal = ({ isAdmin, team, members, onAdd, onClose }) => {
   const tm = sortMembers(members.filter(m=>m.teamId===team.id), true);
@@ -1449,9 +1531,7 @@ const AddMatchModal = ({ isAdmin, team, members, onAdd, onClose }) => {
       <FL>Notas (opcional)</FL><FI type="text" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Ex: Campeonato cantonal..." />
       <GolosCampos team={team} opponent={opponent} homeAway={homeAway} gf={gf} ga={ga} setGf={setGf} setGa={setGa} />
       <FL>Convocatória ({squad.length}/{tm.length})</FL>
-      <div data-convocatoria style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:16 }}>
-        {tm.map(m => <ConvocadoChip key={m.id} m={m} on={squad.includes(m.id)} team={team} onToggle={()=>toggleSquad(m.id)} />)}
-      </div>
+      <ConvocadoLista tm={tm} squad={squad} team={team} onToggle={toggleSquad} />
       {err && <p style={{ color:"#c0392b", fontSize:13, marginBottom:10 }}>{err}</p>}
       <PrimaryBtn onClick={async () => { if(!ok) return; setErr(""); const g = parseGolos(gf, ga); if (!g.ok) { setErr(GOLOS_ERRO); return; } try { await onAdd({ teamId:team.id, type:"jogo", recurring:false, date, time, location:normPlace(loc)||"A definir", notes, opponent, homeAway, squad, ...(g.vazio ? {} : { goalsFor:g.f, goalsAgainst:g.a }), ...(isAdmin && normTactic(tactic) ? { tactic:normTactic(tactic) } : {}) }); } catch(e){ setErr(errPt(e)); } }} disabled={!ok} color={T.brand}>
         ⚽ Criar jogo vs {opponent||"..."}
@@ -1513,9 +1593,7 @@ const EditMatchModal = ({ isAdmin, team, members, training, onEdit, onClose }) =
       <FL>Notas (opcional)</FL><FI type="text" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Ex: Campeonato cantonal..." />
       <GolosCampos team={team} opponent={opponent} homeAway={homeAway} gf={gf} ga={ga} setGf={setGf} setGa={setGa} />
       <FL>Convocatória ({squad.length}/{tm.length})</FL>
-      <div data-convocatoria style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:16 }}>
-        {tm.map(m => <ConvocadoChip key={m.id} m={m} on={squad.includes(m.id)} team={team} onToggle={()=>toggleSquad(m.id)} />)}
-      </div>
+      <ConvocadoLista tm={tm} squad={squad} team={team} onToggle={toggleSquad} />
       {err && <p style={{ color:"#c0392b", fontSize:13, marginBottom:10, background:"#FFE5E5", borderRadius:8, padding:"8px 12px" }}>{err}</p>}
       <PrimaryBtn onClick={async () => { if(!ok) return; setErr(""); const g = parseGolos(gf, ga); if (!g.ok) { setErr(GOLOS_ERRO); return; } const ea = g.vazio ? "" : atribuicaoErro(g.f, g.a, training.scorers, training.keepers); if (ea) { setErr(`O resultado ficaria abaixo do que já atribuíste. ${ea}`); return; } const mudouGolos = g.f !== training.goalsFor || g.a !== training.goalsAgainst; try { await onEdit(training.id, { date, time, location:placeToSave(loc, training.location)||"A definir", notes, opponent, homeAway, squad, ...(mudouGolos ? { goalsFor:g.f, goalsAgainst:g.a } : {}), ...(g.vazio ? limpaAtribuicao(training) : {}), ...(isAdmin && normTactic(tactic) !== (training.tactic||"") ? { tactic:normTactic(tactic) || null } : {}) }); onClose(); } catch(e){ setErr(errPt(e)); }}} disabled={!ok} color={T.brand}>
         💾 Guardar alterações
@@ -3264,18 +3342,21 @@ const PresBar = ({ t, presences, myMember, team, members, onSetPresence, isAdmin
       </div>
       {expanded && (
         <div style={{ marginTop:10, display:"flex", flexDirection:"column", gap:5 }}>
-          {tm.map(m => {
+          <MinList dataId="presencas" itens={tm} vis={5} resetKey={team.id} placeholder="Pesquisar jogador…"
+            filtrar={(m, q) => minNorm(m.name).includes(q)}
+            chips={[{ id:"sim", label:"Presentes", test:m => pres[m.id]==="present" }, { id:"nao", label:"Ausentes", test:m => pres[m.id]==="absent" }, { id:"sem", label:"Sem resposta", test:m => !pres[m.id] && !m.unavailable }, { id:"ind", label:"Indisponíveis", test:m => !!m.unavailable && !pres[m.id] }]}
+            renderItem={m => {
             const st = pres[m.id];
             const isUnav = m.unavailable && !st;
             const color = st==="present" ? T.green : st==="absent" ? "#C94F00" : isUnav ? "#7B6CD9" : T.sub;
             const icon = st==="present" ? "✓" : st==="absent" ? "✗" : isUnav ? (m.unavailableEmoji||"🤕") : "?";
             return (
-              <div key={m.id} style={{ display:"flex", alignItems:"center", gap:8 }}>
+              <div key={m.id} style={{ display:"flex", alignItems:"center", gap:8, marginBottom:5 }}>
                 <div style={{ width:22, height:22, borderRadius:7, background:color, display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:12, fontWeight:800, flexShrink:0 }}>{icon}</div>
                 <span style={{ fontSize:13, color:st ? T.text : T.sub, fontWeight:st ? 600 : 400 }}>{m.name}{isUnav && " · indisponível"}</span>
               </div>
             );
-          })}
+            }} />
           {semResposta.length > 0 && (
             <div data-pres="sem-resposta" style={{ marginTop:6, paddingTop:8, borderTop:`1px dashed ${T.border}` }}>
               <p style={{ margin:"0 0 4px", fontSize:13, fontWeight:800, color:"#C94F00" }}>Sem resposta ({semResposta.length})</p>
@@ -3920,7 +4001,9 @@ const TreasuryTab = ({ team, fines, members, expenses, isAdmin, onAddExpense, on
               </div>
               <span style={{ fontWeight:800, fontSize:15, color:net>=0?T.green:T.brand, flexShrink:0 }}>{sgnC(net)}</span>
             </button>
-            {open && g.txs.map((tx,i) => (
+            {open && <MinList dataId={`caixa-${g.key || "none"}`} itens={g.txs} vis={5} resetKey={team.id} placeholder="Pesquisar movimento…" filtrar={(tx, q) => minNorm(tx.label).includes(q)}
+              chips={[{ id:"in", label:"Entradas", test:tx => tx.type === "in" }, { id:"out", label:"Saídas", test:tx => tx.type === "out" }]}
+              renderItem={(tx, i) => (
               <div key={`${tx.type}-${tx.id ?? i}`} style={{ background:T.card, borderRadius:12, padding:"9px 12px", marginBottom:6, display:"flex", alignItems:"center", gap:12 }}>
                 <div style={{ width:38, height:38, borderRadius:19, background:tx.type==="in"?`${T.green}18`:`${T.brand}18`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:18 }}>{tx.type==="in"?"⬆️":"⬇️"}</div>
                 <div style={{ flex:1 }}>
@@ -3935,7 +4018,7 @@ const TreasuryTab = ({ team, fines, members, expenses, isAdmin, onAddExpense, on
                   </div>
                 )}
               </div>
-            ))}
+            )} />}
           </div>
         );
       })}
@@ -4127,7 +4210,7 @@ const AdminUsersSection = ({ act, onRetry, StatCard, onOpenTeam, teamsList }) =>
         </div>
         <p data-jogadores-total style={{ margin:"0 0 10px", fontSize:12, color:"#5F5F66" }}>{plural(pessoas.length, "jogador", "jogadores")}</p>
         {pessoas.length === 0 && <p style={{ textAlign:"center", color:"#5F5F66", padding:"24px 0", fontSize:14 }}>{filtering ? "Nenhum jogador encontrado" : "Sem jogadores"}</p>}
-        {pessoas.map(p => {
+        <MinList dataId="admin-jogadores" itens={pessoas} vis={5} limiar={9999} forcarTodos={filtering} renderItem={p => {
           const o = abre(p.key), acc = dotsDay(p.last);
           return (
             <div key={p.key} className="mt-hover" data-jogador={p.key} style={{ background:T.card, borderRadius:14, marginBottom:10, overflow:"hidden" }}>
@@ -4176,7 +4259,7 @@ const AdminUsersSection = ({ act, onRetry, StatCard, onOpenTeam, teamsList }) =>
               )}
             </div>
           );
-        })}
+        }} />
       </>
     );
   }
@@ -4192,7 +4275,7 @@ const AdminUsersSection = ({ act, onRetry, StatCard, onOpenTeam, teamsList }) =>
       </div>
       <p style={{ margin:"0 0 10px", fontSize:12, color:"#5F5F66" }}>{plural(shown.length, "equipa", "equipas")}{filtering ? ` com ${plural(shown.reduce((a,x)=>a+x.ms.length,0), "membro", "membros")}` : ""}</p>
       {shown.length === 0 && <p style={{ textAlign:"center", color:"#5F5F66", padding:"24px 0", fontSize:14 }}>{filtering ? "Nenhum membro encontrado" : "Sem equipas"}</p>}
-      {shown.map(({ tm, ms }) => {
+      <MinList dataId="admin-users-equipas" itens={shown} vis={5} limiar={9999} forcarTodos={filtering} renderItem={({ tm, ms }) => {
         const o = isOpen(tm.id);
         return (
           <div key={tm.id} className="mt-hover" data-team={tm.id} style={{ background:T.card, borderRadius:14, marginBottom:10, overflow:"hidden" }}>
@@ -4253,7 +4336,7 @@ const AdminUsersSection = ({ act, onRetry, StatCard, onOpenTeam, teamsList }) =>
             )}
           </div>
         );
-      })}
+      }} />
     </>
   );
 };
@@ -4814,6 +4897,7 @@ const AdminNotesSection = ({ token }) => {
   const [msg, setMsg] = useState({ id:null, text:"" }); // erro/aviso (id = nota a que se refere; null = formulário)
   const [gAb, setGAb] = useState(notasGruposLer); // { alta|media|baixa: true|false } só dos grupos que o utilizador abriu/fechou
   const [abertas, setAbertas] = useState(() => new Set()); // notas com detalhes e botões à vista
+  const [qN, setQN] = useState(""); // pesquisa nas notas (a partir de 8)
   const [arqAb, setArqAb] = useState(notasArqLer); // { "AAAA-MM": true|false } só dos meses que o utilizador abriu/fechou
   const mesAberto = k => typeof arqAb[k] === "boolean" ? arqAb[k] : k === mesChave(new Date().toISOString());
   const setMes = (k, v) => setArqAb(g => { const nv = { ...g, [k]:v }; notasArqGuardar(nv); return nv; });
@@ -4827,6 +4911,8 @@ const AdminNotesSection = ({ token }) => {
   };
   useEffect(() => { load(); }, []);
   const notes = st.notes, main = notesMain(notes), arq = notesArchive(notes);
+  const nqN = minNorm(qN);
+  const mainV = nqN ? main.filter(n => minNorm(n.title).includes(nqN) || minNorm(n.details).includes(nqN)) : main;
   const agora = () => new Date().toISOString();
   const run = async (id, fn) => {
     if (busy) return false;
@@ -4963,8 +5049,13 @@ const AdminNotesSection = ({ token }) => {
             </div>
           </div>
         )}
+        {vista === "lista" && main.length >= 8 && (
+          <input data-notas-q type="search" value={qN} onChange={e => setQN(e.target.value)} placeholder="Pesquisar nas notas…" aria-label="Pesquisar nas notas"
+            style={{ width:"100%", boxSizing:"border-box", minHeight:44, padding:"0 14px", borderRadius:12, border:`1.5px solid ${T.border}`, background:T.card, fontSize:15, fontFamily:"inherit", outline:"none", marginBottom:8 }} />
+        )}
+        {vista === "lista" && nqN && mainV.length === 0 && <p data-minlist-vazio style={{ textAlign:"center", color:T.sub, padding:"10px 0" }}>Sem resultados <button type="button" data-minlist-limpar onClick={() => setQN("")} style={{ minHeight:44, padding:"0 14px", borderRadius:12, border:`1.5px solid ${T.border}`, background:T.card, color:T.navy, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>Limpar filtro</button></p>}
         {vista === "lista" && (main.length === 0 ? <p data-notas-vazio style={{ textAlign:"center", color:T.sub, padding:"14px 0" }}>Sem notas por fazer.</p> : NOTE_PRIOS.map(([k, l]) => {
-          const itens = main.filter(n => n.priority === k); if (!itens.length) return null;
+          const itens = mainV.filter(n => n.priority === k); if (!itens.length) return null;
           const aberto = grupoAberto(k, itens.length);
           return (
             <div key={k} data-nota-grupo={k} data-nota-grupo-aberto={aberto ? "sim" : "nao"} style={{ marginBottom:8 }}>
@@ -5222,7 +5313,9 @@ const AppAdminTab = ({ token, onBack, onOpenTeam, initialSection, initialTeams, 
               const shown = !q ? teams : teams.filter(t => { const l = locs.status==="ok" ? locs.data[t.id] : null; return locKey(t.name).includes(q) || (l && (locKey(l.city).includes(q) || locKey(l.country).includes(q))); });
               return q && shown.length===0 ? <p role="status" style={{ color:T.sub, textAlign:"center", padding:"12px 0", fontWeight:700 }}>Nenhuma equipa encontrada</p> : null;
             })()}
-            {(() => { const q = locKey(teamQ); return !q ? teams : teams.filter(t => { const l = locs.status==="ok" ? locs.data[t.id] : null; return locKey(t.name).includes(q) || (l && (locKey(l.city).includes(q) || locKey(l.country).includes(q))); }); })().map(t => (
+            <MinList dataId="admin-equipas" vis={5} limiar={9999} forcarTodos={!!locKey(teamQ)}
+              itens={(() => { const q = locKey(teamQ); return !q ? teams : teams.filter(t => { const l = locs.status==="ok" ? locs.data[t.id] : null; return locKey(t.name).includes(q) || (l && (locKey(l.city).includes(q) || locKey(l.country).includes(q))); }); })()}
+              renderItem={t => (
               <div key={t.id} className="mt-hover" onClick={()=>{ setSection("teams"); setSelectedTeam(t); }} style={{ background:T.card, borderRadius:14, padding:"14px 16px", marginBottom:10, cursor:"pointer", border:`1.5px solid ${T.border}` }}>
                 <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:10 }}>
                   <span style={{ fontSize:28 }}>{t.emoji}</span>
@@ -5246,7 +5339,7 @@ const AppAdminTab = ({ token, onBack, onOpenTeam, initialSection, initialTeams, 
                 </div>
                 <AtividadeEquipa act={act} teamId={t.id} />
               </div>
-            ))}
+            )} />
           </>
         )}
         {section==="users" && <AdminUsersSection act={act} onRetry={loadActivity} StatCard={StatCard} onOpenTeam={onOpenTeam} teamsList={teams} />}
@@ -5529,7 +5622,10 @@ const GeneralTab = ({ adminTeamIds, activeTeam, user, myUserId, teams, members, 
         <h2 style={{ margin:"0 0 4px", fontSize:20, fontWeight:900 }}>{t?.emoji} {t?.name}</h2>
         <p style={{ margin:"0 0 16px", fontSize:13, color:T.sub }}>{loadingMembers ? "A carregar..." : `${tm.length} membro${tm.length!==1?"s":""}`}</p>
         {membersWarn && !loadingMembers && <LoadWarn id="membros" onRetry={()=>openTeamMembers(showMembers)}>{membersWarn}</LoadWarn>}
-        {tm.map(m => (
+        <MinList dataId="membros" itens={tm} vis={5} resetKey={showMembers} placeholder="Pesquisar membro…"
+          filtrar={(m, q) => minNorm(m.name).includes(q) || minNorm(m.position).includes(q)}
+          chips={[{ id:"admin", label:"Admins", test:m => m.role === "admin" }, { id:"jogador", label:"Jogadores", test:m => m.role !== "admin" }]}
+          renderItem={m => (
           <div key={m.id} style={{ background:T.card, borderRadius:16, padding:"14px", marginBottom:10, display:"flex", alignItems:"center", gap:14 }}>
             {m.avatarUrl
               ? <ZoomPhoto src={m.avatarUrl} name={m.name} style={{ width:54, height:54, borderRadius:27, objectFit:"cover", flexShrink:0 }} />
@@ -5545,7 +5641,7 @@ const GeneralTab = ({ adminTeamIds, activeTeam, user, myUserId, teams, members, 
               {m.birthday && <p style={{ margin:0, fontSize:13, color:T.sub }}>🎂 {fmtDate(m.birthday)}{age(m.birthday)?` · ${age(m.birthday)} anos`:""}</p>}
             </div>
           </div>
-        ))}
+        )} />
       </div>
     );
   }
@@ -5717,7 +5813,8 @@ const FineTypesManager = ({ team, fineTypes, onAdded, onDeleted, onUpdated, toke
   return (
     <div style={{ marginBottom:16 }}>
       {err && <p style={{ color:T.brand, fontSize:13, margin:"0 0 8px", background:"#FFE5E5", borderRadius:8, padding:"8px 12px" }}>{err}</p>}
-      {tf.map(ft => (
+      <MinList dataId="tipos-multa" itens={tf} vis={5} resetKey={team.id} placeholder="Pesquisar tipo de multa…" filtrar={(ft, q) => minNorm(ft.name).includes(q)}
+        renderItem={ft => (
         <div key={ft.id}>
           <div style={{ background:T.card, borderRadius:12, padding:"12px 14px", marginBottom:8, display:"flex", alignItems:"center", gap:12 }}>
             <FineIcon icon={ft.emoji} size={26} />
@@ -5744,7 +5841,7 @@ const FineTypesManager = ({ team, fineTypes, onAdded, onDeleted, onUpdated, toke
             </div>
           )}
         </div>
-      ))}
+        )} />
       {adding ? (
         <div style={{ background:T.card, borderRadius:12, padding:"14px", marginBottom:8 }}>
           <FineIconField name={name} custom={custom} onCustom={setCustom} />
@@ -5987,7 +6084,8 @@ const AbsenceCards = ({ records, showName, color, onUpdate, onClose, onDelete, e
   const btn = { padding:"4px 8px", borderRadius:7, border:`1px solid ${T.border}`, background:"transparent", color:T.sub, fontSize:12, cursor:"pointer", fontFamily:"inherit" };
   return (
     <>
-      {sorted.map(a => {
+      <MinList dataId="ausencias" itens={sorted} vis={5} limiar={9999}
+        renderItem={a => {
         const k = ABS_KINDS[a.kind];
         const d = absDays(a);
         return (
@@ -6007,7 +6105,7 @@ const AbsenceCards = ({ records, showName, color, onUpdate, onClose, onDelete, e
             </div>}
           </div>
         );
-      })}
+      }} />
       {editing && <AbsenceForm title={`Editar ${ABS_KINDS[editing.kind].one}`} initial={editing} withEnd={!!editing.end} color={color} onSave={v => onUpdate(editing, v)} onClose={()=>setEditing(null)} />}
       {closing && <CloseAbsenceSheet name={closing.memberName} kind={closing.kind} onConfirm={()=>onClose(closing)} onCancel={()=>setClosing(null)} />}
     </>
@@ -6154,6 +6252,8 @@ const ManageTeamScreen = ({ team, members, fineTypes, token, myUserId, onBack, o
     { role:"player", title:players.length===1?roleWord(team.sport):roleWord(team.sport, true),           color:T.sub,     list:players },
   ].filter(g => g.list.length > 0);
   const [roleErr, setRoleErr] = useState(null); // { id, msg }
+  const [qMembros, setQMembros] = useState(""); // pesquisa de membros (a partir de 8)
+  useEffect(() => { setQMembros(""); }, [team.id]);
   const changeRole = async (m, r) => {
     setRoleErr(null);
     try { await onToggleRole(m.id, r); }
@@ -6294,27 +6394,39 @@ const ManageTeamScreen = ({ team, members, fineTypes, token, myUserId, onBack, o
 
         <button onClick={onAddMember} style={{ width:"100%", background:team.color, color:"#fff", border:"none", borderRadius:14, padding:"14px", fontSize:15, fontWeight:800, cursor:"pointer", marginBottom:20, fontFamily:"inherit" }}>➕ Adicionar membro</button>
 
-        {groups.map((g, gi) => {
+        {tm.length >= 8 && (
+          <input data-membros-q type="search" value={qMembros} onChange={e => setQMembros(e.target.value)} placeholder="Pesquisar membro…" aria-label="Pesquisar membro"
+            style={{ width:"100%", boxSizing:"border-box", minHeight:44, padding:"0 14px", borderRadius:12, border:`1.5px solid ${T.border}`, background:T.card, fontSize:15, fontFamily:"inherit", outline:"none", marginBottom:10 }} />
+        )}
+        {qMembros.trim() && !groups.some(g => g.list.some(m => minNorm(m.name).includes(minNorm(qMembros)) || minNorm(m.position).includes(minNorm(qMembros)))) && (
+          <p data-minlist-vazio style={{ textAlign:"center", color:T.sub, fontSize:14, margin:"6px 0 12px" }}>Sem resultados <button type="button" data-minlist-limpar onClick={() => setQMembros("")} style={{ minHeight:44, padding:"0 14px", borderRadius:12, border:`1.5px solid ${T.border}`, background:T.card, color:T.navy, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>Limpar filtro</button></p>
+        )}
+        {groups.map((g0, gi) => {
+          const nq = minNorm(qMembros);
+          const g = nq ? { ...g0, list: g0.list.filter(m => minNorm(m.name).includes(nq) || minNorm(m.position).includes(nq)) } : g0;
+          if (g.list.length === 0) return null;
           const unav = g.list.filter(m => m.unavailable).length;
           return (
             <React.Fragment key={g.role}>
               <p style={{ margin:gi===0?"0 0 8px":"16px 0 8px", fontSize:11, fontWeight:700, color:g.color, textTransform:"uppercase", letterSpacing:0.5, display:"flex", alignItems:"center", gap:5 }}>
                 {g.role==="admin" ? <ShieldIcon size={11} color={g.color} /> : <PersonIcon size={11} color={g.color} />} {g.title} ({g.list.length}){unav>0 && ` · ${unav} ${unav===1?"indisponível":"indisponíveis"}`}
               </p>
-              {g.list.map(m=><React.Fragment key={m.id}>{Row({ m })}</React.Fragment>)}
+              <MinList dataId={`gerir-${g.role}`} itens={g.list} vis={5} forcarTodos={!!nq} resetKey={team.id} renderItem={m => <React.Fragment key={m.id}>{Row({ m })}</React.Fragment>} />
             </React.Fragment>
           );
         })}
 
         {/* Fine Types Management */}
-        <Sec label="Tipos de multa" />
+        <MinSec titulo="Tipos de multa" n={fineTypes.filter(x=>x.teamId===team.id).length} resetKey={team.id} dataId="gerir-tipos">
         {ftWarn && !RO.on && <LoadWarn id="tipos-multa" onRetry={()=>{ setFtWarn(false); setFtTick(t=>t+1); }}>Não foi possível atualizar os tipos de multa. A lista pode estar desatualizada.</LoadWarn>}
         <FineTypesManager team={team} fineTypes={fineTypes} onAdded={ft => setFineTypes(p=>[...p, aFineType(ft)])} onDeleted={id => setFineTypes(p=>p.filter(x=>x.id!==id))} onUpdated={(id, data) => setFineTypes(p=>p.map(x=>x.id===id?{...x,...(typeof data==="object"?data:{emoji:data})}:x))} token={token} />
+        </MinSec>
 
         {/* Arquivo de lesões e ausências — só admin (a política da tabela só deixa admins ler e escrever) */}
         {canMarkUnavailable && <>
-          <Sec label="Arquivo de lesões e ausências" />
-          <AbsenceArchive team={team} absences={absences} onUpdate={absHandlers.update} onClose={absHandlers.close} onDelete={absHandlers.del} />
+          <MinSec titulo="Arquivo de lesões e ausências" n={(absences || []).length} resetKey={team.id} dataId="gerir-arquivo">
+            <AbsenceArchive team={team} absences={absences} onUpdate={absHandlers.update} onClose={absHandlers.close} onDelete={absHandlers.del} />
+          </MinSec>
         </>}
 
         {/* Danger zone — só o criador (política DELETE: created_by = auth.uid()) */}
@@ -6412,7 +6524,9 @@ const MemberDetailScreen = ({ member, team, fines, onBack, onTogglePaid, onDelet
         {(!showHist || ptab==="multas") && <>
         <Sec label="Histórico de multas" />
         {pf.length===0 && <p style={{ textAlign:"center", color:T.sub, padding:32 }}>Sem multas 🎉</p>}
-        {pf.map(f => (
+        <MinList dataId="multas-membro" itens={pf} vis={5} resetKey={member.id} placeholder="Pesquisar multa…" filtrar={(f, q) => minNorm(f.reason).includes(q)}
+          chips={[{ id:"pagas", label:"Pagas", test:f => !!f.paid }, { id:"porpagar", label:"Por pagar", test:f => !f.paid }]}
+          renderItem={f => (
           <div key={f.id} style={{ background:T.card, borderRadius:14, padding:"13px 14px", marginBottom:8, display:"flex", alignItems:"center", gap:12, borderLeft:`3px solid ${f.paid?T.green:T.brand}` }}>
             <FineIcon icon={f.emoji} size={24} />
             <div style={{ flex:1 }}>
@@ -6431,7 +6545,7 @@ const MemberDetailScreen = ({ member, team, fines, onBack, onTogglePaid, onDelet
               )}
             </div>
           </div>
-        ))}
+        )} />
         </>}
       </div>
     </div>
