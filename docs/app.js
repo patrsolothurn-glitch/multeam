@@ -26007,6 +26007,48 @@ var SessionOffline = function SessionOffline(_ref286) {
     }
   }, "Entrar com outra conta"));
 };
+var motivarVisitaFeita = new Set();
+var motivarDiaZurich = function motivarDiaZurich() {
+  try {
+    var p = {};
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Zurich",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date()).forEach(function (x) {
+      p[x.type] = x.value;
+    });
+    return "".concat(p.year, "-").concat(p.month, "-").concat(p.day);
+  } catch (e) {
+    return new Date().toISOString().slice(0, 10);
+  }
+};
+var motivarRegistarVisita = function motivarRegistarVisita(teamId, token) {
+  try {
+    if (!teamId || !token || RO.on) return;
+    var dia = motivarDiaZurich();
+    var chave = "".concat(teamId, ":").concat(dia);
+    if (motivarVisitaFeita.has(chave)) return;
+    var lsKey = "mt_visita_".concat(teamId);
+    try {
+      if (window.localStorage.getItem(lsKey) === dia) {
+        motivarVisitaFeita.add(chave);
+        return;
+      }
+    } catch (e) {}
+    motivarVisitaFeita.add(chave);
+    Promise.resolve().then(function () {
+      return rpcCall("motivar_registar_visita", {
+        p_team_id: teamId
+      }, token);
+    }).then(function () {
+      try {
+        window.localStorage.setItem(lsKey, dia);
+      } catch (e) {}
+    }).catch(function () {});
+  } catch (e) {}
+};
 function App() {
   var _members$find, _members$find3, _members$find4;
   var _useState611 = useState(function () {
@@ -26897,6 +26939,13 @@ function App() {
       return _ref295.apply(this, arguments);
     };
   }(), [token, teamId, refreshing, roMode]);
+  useEffect(function () {
+    if (!token || !teamId || roMode || !myUserId) return;
+    if (!members.some(function (m) {
+      return String(m.teamId) === String(teamId) && m.userId === myUserId;
+    })) return;
+    motivarRegistarVisita(teamId, token);
+  }, [token, teamId, roMode, myUserId, members]);
   useEffect(function () {
     window.__multeamRefresh = refresh;
   }, [refresh]);
