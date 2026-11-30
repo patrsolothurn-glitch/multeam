@@ -2842,6 +2842,9 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
   const [showAll, setShowAll] = React.useState(false); // lista de devedores: estado no topo (um hook dentro de um 'return null' condicional rebentava o ecrã quando surgia a primeira multa por pagar)
   const fc = useForecast(team, trainings.filter(t=>t.teamId===team.id));
   const [motD, setMotD, motRecarregar] = useMotivarResumo(team, motivarToken);
+  const [verRanking, setVerRanking] = React.useState(false); // ranking: do 4.º em diante fechado por defeito
+  const [verTodasMultas, setVerTodasMultas] = React.useState(false); // multas recentes: só os 3 primeiros grupos
+  React.useEffect(() => { setVerRanking(false); setVerTodasMultas(false); }, [team && team.id]);
   const collected = tf.filter(f=>f.paid).reduce((s,f)=>s+f.amount,0);
   const pending = tf.filter(f=>!f.paid).reduce((s,f)=>s+f.amount,0);
   const spent = expenses.filter(e=>e.teamId===team.id).reduce((s,e)=>s+Math.abs(e.amount),0);
@@ -2863,9 +2866,9 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
   return (
     <div style={{ padding:"16px 16px 100px" }}>
       <StatusBanner status={appStatus} where="inicio" />
-      <div style={{ background:`linear-gradient(135deg, ${team.color}, ${team.color}cc)`, borderRadius:22, padding:"22px 22px 18px", marginBottom:14, color:"#fff", boxShadow:`0 6px 24px ${team.color}44` }}>
+      <div style={{ background:`linear-gradient(135deg, ${team.color}, ${team.color}cc)`, borderRadius:22, padding:"16px 20px 14px", marginBottom:10, color:"#fff", boxShadow:`0 6px 24px ${team.color}44` }}>
         <p style={{ margin:0, fontSize:12, opacity:0.7, fontWeight:600, textTransform:"uppercase" }}>Caixa · {team.season}</p>
-        <p style={{ margin:"2px 0 16px", fontSize:44, fontWeight:900, letterSpacing:-2 }}>{money(balance)}</p>
+        <p style={{ margin:"0 0 10px", fontSize:44, fontWeight:900, letterSpacing:-2, lineHeight:1.1 }}>{money(balance)}</p>
         <div style={{ display:"flex" }}>
           {[["Recebido",`+${money(collected)}`,"#fff"],["Por pagar",money(pending),"#FFF4F4"],["Despesas",`-${money(spent)}`,"rgba(255,255,255,0.65)"]].map(([l,v,c],i,arr)=>(
             <div key={i} style={{ flex:1, borderRight:i<arr.length-1?"1px solid rgba(255,255,255,0.25)":"none", paddingRight:i<arr.length-1?12:0, paddingLeft:i>0?12:0 }}>
@@ -2884,7 +2887,7 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
           <button onClick={() => onSetPresence(ev.t.id, myMember.id, status)} style={{ padding:"6px 14px", borderRadius:18, border:`1.5px solid ${color}`, background:"transparent", color, fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>{label}</button>
         );
         return (
-          <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:"13px 14px", marginBottom:14 }}>
+          <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:"10px 14px", marginBottom:10 }}>
             <p style={{ margin:0, fontWeight:700, fontSize:15 }}>{presenceTitle(ev)}</p>
             <p data-event-date style={{ margin:"1px 0 0", fontSize:13, fontWeight:600, color:T.sub }}>📅 {eventDateShort(ev.day)}</p>
             {ev.t.location && <p style={{ margin:"1px 0 0", fontSize:13, color:T.sub }}>📍 {ev.t.location}</p>}
@@ -2899,9 +2902,9 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
       })()}
       <MotivarFaixa d={motD} team={team} />
       {isAdmin && (
-        <button onClick={onAddFine} style={{ width:"100%", background:"#C62828", color:"#fff", border:"none", borderRadius:14, padding:"15px", fontSize:16, fontWeight:800, cursor:"pointer", marginBottom:10, fontFamily:"inherit" }}>🟥 Atribuir multa</button>
+        <button onClick={onAddFine} style={{ width:"100%", background:"#C62828", color:"#fff", border:"none", borderRadius:14, padding:"13px", fontSize:16, fontWeight:800, cursor:"pointer", marginBottom:8, fontFamily:"inherit" }}>🟥 Atribuir multa</button>
       )}
-      <button onClick={() => setShowTabela(true)} style={{ width:"100%", minHeight:44, background:T.card, border:`1.5px solid ${T.border}`, borderRadius:14, padding:"12px", fontSize:14, fontWeight:700, cursor:"pointer", marginBottom:18, fontFamily:"inherit", color:T.text, display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+      <button onClick={() => setShowTabela(true)} style={{ width:"100%", minHeight:44, background:T.card, border:`1.5px solid ${T.border}`, borderRadius:14, padding:"10px", fontSize:14, fontWeight:700, cursor:"pointer", marginBottom:12, fontFamily:"inherit", color:T.text, display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
         📋 Tabela de multas & devedores
       </button>
       {showTabela && <TabelaMultasModal team={team} fineTypes={fineTypes||[]} fines={fines} members={members} onClose={()=>setShowTabela(false)} />}
@@ -2920,8 +2923,8 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
         const visible = showAll ? devedores : devedores.slice(0, 3);
         const hidden = devedores.length - 3;
         return (
-          <div style={{ marginBottom:18 }}>
-            <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:8, marginBottom:12, padding:"10px 14px", background:`${T.brand}10`, borderRadius:12 }}>
+          <div style={{ marginBottom:12 }}>
+            <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:8, marginBottom:8, padding:"8px 14px", background:`${T.brand}10`, borderRadius:12 }}>
               <span style={{ fontSize:18 }}>🚨</span>
               <p style={{ margin:0, fontSize:13, fontWeight:800, color:T.brand, textTransform:"uppercase", letterSpacing:1.5 }}>Devedores</p>
             </div>
@@ -2957,7 +2960,7 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
         }).filter(m => m.bMonth === currentMonth).sort((a,b) => a.bDay - b.bDay);
         if (!bdays.length) return null;
         return (
-          <div style={{ marginBottom:12, background:"#FFF8E7", borderRadius:10, padding:"8px 12px" }}>
+          <div style={{ marginBottom:10, background:"#FFF8E7", borderRadius:10, padding:"6px 12px" }}>
             <div style={{ display:"flex", alignItems:"center", gap:5, marginBottom:6 }}>
               <span style={{ fontSize:12 }}>🎂</span>
               <p style={{ margin:0, fontSize:10, fontWeight:800, color:"#B8860B", textTransform:"uppercase", letterSpacing:0.8 }}>Aniversariantes de {MONTHS_PT[currentMonth-1]}</p>
@@ -3014,8 +3017,8 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
         const AVATAR_GRAD  = { 1: "linear-gradient(135deg,#FFD700,#FF8C00)", 2: "linear-gradient(135deg,#B0BEC5,#607D8B)", 3: "linear-gradient(135deg,#CD7F32,#795548)" };
 
         return (
-          <div style={{ marginBottom:20 }}>
-            <p style={{ margin:"0 0 12px", fontSize:12, fontWeight:700, color:T.sub, textTransform:"uppercase", letterSpacing:1 }}>🏆 Ranking de multas pagas</p>
+          <div style={{ marginBottom:12 }}>
+            <p style={{ margin:"0 0 8px", fontSize:12, fontWeight:700, color:T.sub, textTransform:"uppercase", letterSpacing:1 }}>🏆 Ranking de multas pagas</p>
             <div style={{ background:`linear-gradient(160deg,#1a1a2e,#16213e)`, borderRadius:18, padding:"20px 12px 8px" }}>
               <div style={{ display:"flex", alignItems:"flex-end", justifyContent:"center", gap:8 }}>
                 {podiumItems.map(({ m, place, medal, h, sz }) => {
@@ -3046,17 +3049,32 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
                 })}
               </div>
             </div>
-            {rest.map((m, i) => (
-              <div key={m.id} style={{ background:T.card, borderRadius:14, padding:"12px 16px", marginTop:6, display:"flex", alignItems:"center", gap:12 }}>
-                <span style={{ fontSize:16, width:28, textAlign:"center", color:T.sub, fontWeight:700 }}>{i+4}</span>
-                <div style={{ width:36, height:36, borderRadius:18, background:T.bg, border:`2px solid ${T.border}`, display:"flex", alignItems:"center", justifyContent:"center", fontWeight:800, fontSize:12, color:T.sub }}>{m.initials}</div>
-                <div style={{ flex:1, minWidth:0 }}>
-                  <p style={{ margin:0, fontWeight:600, fontSize:15, overflowWrap:"anywhere" }}>{m.name}</p>
-                  {m.paid>0 && <p data-rank-pago style={{ margin:"2px 0 0", fontSize:12, fontWeight:600, color:T.sub }}>{money(m.paid)}</p>}
+            {rest.length > 0 && (() => {
+              // do 4.º em diante: bloco fechado por defeito (nada é removido; fica a um toque). Fechado, mostra a posição de quem está a ver (se for do 4.º em diante).
+              const meuIdx = myMember ? ranked.findIndex(x => x.id === myMember.id) : -1;
+              const eu = meuIdx >= 3 ? ranked[meuIdx] : null;
+              return (
+                <div data-ranking-resto>
+                  {!verRanking && eu && (
+                    <p data-ranking-tu style={{ margin:"8px 2px 0", fontSize:14, fontWeight:700, color:T.text }}>Tu: {meuIdx + 1}.º · {eu.unpaid>0 ? money(eu.unpaid) : "✓"}</p>
+                  )}
+                  <button type="button" data-ranking-mais aria-expanded={verRanking} onClick={() => setVerRanking(v => !v)} style={{ width:"100%", minHeight:44, marginTop:6, background:T.card, border:`1.5px solid ${T.border}`, borderRadius:12, padding:"0 12px", fontSize:14, fontWeight:700, color:T.navy, cursor:"pointer", fontFamily:"inherit" }}>
+                    {verRanking ? "Esconder" : (ranked.length === 4 ? "Ver o 4.º" : `Ver do 4.º ao ${ranked.length}.º`)}
+                  </button>
+                  {verRanking && rest.map((m, i) => (
+                    <div key={m.id} style={{ background:T.card, borderRadius:12, padding:"8px 14px", marginTop:5, display:"flex", alignItems:"center", gap:10 }}>
+                      <span style={{ fontSize:15, width:28, textAlign:"center", color:T.sub, fontWeight:700 }}>{i+4}</span>
+                      <div style={{ width:30, height:30, borderRadius:15, background:T.bg, border:`2px solid ${T.border}`, display:"flex", alignItems:"center", justifyContent:"center", fontWeight:800, fontSize:11, color:T.sub, flexShrink:0 }}>{m.initials}</div>
+                      <div style={{ flex:1, minWidth:0 }}>
+                        <p style={{ margin:0, fontWeight:600, fontSize:15, overflowWrap:"anywhere" }}>{m.name}</p>
+                        {m.paid>0 && <p data-rank-pago style={{ margin:"1px 0 0", fontSize:12, fontWeight:600, color:T.sub }}>{money(m.paid)}</p>}
+                      </div>
+                      <p style={{ margin:0, fontWeight:800, fontSize:15, flexShrink:0, whiteSpace:"nowrap", color:m.unpaid>0?T.brand:T.sub }}>{m.unpaid>0?money(m.unpaid):"✓"}</p>
+                    </div>
+                  ))}
                 </div>
-                <p style={{ margin:0, fontWeight:800, fontSize:15, flexShrink:0, whiteSpace:"nowrap", color:m.unpaid>0?T.brand:T.sub }}>{m.unpaid>0?money(m.unpaid):"✓"}</p>
-              </div>
-            ))}
+              );
+            })()}
           </div>
         );
       })()}
@@ -3064,7 +3082,7 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
         <>
           <Sec label="Próximos" />
           {recurring.map(t => (
-            <div key={t.id} data-proximo={t.id} data-tipo-evento="recorrente" style={{ background:T.card, borderRadius:14, padding:"13px 14px", marginBottom:8, display:"flex", alignItems:"center", gap:12 }}>
+            <div key={t.id} data-proximo={t.id} data-tipo-evento="recorrente" style={{ background:T.card, borderRadius:14, padding:"9px 12px", marginBottom:6, display:"flex", alignItems:"center", gap:12 }}>
               <div style={{ width:44, height:44, borderRadius:10, background:`${team.color}18`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, fontSize:22 }}>🔄</div>
               <div style={{ flex:1, minWidth:0 }}>
                 <p style={{ margin:0, fontWeight:700, fontSize:15 }}>{(t.days||[]).map(d=>DAYS_PT[d]).join(", ")} · {t.time}</p>
@@ -3076,7 +3094,7 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
             </div>
           ))}
           {upcoming.map(t => (
-            <div key={t.id} data-proximo={t.id} data-tipo-evento={t.type} style={{ background:T.card, borderRadius:14, padding:"13px 14px", marginBottom:8, display:"flex", alignItems:"center", gap:12 }}>
+            <div key={t.id} data-proximo={t.id} data-tipo-evento={t.type} style={{ background:T.card, borderRadius:14, padding:"9px 12px", marginBottom:6, display:"flex", alignItems:"center", gap:12 }}>
               <div style={{ width:44, height:44, borderRadius:10, background:`${team.color}18`, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
                 <p style={{ margin:0, fontSize:18, fontWeight:900, color:team.color, lineHeight:1 }}>{new Date(t.date+"T00:00:00").getDate()}</p>
                 <p style={{ margin:0, fontSize:10, color:team.color, fontWeight:700 }}>{new Date(t.date+"T00:00:00").toLocaleDateString("pt-PT",{month:"short"}).toUpperCase()}</p>
@@ -3093,9 +3111,22 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
       )}
       <Sec label="Multas recentes" />
       {recent.length === 0 && <p style={{ color:T.sub, textAlign:"center", padding:"16px 0" }}>Sem multas ainda 🎉</p>}
-      {fineGrupos(recent, gm).map(g => (
-        <FineGroupHome key={g.key} group={g} color={team.color} />
-      ))}
+      {(() => {
+        const grupos = fineGrupos(recent, gm);
+        const vis = verTodasMultas ? grupos : grupos.slice(0, 3);
+        return (
+          <>
+            {vis.map(g => (
+              <FineGroupHome key={g.key} group={g} color={team.color} />
+            ))}
+            {grupos.length > 3 && (
+              <button type="button" data-multas-mais aria-expanded={verTodasMultas} onClick={() => setVerTodasMultas(v => !v)} style={{ width:"100%", minHeight:44, background:T.card, border:`1.5px solid ${T.border}`, borderRadius:12, padding:"0 12px", fontSize:14, fontWeight:700, color:T.navy, cursor:"pointer", fontFamily:"inherit" }}>
+                {verTodasMultas ? "Mostrar menos" : `Ver todas (${grupos.length})`}
+              </button>
+            )}
+          </>
+        );
+      })()}
     </div>
   );
 };
