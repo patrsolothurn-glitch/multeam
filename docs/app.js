@@ -28157,12 +28157,6 @@ function App() {
                 return x.id !== id;
               });
             });
-            if (m && String(m.teamId) === String(teamId)) api.get("fines?team_id=eq.".concat(m.teamId, "&order=created_at.desc"), token).then(function (r) {
-              return setFines(r.map(aFine));
-            }).catch(function (e) {
-              console.warn('fines reload failed:', e);
-              showToast("Membro removido, mas não foi possível atualizar as multas. Atualiza a página.", T.brand);
-            });
             if (m) api.get("member_absences?team_id=eq.".concat(m.teamId, "&order=start_date.desc,created_at.desc"), token).then(function (r) {
               return setAbsences(r.map(aAbsence));
             }).catch(function (e) {

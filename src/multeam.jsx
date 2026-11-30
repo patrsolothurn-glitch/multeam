@@ -7435,8 +7435,6 @@ export default function App() {
     if (still.length) throw new Error("Não foi possível remover (sem permissão?)");
     setMembers(p => p.filter(x => x.id !== id));
     // o trigger da base de dados fechou os registos abertos do jogador e o member_id passou a nulo: reler (não bloqueia)
-    // as multas dele ficam (member_id nulo + nome guardado): reler as multas da equipa em ecrã para mostrar "Nome (removido)" sem recarregar a página (não bloqueia)
-    if (m && String(m.teamId) === String(teamId)) api.get(`fines?team_id=eq.${m.teamId}&order=created_at.desc`, token).then(r => setFines(r.map(aFine))).catch(e => { console.warn('fines reload failed:', e); showToast("Membro removido, mas não foi possível atualizar as multas. Atualiza a página.", T.brand); });
     if (m) api.get(`member_absences?team_id=eq.${m.teamId}&order=start_date.desc,created_at.desc`, token).then(r => setAbsences(r.map(aAbsence))).catch(e => { console.warn('absences reload failed:', e); showToast("Membro removido, mas não foi possível atualizar o histórico de ausências. Puxa para atualizar.", T.brand); });
     showToast(`${m ? m.name : "Membro"} removido da equipa`, T.navy);
     // as multas dele ficam (member_id nulo + nome guardado): reler as multas da equipa em ecrã para mostrar "Nome (removido)" sem recarregar a página (não bloqueia)
