@@ -3137,13 +3137,18 @@ const FinesTab = ({ team, fines, members, isAdmin, onAddFine, onTogglePaid, onDe
   const [collapsedMonths, setCollapsedMonths] = useState({});
   const tf = fines.filter(f=>f.teamId===team.id);
   const gm = id => members.find(m=>m.id===id);
-  const toggleMonth = m => setCollapsedMonths(p=>({...p,[m]:!p[m]}));
+  // vista por mês: só o mês corrente (dia local) abre por defeito; a escolha do utilizador fica por mês; ao trocar de equipa volta ao defeito
+  const hojeLocal = todayLocal();
+  const mesAtualKey = `${MESES_PT[+hojeLocal.slice(5, 7) - 1]} de ${hojeLocal.slice(0, 4)}`;
+  const mesFechado = m => (m in collapsedMonths) ? collapsedMonths[m] : m !== mesAtualKey;
+  const toggleMonth = m => setCollapsedMonths(p => ({ ...p, [m]: !mesFechado(m) }));
+  useEffect(() => { setCollapsedMonths({}); }, [team.id]);
 
   // Fine card with admin actions
   const FineCard = ({ f }) => {
     const m = gm(f.memberId);
     return (
-      <div style={{ background:T.card, borderRadius:12, padding:"11px 13px", marginBottom:6, display:"flex", alignItems:"center", gap:10, borderLeft:`3px solid ${f.paid?T.green:T.brand}` }}>
+      <div style={{ background:T.card, borderRadius:12, padding:"8px 12px", marginBottom:5, display:"flex", alignItems:"center", gap:10, borderLeft:`3px solid ${f.paid?T.green:T.brand}` }}>
         <span onClick={() => m && onSelectMember(m)} style={{ fontSize:24, flexShrink:0, cursor:"pointer" }}><FineIcon icon={f.emoji} size={24} /></span>
         <div className="mt-hover" style={{ flex:1, minWidth:0, cursor:"pointer" }} onClick={() => m && onSelectMember(m)}>
           <p style={{ margin:0, fontSize:13, color:T.sub, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{f.reason}</p>
@@ -3177,12 +3182,12 @@ const FinesTab = ({ team, fines, members, isAdmin, onAddFine, onTogglePaid, onDe
           <Chip active={true}  color={T.navy}     onClick={() => setFilter("month")}>📅 Por mês</Chip>
         </div>
         {Object.entries(byMonth).map(([month, mfines]) => {
-          const isCol = collapsedMonths[month];
+          const isCol = mesFechado(month);
           const total = mfines.reduce((s,f)=>s+f.amount,0);
           const unpaid = mfines.filter(f=>!f.paid).reduce((s,f)=>s+f.amount,0);
           return (
             <div key={month}>
-              <button onClick={()=>toggleMonth(month)} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", width:"100%", background:"transparent", border:"none", cursor:"pointer", padding:"12px 0 8px", fontFamily:"inherit" }}>
+              <button onClick={()=>toggleMonth(month)} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", width:"100%", minHeight:44, background:"transparent", border:"none", cursor:"pointer", padding:"12px 0 8px", fontFamily:"inherit" }}>
                 <div style={{ display:"flex", alignItems:"center", gap:10 }}>
                   <span style={{ fontSize:14, fontWeight:900, color:team.color, textTransform:"uppercase", letterSpacing:0.5 }}>{month}</span>
                   <span style={{ fontSize:12, color:T.sub }}>{mfines.length} multa{mfines.length!==1?"s":""}</span>
@@ -3696,7 +3701,6 @@ const TreinosPage = ({ tacticAdmin, team, trainings, members, myUserId, isAdmin,
   const [showPast, setShowPast] = useState(false);
   const [filterType, setFilterType] = useState(null);
   const [collapsedMonths, setCollapsedMonths] = useState({});
-  const toggleMonth = m => setCollapsedMonths(p => ({...p, [m]: !p[m]}));
   const [logTarget, setLogTarget] = useState(null);
   const [showFilter, setShowFilter] = useState(false);
   const [ctxMenu, setCtxMenu] = useState(null);
@@ -3704,6 +3708,7 @@ const TreinosPage = ({ tacticAdmin, team, trainings, members, myUserId, isAdmin,
   const [showJogos, setShowJogos] = useState(false);
   const [resultTarget, setResultTarget] = useState(null);
 
+  useEffect(() => { setCollapsedMonths({}); }, [team.id]); // ao trocar de equipa os meses voltam ao defeito
   const myMember = members.find(m => m.teamId === team.id && m.userId === myUserId);
   const tt = trainings.filter(t => t.teamId === team.id);
   const fc = useForecast(team, tt);
@@ -3718,6 +3723,10 @@ const TreinosPage = ({ tacticAdmin, team, trainings, members, myUserId, isAdmin,
     if (!byMonth[key]) byMonth[key] = [];
     byMonth[key].push(t);
   });
+  // só os 2 próximos meses (com eventos por vir) abrem por defeito; os restantes ficam fechados, com o contador no cabeçalho; a escolha do utilizador fica por mês
+  const mesesAbertos = Object.entries(byMonth).filter(([, evts]) => evts.some(t => !isPast(t.date))).map(([k]) => k).slice(0, 2);
+  const mesAberto = k => (k in collapsedMonths) ? !collapsedMonths[k] : mesesAbertos.includes(k);
+  const toggleMonth = m => setCollapsedMonths(p => ({ ...p, [m]: mesAberto(m) }));
 
   return (
     <div style={{ background:T.bg, minHeight:"100vh", fontFamily:"-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
@@ -3762,7 +3771,7 @@ const TreinosPage = ({ tacticAdmin, team, trainings, members, myUserId, isAdmin,
           <>
             <p style={{ margin:"8px 0 8px", fontSize:13, fontWeight:800, color:team.color, textTransform:"uppercase", letterSpacing:0.5 }}>🔄 Recorrentes</p>
             {recurring.map(t => (
-              <div key={t.id} data-evento={t.id} data-tipo-evento="recorrente" style={{ background:T.card, borderRadius:14, padding:"14px", marginBottom:8, borderLeft:`3px solid ${team.color}` }}>
+              <div key={t.id} data-evento={t.id} data-tipo-evento="recorrente" style={{ background:T.card, borderRadius:14, padding:"9px 12px", marginBottom:6, borderLeft:`3px solid ${team.color}` }}>
                 <div style={{ display:"flex", gap:12, alignItems:"center" }}>
                   <div style={{ width:40, height:40, borderRadius:20, background:`${team.color}18`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:20, flexShrink:0 }}>🔄</div>
                   <div style={{ flex:1 }}>
@@ -3781,7 +3790,7 @@ const TreinosPage = ({ tacticAdmin, team, trainings, members, myUserId, isAdmin,
                   </div>
                 </div>
                 {isAdmin && onLogSession && (
-                  <button onClick={()=>setLogTarget(t)} style={{ display:"block", width:"100%", marginTop:10, padding:"8px", borderRadius:10, border:`1.5px solid ${team.color}`, background:`${team.color}12`, color:team.color, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit", textAlign:"center" }}>📋 Registar sessão</button>
+                  <button onClick={()=>setLogTarget(t)} style={{ display:"block", width:"100%", marginTop:8, padding:"8px", borderRadius:10, border:`1.5px solid ${team.color}`, background:`${team.color}12`, color:team.color, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit", textAlign:"center" }}>📋 Registar sessão</button>
                 )}
                 <PresBar t={t} presences={presences} myMember={myMember} team={team} members={members} onSetPresence={onSetPresence} isAdmin={isAdmin} />
               </div>
@@ -3791,12 +3800,12 @@ const TreinosPage = ({ tacticAdmin, team, trainings, members, myUserId, isAdmin,
 
         {/* Month groups */}
         {Object.entries(byMonth).map(([month, evts]) => {
-          const isCollapsed = collapsedMonths[month];
+          const isCollapsed = !mesAberto(month);
           const totalSessions = evts.length;
           const totalPresent = evts.reduce((s, t) => s + Object.values(presences[t.id]||{}).filter(x=>x==="present").length, 0);
           return (
             <div key={month}>
-              <button onClick={() => toggleMonth(month)} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", width:"100%", background:"transparent", border:"none", cursor:"pointer", padding:"14px 0 8px", fontFamily:"inherit" }}>
+              <button onClick={() => toggleMonth(month)} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", width:"100%", minHeight:44, background:"transparent", border:"none", cursor:"pointer", padding:"14px 0 8px", fontFamily:"inherit" }}>
                 <div style={{ display:"flex", alignItems:"center", gap:10 }}>
                   <span style={{ fontSize:15, fontWeight:900, color:team.color, textTransform:"uppercase", letterSpacing:0.8 }}>{month}</span>
                   <span style={{ fontSize:12, color:T.sub, fontWeight:600 }}>{plural(totalSessions, "sessão", "sessões")}</span>
@@ -3877,15 +3886,16 @@ const TreasuryTab = ({ team, fines, members, expenses, isAdmin, onAddExpense, on
   // mês atual aberto, os outros (e os futuros) fechados; a escolha do utilizador fica guardada por mês e não muda com os dados
   const currentKey = todayLocal().slice(0, 7);
   const [monthOpen, setMonthOpen] = useState({});
+  useEffect(() => { setMonthOpen({}); }, [team.id]); // ao trocar de equipa só o mês corrente fica aberto
   const [editingExp, setEditingExp] = useState(null);
   const canEditExp = isAdmin && !!onEditExpense && !!onDeleteExpense;
   const isOpen = key => (key in monthOpen) ? monthOpen[key] : (key !== "" && key === currentKey);
   const monthTitle = key => key ? `${MESES_PT[+key.slice(5, 7) - 1]} ${key.slice(0, 4)}` : "Sem data";
   return (
     <div style={{ padding:"14px 16px 100px" }}>
-      <div style={{ background:T.card, borderRadius:20, padding:"20px 20px 16px", marginBottom:14 }}>
+      <div style={{ background:T.card, borderRadius:20, padding:"14px 18px 12px", marginBottom:10 }}>
         <p style={{ margin:0, color:T.sub, fontSize:12, fontWeight:600, textTransform:"uppercase" }}>Saldo disponível</p>
-        <p style={{ margin:"2px 0 16px", fontSize:42, fontWeight:900, color:balance>=0?T.green:T.brand, letterSpacing:-2 }}>{money(balance)}</p>
+        <p style={{ margin:"0 0 10px", fontSize:42, fontWeight:900, color:balance>=0?T.green:T.brand, letterSpacing:-2 }}>{money(balance)}</p>
         <div style={{ display:"flex", background:T.bg, borderRadius:12, overflow:"hidden" }}>
           <div style={{ flex:1, padding:"12px 16px" }}><p style={{ margin:0, fontSize:11, color:T.sub }}>Entradas</p><p style={{ margin:0, fontSize:20, fontWeight:800, color:T.green }}>+{money(income)}</p></div>
           <div style={{ width:1, background:T.border }} />
@@ -3893,7 +3903,7 @@ const TreasuryTab = ({ team, fines, members, expenses, isAdmin, onAddExpense, on
         </div>
       </div>
       {isAdmin && (
-        <button onClick={onAddExpense} style={{ width:"100%", background:T.navy, color:"#fff", border:"none", borderRadius:14, padding:"14px", fontSize:15, fontWeight:800, cursor:"pointer", marginBottom:20, fontFamily:"inherit" }}>+ Registar despesa</button>
+        <button onClick={onAddExpense} style={{ width:"100%", background:T.navy, color:"#fff", border:"none", borderRadius:14, minHeight:44, padding:"12px", fontSize:15, fontWeight:800, cursor:"pointer", marginBottom:12, fontFamily:"inherit" }}>+ Registar despesa</button>
       )}
       <Sec label={`Movimentos (${allTx.length})`} />
       {months.map(g => {
@@ -3911,7 +3921,7 @@ const TreasuryTab = ({ team, fines, members, expenses, isAdmin, onAddExpense, on
               <span style={{ fontWeight:800, fontSize:15, color:net>=0?T.green:T.brand, flexShrink:0 }}>{sgnC(net)}</span>
             </button>
             {open && g.txs.map((tx,i) => (
-              <div key={`${tx.type}-${tx.id ?? i}`} style={{ background:T.card, borderRadius:12, padding:"12px 14px", marginBottom:7, display:"flex", alignItems:"center", gap:12 }}>
+              <div key={`${tx.type}-${tx.id ?? i}`} style={{ background:T.card, borderRadius:12, padding:"9px 12px", marginBottom:6, display:"flex", alignItems:"center", gap:12 }}>
                 <div style={{ width:38, height:38, borderRadius:19, background:tx.type==="in"?`${T.green}18`:`${T.brand}18`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:18 }}>{tx.type==="in"?"⬆️":"⬇️"}</div>
                 <div style={{ flex:1 }}>
                   <p style={{ margin:0, fontWeight:600, fontSize:14 }}>{tx.label}</p>
@@ -5457,6 +5467,8 @@ const GeneralTab = ({ adminTeamIds, activeTeam, user, myUserId, teams, members, 
   const myAge = age(user.birthday);
   const [tapCount, setTapCount] = useState(0);
   const [showMembers, setShowMembers] = useState(null);
+  const [verTodasEquipas, setVerTodasEquipas] = useState(false); // "Equipas": 3 à vista e "Ver todas (N)"
+  useEffect(() => { setVerTodasEquipas(false); }, [activeTeam && activeTeam.id]);
   const [membersWarn, setMembersWarn] = useState("");
   const [teamMembers, setTeamMembers] = useState([]);
   const [loadingMembers, setLoadingMembers] = useState(false);
@@ -5542,9 +5554,9 @@ const GeneralTab = ({ adminTeamIds, activeTeam, user, myUserId, teams, members, 
       {!readOnly && pushIssue && <LoadWarn id="push" onRetry={onRetryPush}>🔔 {pushIssueText(pushIssue)}</LoadWarn>}
       {!readOnly && claimsWarn && <LoadWarn id="pedidos-admin" onRetry={onRetryClaims}>{typeof claimsWarn === "string" ? claimsWarn : "Não foi possível ver as equipas onde és administrador. Os pedidos de perfil podem não aparecer."}</LoadWarn>}
       {/* Profile card */}
-      {!readOnly && <div style={{ background:T.card, borderRadius:20, padding:"20px", marginBottom:16, position:"relative" }}>
+      {!readOnly && <div style={{ background:T.card, borderRadius:20, padding:"14px", marginBottom:10, position:"relative" }}>
         <button onClick={onEditProfile} style={{ position:"absolute", top:16, right:16, minHeight:44, background:T.bg, border:"none", borderRadius:10, padding:"7px 13px", fontSize:13, fontWeight:700, cursor:"pointer", color:T.navy, fontFamily:"inherit" }}>✏️ Editar</button>
-        <div style={{ display:"flex", alignItems:"center", gap:14, marginBottom:18, paddingRight:80 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:14, marginBottom:12, paddingRight:80 }}>
           <div onClick={handleAvatarTap} style={{ cursor: isAppAdmin ? "pointer" : "default" }}>
             <Avatar initials={user.initials} color={T.navy} size={54} photo={user.avatarUrl} name={user.name} onTapGesture={isAppAdmin ? photoTap : undefined} />
           </div>
@@ -5570,7 +5582,7 @@ const GeneralTab = ({ adminTeamIds, activeTeam, user, myUserId, teams, members, 
       {!readOnly && <MyClaimsCard claims={myClaims} members={members} myUserId={myUserId} onEditNote={onEditClaimNote} onCancel={onCancelClaim} onAnswer={onAnswerClaim} />}
       {/* Teams */}
       <Sec label={`Equipas (${myTeams.length})`} />
-      {myTeams.map(t => {
+      {(verTodasEquipas ? myTeams : myTeams.slice(0, 3)).map(t => {
         const me = members.find(m=>m.teamId===t.id&&m.userId===myUserId);
         const admin = !readOnly && (me?.role==="admin" || t.createdBy===myUserId || !!(adminTeamIds && adminTeamIds.has(t.id)));
         return (
@@ -5601,6 +5613,9 @@ const GeneralTab = ({ adminTeamIds, activeTeam, user, myUserId, teams, members, 
           </div>
         );
       })}
+      {myTeams.length > 3 && (
+        <button type="button" data-equipas-mais aria-expanded={verTodasEquipas} onClick={() => setVerTodasEquipas(v => !v)} style={{ width:"100%", minHeight:44, marginBottom:8, background:T.card, border:`1.5px solid ${T.border}`, borderRadius:12, padding:"0 12px", fontSize:14, fontWeight:700, color:T.navy, cursor:"pointer", fontFamily:"inherit" }}>{verTodasEquipas ? "Mostrar menos" : `Ver todas (${myTeams.length})`}</button>
+      )}
       {!readOnly && <>
       <button onClick={onCreateTeam} style={{ width:"100%", background:"transparent", border:`1.5px dashed ${T.border}`, borderRadius:14, padding:"14px", fontSize:15, fontWeight:700, cursor:"pointer", color:T.sub, marginTop:4, fontFamily:"inherit" }}>
         ➕ Criar nova equipa
@@ -6692,6 +6707,8 @@ const CompletedCards = ({ count, children }) => {
 const CardsTab = ({ team, cards, members, canManage, readOnly, onAddCard, onEditCard, onDeleteCard, onServeSuspension }) => {
   const [open, setOpen] = useState(null);
   const [showNone, setShowNone] = useState(false);
+  const [showRisk, setShowRisk] = useState(false); // "em risco": 3 à vista e "Ver todos (N)"
+  useEffect(() => { setOpen(null); setShowNone(false); setShowRisk(false); }, [team.id]);
   const rows = members.filter(m => m.teamId===team.id).map(m => ({ m, ...cardCount(cards, team.id, m.id) }))
     .sort((a,b) => b.yellows - a.yellows || a.m.name.localeCompare(b.m.name, "pt"));
   const risk = rows.filter(r => r.yellows >= 4);
@@ -6726,7 +6743,7 @@ const CardsTab = ({ team, cards, members, canManage, readOnly, onAddCard, onEdit
     );
     return (
       <div key={r.m.id} style={{ background:T.card, borderRadius:14, marginBottom:8, overflow:"hidden", borderLeft:`4px solid ${st?st.color:T.border}` }}>
-        <div className="mt-hover" onClick={()=>setOpen(isOpen?null:r.m.id)} style={{ display:"flex", alignItems:"center", gap:10, padding:"11px 12px", cursor:"pointer" }}>
+        <div className="mt-hover" onClick={()=>setOpen(isOpen?null:r.m.id)} style={{ display:"flex", alignItems:"center", gap:10, padding:"8px 12px", cursor:"pointer" }}>
           <Avatar initials={r.m.initials} photo={r.m.avatarUrl} color={team.color} size={38} name={r.m.name} />
           <div style={{ flex:1, minWidth:0 }}>
             <p style={{ margin:"0 0 3px", fontWeight:800, fontSize:14, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{r.m.name}</p>
@@ -6759,7 +6776,7 @@ const CardsTab = ({ team, cards, members, canManage, readOnly, onAddCard, onEdit
       {risk.length>0 && (
         <div style={{ background:"#B00020", borderRadius:16, padding:"14px", marginBottom:16, color:"#fff" }}>
           <p style={{ margin:"0 0 10px", fontSize:13, fontWeight:900, letterSpacing:1 }}>🚨 EM RISCO</p>
-          {risk.map(r => (
+          {(showRisk ? risk : risk.slice(0, 3)).map(r => (
             <div key={r.m.id} style={{ display:"flex", alignItems:"center", gap:10, background:"rgba(255,255,255,0.15)", borderRadius:12, padding:"8px 10px", marginBottom:6 }}>
               <Avatar initials={r.m.initials} photo={r.m.avatarUrl} color={T.navy} size={36} name={r.m.name} />
               <div style={{ flex:1, minWidth:0 }}>
@@ -6768,9 +6785,12 @@ const CardsTab = ({ team, cards, members, canManage, readOnly, onAddCard, onEdit
               </div>
             </div>
           ))}
+          {risk.length > 3 && (
+            <button type="button" data-risco-mais aria-expanded={showRisk} onClick={() => setShowRisk(v => !v)} style={{ width:"100%", minHeight:44, marginTop:2, background:"rgba(255,255,255,0.18)", border:"1.5px solid rgba(255,255,255,0.6)", borderRadius:12, color:"#fff", fontSize:14, fontWeight:800, cursor:"pointer", fontFamily:"inherit" }}>{showRisk ? "Mostrar menos" : `Ver todos (${risk.length})`}</button>
+          )}
         </div>
       )}
-      {canManage && <button onClick={onAddCard} style={{ width:"100%", padding:"16px", borderRadius:14, border:"none", background:T.navy, color:"#fff", fontSize:16, fontWeight:800, cursor:"pointer", fontFamily:"inherit", marginBottom:14 }}>+ Lançar cartão</button>}
+      {canManage && <button onClick={onAddCard} style={{ width:"100%", minHeight:44, padding:"12px", borderRadius:14, border:"none", background:T.navy, color:"#fff", fontSize:16, fontWeight:800, cursor:"pointer", fontFamily:"inherit", marginBottom:14 }}>+ Lançar cartão</button>}
       {rows.length===0 && <p style={{ textAlign:"center", color:T.sub }}>Sem {roleWord(team.sport, true, true)} na equipa.</p>}
       {withCards.map(renderRow)}
       {noCards.length>0 && (
