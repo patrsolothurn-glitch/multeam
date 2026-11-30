@@ -24410,9 +24410,14 @@ var ManageTeamScreen = function ManageTeamScreen(_ref266) {
         }));
       }
     }));
-  }), React.createElement(Sec, {
-    label: "Tipos de multa"
-  }), ftWarn && !RO.on && React.createElement(LoadWarn, {
+  }), React.createElement(MinSec, {
+    titulo: "Tipos de multa",
+    n: fineTypes.filter(function (x) {
+      return x.teamId === team.id;
+    }).length,
+    resetKey: team.id,
+    dataId: "gerir-tipos"
+  }, ftWarn && !RO.on && React.createElement(LoadWarn, {
     id: "tipos-multa",
     onRetry: function onRetry() {
       setFtWarn(false);
@@ -24445,15 +24450,18 @@ var ManageTeamScreen = function ManageTeamScreen(_ref266) {
       });
     },
     token: token
-  }), canMarkUnavailable && React.createElement(React.Fragment, null, React.createElement(Sec, {
-    label: "Arquivo de les\xF5es e aus\xEAncias"
-  }), React.createElement(AbsenceArchive, {
+  })), canMarkUnavailable && React.createElement(React.Fragment, null, React.createElement(MinSec, {
+    titulo: "Arquivo de les\xF5es e aus\xEAncias",
+    n: (absences || []).length,
+    resetKey: team.id,
+    dataId: "gerir-arquivo"
+  }, React.createElement(AbsenceArchive, {
     team: team,
     absences: absences,
     onUpdate: absHandlers.update,
     onClose: absHandlers.close,
     onDelete: absHandlers.del
-  })), isCreator && React.createElement("div", {
+  }))), isCreator && React.createElement("div", {
     style: {
       marginTop: 32,
       padding: "16px",

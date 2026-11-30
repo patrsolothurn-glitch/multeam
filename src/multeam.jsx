@@ -6417,14 +6417,16 @@ const ManageTeamScreen = ({ team, members, fineTypes, token, myUserId, onBack, o
         })}
 
         {/* Fine Types Management */}
-        <Sec label="Tipos de multa" />
+        <MinSec titulo="Tipos de multa" n={fineTypes.filter(x=>x.teamId===team.id).length} resetKey={team.id} dataId="gerir-tipos">
         {ftWarn && !RO.on && <LoadWarn id="tipos-multa" onRetry={()=>{ setFtWarn(false); setFtTick(t=>t+1); }}>Não foi possível atualizar os tipos de multa. A lista pode estar desatualizada.</LoadWarn>}
         <FineTypesManager team={team} fineTypes={fineTypes} onAdded={ft => setFineTypes(p=>[...p, aFineType(ft)])} onDeleted={id => setFineTypes(p=>p.filter(x=>x.id!==id))} onUpdated={(id, data) => setFineTypes(p=>p.map(x=>x.id===id?{...x,...(typeof data==="object"?data:{emoji:data})}:x))} token={token} />
+        </MinSec>
 
         {/* Arquivo de lesões e ausências — só admin (a política da tabela só deixa admins ler e escrever) */}
         {canMarkUnavailable && <>
-          <Sec label="Arquivo de lesões e ausências" />
-          <AbsenceArchive team={team} absences={absences} onUpdate={absHandlers.update} onClose={absHandlers.close} onDelete={absHandlers.del} />
+          <MinSec titulo="Arquivo de lesões e ausências" n={(absences || []).length} resetKey={team.id} dataId="gerir-arquivo">
+            <AbsenceArchive team={team} absences={absences} onUpdate={absHandlers.update} onClose={absHandlers.close} onDelete={absHandlers.del} />
+          </MinSec>
         </>}
 
         {/* Danger zone — só o criador (política DELETE: created_by = auth.uid()) */}
