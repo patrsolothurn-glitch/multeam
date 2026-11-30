@@ -7,16 +7,16 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 function _objectWithoutProperties(e, t) { if (null == e) return {}; var o, r, i = _objectWithoutPropertiesLoose(e, t); if (Object.getOwnPropertySymbols) { var n = Object.getOwnPropertySymbols(e); for (r = 0; r < n.length; r++) o = n[r], -1 === t.indexOf(o) && {}.propertyIsEnumerable.call(e, o) && (i[o] = e[o]); } return i; }
 function _objectWithoutPropertiesLoose(r, e) { if (null == r) return {}; var t = {}; for (var n in r) if ({}.hasOwnProperty.call(r, n)) { if (-1 !== e.indexOf(n)) continue; t[n] = r[n]; } return t; }
 function _toArray(r) { return _arrayWithHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableRest(); }
-function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
-function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
 function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
 function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
@@ -993,6 +993,7 @@ var aMember = function aMember(m, sport) {
   };
 };
 var aFine = function aFine(f) {
+  var _f$member_id;
   var localDate = f.created_at ? function () {
     var d = new Date(f.created_at);
     return "".concat(d.getFullYear(), "-").concat(String(d.getMonth() + 1).padStart(2, '0'), "-").concat(String(d.getDate()).padStart(2, '0'));
@@ -1000,7 +1001,8 @@ var aFine = function aFine(f) {
   return {
     id: f.id,
     teamId: f.team_id,
-    memberId: f.member_id,
+    memberId: (_f$member_id = f.member_id) !== null && _f$member_id !== void 0 ? _f$member_id : null,
+    memberName: f.member_name || null,
     amount: Number(f.amount),
     reason: f.reason || '',
     emoji: iconForFine(f.reason, f.emoji),
@@ -1008,6 +1010,47 @@ var aFine = function aFine(f) {
     paidAt: f.paid_at || null,
     date: f.date || localDate
   };
+};
+var fineSemMembro = function fineSemMembro(f) {
+  return !!f && (f.memberId === null || f.memberId === undefined || f.memberId === "");
+};
+var fineNomeRemovido = function fineNomeRemovido(f) {
+  return "".concat(f && f.memberName && String(f.memberName).trim() || "Jogador", " (removido)");
+};
+var fineChave = function fineChave(f) {
+  return fineSemMembro(f) ? "n:".concat((f.memberName || "").trim()) : "m:".concat(f.memberId);
+};
+var fineGrupos = function fineGrupos(list, gm) {
+  var g = new Map();
+  (list || []).forEach(function (f) {
+    var k = fineChave(f);
+    if (!g.has(k)) {
+      var rem = fineSemMembro(f);
+      var m = rem ? null : gm(f.memberId);
+      var nome = rem ? fineNomeRemovido(f) : (m === null || m === void 0 ? void 0 : m.name) || "?";
+      g.set(k, {
+        key: k,
+        removed: rem,
+        id: k,
+        name: nome,
+        initials: rem ? mk(nome.replace(/ \(removido\)$/, "") || "J") : (m === null || m === void 0 ? void 0 : m.initials) || "?",
+        avatarUrl: rem ? null : (m === null || m === void 0 ? void 0 : m.avatarUrl) || null,
+        fines: [],
+        total: 0,
+        unpaid: 0
+      });
+    }
+    var x = g.get(k);
+    x.fines.push(f);
+    x.total += f.amount;
+    if (!f.paid) x.unpaid += f.amount;
+  });
+  var arr = _toConsumableArray(g.values());
+  return [].concat(_toConsumableArray(arr.filter(function (x) {
+    return !x.removed;
+  })), _toConsumableArray(arr.filter(function (x) {
+    return x.removed;
+  })));
 };
 var MULTEAM_ICON = "multeam";
 var storableIcon = function storableIcon(ic) {
@@ -8651,7 +8694,24 @@ var TabelaMultasModal = function TabelaMultasModal(_ref101) {
     return m.unpaid > 0;
   }).sort(function (a, b) {
     return b.unpaid - a.unpaid;
-  });
+  }).concat(fineGrupos(fines.filter(function (f) {
+    return f.teamId === team.id && fineSemMembro(f) && !f.paid;
+  }), function () {
+    return null;
+  }).filter(function (g) {
+    return g.unpaid > 0;
+  }).sort(function (a, b) {
+    return b.unpaid - a.unpaid;
+  }).map(function (g) {
+    return {
+      id: g.key,
+      name: g.name,
+      initials: g.initials,
+      avatarUrl: null,
+      unpaid: g.unpaid,
+      count: g.fines.length
+    };
+  }));
   return React.createElement(Sheet, {
     title: "\uD83D\uDCCB Tabela de Multas \u2014 ".concat(team.name),
     onClose: onClose
@@ -10311,7 +10371,23 @@ var HomeTab = function HomeTab(_ref114) {
       return m.unpaid > 0;
     }).sort(function (a, b) {
       return b.unpaid - a.unpaid;
-    });
+    }).concat(fineGrupos(tf.filter(function (f) {
+      return fineSemMembro(f) && !f.paid;
+    }), gm).filter(function (g) {
+      return g.unpaid > 0;
+    }).sort(function (a, b) {
+      return b.unpaid - a.unpaid;
+    }).map(function (g) {
+      return {
+        id: g.key,
+        name: g.name,
+        initials: g.initials,
+        avatarUrl: null,
+        unpaid: g.unpaid,
+        fines: g.fines,
+        removed: true
+      };
+    }));
     if (!devedores.length) return null;
     var visible = showAll ? devedores : devedores.slice(0, 3);
     var hidden = devedores.length - 3;
@@ -10350,7 +10426,7 @@ var HomeTab = function HomeTab(_ref114) {
         isTop: i === 0,
         color: team.color,
         onOpen: function onOpen() {
-          return onSelectMember && onSelectMember(m);
+          return !m.removed && onSelectMember && onSelectMember(m);
         }
       });
     }), !showAll && hidden > 0 && React.createElement("button", {
@@ -10916,31 +10992,13 @@ var HomeTab = function HomeTab(_ref114) {
       textAlign: "center",
       padding: "16px 0"
     }
-  }, "Sem multas ainda \uD83C\uDF89"), function () {
-    var grouped = {};
-    recent.forEach(function (f) {
-      var m = gm(f.memberId);
-      var k = f.memberId;
-      if (!grouped[k]) grouped[k] = {
-        name: (m === null || m === void 0 ? void 0 : m.name) || "?",
-        initials: (m === null || m === void 0 ? void 0 : m.initials) || "?",
-        avatarUrl: (m === null || m === void 0 ? void 0 : m.avatarUrl) || null,
-        fines: [],
-        total: 0,
-        unpaid: 0
-      };
-      grouped[k].fines.push(f);
-      grouped[k].total += f.amount;
-      if (!f.paid) grouped[k].unpaid += f.amount;
+  }, "Sem multas ainda \uD83C\uDF89"), fineGrupos(recent, gm).map(function (g) {
+    return React.createElement(FineGroupHome, {
+      key: g.key,
+      group: g,
+      color: team.color
     });
-    return Object.values(grouped).map(function (g) {
-      return React.createElement(FineGroupHome, {
-        key: g.name,
-        group: g,
-        color: team.color
-      });
-    });
-  }());
+  }));
 };
 var FinesTab = function FinesTab(_ref118) {
   var team = _ref118.team,
@@ -11200,25 +11258,9 @@ var FinesTab = function FinesTab(_ref118) {
           color: T.sub
         }
       }, isCol ? "▶" : "▼")), !isCol && function () {
-        var grouped = {};
-        mfines.forEach(function (f) {
-          var m = gm(f.memberId);
-          var k = f.memberId;
-          if (!grouped[k]) grouped[k] = {
-            name: (m === null || m === void 0 ? void 0 : m.name) || "?",
-            initials: (m === null || m === void 0 ? void 0 : m.initials) || "?",
-            avatarUrl: (m === null || m === void 0 ? void 0 : m.avatarUrl) || null,
-            fines: [],
-            total: 0,
-            unpaid: 0
-          };
-          grouped[k].fines.push(f);
-          grouped[k].total += f.amount;
-          if (!f.paid) grouped[k].unpaid += f.amount;
-        });
-        return Object.values(grouped).map(function (g) {
+        return fineGrupos(mfines, gm).map(function (g) {
           return React.createElement(FineGroupHome, {
-            key: g.name,
+            key: g.key,
             group: g,
             color: team.color,
             renderFine: function renderFine(f) {
@@ -11254,22 +11296,7 @@ var FinesTab = function FinesTab(_ref118) {
   var filtered = tf.filter(function (f) {
     return filter === "all" || (filter === "unpaid" ? !f.paid : f.paid);
   }).sort(byDayDesc);
-  var grouped = {};
-  filtered.forEach(function (f) {
-    var m = gm(f.memberId);
-    var k = f.memberId;
-    if (!grouped[k]) grouped[k] = {
-      name: (m === null || m === void 0 ? void 0 : m.name) || "?",
-      initials: (m === null || m === void 0 ? void 0 : m.initials) || "?",
-      avatarUrl: (m === null || m === void 0 ? void 0 : m.avatarUrl) || null,
-      fines: [],
-      total: 0,
-      unpaid: 0
-    };
-    grouped[k].fines.push(f);
-    grouped[k].total += f.amount;
-    if (!f.paid) grouped[k].unpaid += f.amount;
-  });
+  var grouped = fineGrupos(filtered, gm);
   return React.createElement("div", {
     style: {
       padding: "14px 16px 100px"
@@ -11316,9 +11343,9 @@ var FinesTab = function FinesTab(_ref118) {
       color: T.sub,
       padding: 40
     }
-  }, "Sem multas \uD83D\uDE4C"), Object.values(grouped).map(function (g) {
+  }, "Sem multas \uD83D\uDE4C"), grouped.map(function (g) {
     return React.createElement(FineGroupHome, {
-      key: g.name,
+      key: g.key,
       group: g,
       color: team.color,
       renderFine: function renderFine(f) {
@@ -14210,7 +14237,7 @@ var TreasuryTab = function TreasuryTab(_ref153) {
     var _gm;
     return _objectSpread(_objectSpread({}, f), {}, {
       type: "in",
-      label: "Multa \u2014 ".concat((_gm = gm(f.memberId)) === null || _gm === void 0 ? void 0 : _gm.name),
+      label: "Multa \u2014 ".concat(fineSemMembro(f) ? fineNomeRemovido(f) : (_gm = gm(f.memberId)) === null || _gm === void 0 ? void 0 : _gm.name),
       day: localDay(f.paidAt) || localDay(f.date)
     });
   })), _toConsumableArray(te.map(function (e) {
@@ -23875,7 +23902,7 @@ var ManageTeamScreen = function ManageTeamScreen(_ref259) {
       textAlign: "center",
       margin: "0 0 24px"
     }
-  }, "Este ", roleWord(team.sport, false, true), " perder\xE1 o acesso \xE0 equipa. Podes adicion\xE1-lo novamente com um novo convite."), removeErr && React.createElement("p", {
+  }, "Este ", roleWord(team.sport, false, true), " perder\xE1 o acesso \xE0 equipa. Podes adicion\xE1-lo novamente com um novo convite. As multas e o dinheiro dele ficam registados na equipa."), removeErr && React.createElement("p", {
     style: {
       margin: "-12px 0 16px",
       fontSize: 13,
@@ -28019,29 +28046,29 @@ function App() {
     };
   }();
   var removeMember = function () {
-    var _ref325 = _asyncToGenerator(_regenerator().m(function _callee123(id) {
+    var _ref325 = _asyncToGenerator(_regenerator().m(function _callee124(id) {
       var m, still;
-      return _regenerator().w(function (_context123) {
-        while (1) switch (_context123.n) {
+      return _regenerator().w(function (_context124) {
+        while (1) switch (_context124.n) {
           case 0:
             m = members.find(function (x) {
               return x.id === id;
             });
             if (!(m && m.role === "admin" && adminCount(m.teamId) <= 1)) {
-              _context123.n = 1;
+              _context124.n = 1;
               break;
             }
             throw new Error("A equipa tem de ter pelo menos um administrador.");
           case 1:
-            _context123.n = 2;
+            _context124.n = 2;
             return api.del("team_members?id=eq.".concat(id), token);
           case 2:
-            _context123.n = 3;
+            _context124.n = 3;
             return api.get("team_members?id=eq.".concat(id, "&select=id"), token);
           case 3:
-            still = _context123.v;
+            still = _context124.v;
             if (!still.length) {
-              _context123.n = 4;
+              _context124.n = 4;
               break;
             }
             throw new Error("Não foi possível remover (sem permissão?)");
@@ -28058,10 +28085,39 @@ function App() {
               showToast("Membro removido, mas não foi possível atualizar o histórico de ausências. Puxa para atualizar.", T.brand);
             });
             showToast("".concat(m ? m.name : "Membro", " removido da equipa"), T.navy);
+            if (m) _asyncToGenerator(_regenerator().m(function _callee123() {
+              var _r3, _t159;
+              return _regenerator().w(function (_context123) {
+                while (1) switch (_context123.p = _context123.n) {
+                  case 0:
+                    _context123.p = 0;
+                    if (!(String(m.teamId) !== String(teamId))) {
+                      _context123.n = 1;
+                      break;
+                    }
+                    return _context123.a(2);
+                  case 1:
+                    _context123.n = 2;
+                    return api.get("fines?team_id=eq.".concat(m.teamId, "&order=created_at.desc"), token);
+                  case 2:
+                    _r3 = _context123.v;
+                    setFines(_r3.map(aFine));
+                    _context123.n = 4;
+                    break;
+                  case 3:
+                    _context123.p = 3;
+                    _t159 = _context123.v;
+                    console.warn('fines reload failed:', _t159);
+                    showToast("Membro removido, mas não foi possível atualizar as multas. Atualiza a página.", T.brand);
+                  case 4:
+                    return _context123.a(2);
+                }
+              }, _callee123, null, [[0, 3]]);
+            }))();
           case 5:
-            return _context123.a(2);
+            return _context124.a(2);
         }
-      }, _callee123);
+      }, _callee124);
     }));
     return function removeMember(_x82) {
       return _ref325.apply(this, arguments);
@@ -28069,33 +28125,33 @@ function App() {
   }();
   var absLock = React.useRef(new Set());
   var guarded = function () {
-    var _ref326 = _asyncToGenerator(_regenerator().m(function _callee124(key, fn) {
-      return _regenerator().w(function (_context124) {
-        while (1) switch (_context124.p = _context124.n) {
+    var _ref327 = _asyncToGenerator(_regenerator().m(function _callee125(key, fn) {
+      return _regenerator().w(function (_context125) {
+        while (1) switch (_context125.p = _context125.n) {
           case 0:
             if (!absLock.current.has(key)) {
-              _context124.n = 1;
+              _context125.n = 1;
               break;
             }
-            return _context124.a(2, false);
+            return _context125.a(2, false);
           case 1:
             absLock.current.add(key);
-            _context124.p = 2;
-            _context124.n = 3;
+            _context125.p = 2;
+            _context125.n = 3;
             return fn();
           case 3:
-            return _context124.a(2, _context124.v);
+            return _context125.a(2, _context125.v);
           case 4:
-            _context124.p = 4;
+            _context125.p = 4;
             absLock.current.delete(key);
-            return _context124.f(4);
+            return _context125.f(4);
           case 5:
-            return _context124.a(2);
+            return _context125.a(2);
         }
-      }, _callee124, null, [[2,, 4, 5]]);
+      }, _callee125, null, [[2,, 4, 5]]);
     }));
     return function guarded(_x83, _x84) {
-      return _ref326.apply(this, arguments);
+      return _ref327.apply(this, arguments);
     };
   }();
   var setMemberUnavail = function setMemberUnavail(memberId, a) {
@@ -28132,13 +28188,13 @@ function App() {
     });
   };
   var callOpen = function () {
-    var _ref327 = _asyncToGenerator(_regenerator().m(function _callee125(memberId, v) {
-      var _t159;
-      return _regenerator().w(function (_context125) {
-        while (1) switch (_context125.n) {
+    var _ref328 = _asyncToGenerator(_regenerator().m(function _callee126(memberId, v) {
+      var _t160;
+      return _regenerator().w(function (_context126) {
+        while (1) switch (_context126.n) {
           case 0:
-            _t159 = absRow;
-            _context125.n = 1;
+            _t160 = absRow;
+            _context126.n = 1;
             return rpcCall('absence_open', {
               p_member_id: memberId,
               p_kind: v.kind,
@@ -28147,97 +28203,97 @@ function App() {
               p_start: v.start
             }, token);
           case 1:
-            return _context125.a(2, _t159(_context125.v));
+            return _context126.a(2, _t160(_context126.v));
         }
-      }, _callee125);
+      }, _callee126);
     }));
     return function callOpen(_x85, _x86) {
-      return _ref327.apply(this, arguments);
+      return _ref328.apply(this, arguments);
     };
   }();
   var callClose = function () {
-    var _ref328 = _asyncToGenerator(_regenerator().m(function _callee126(a, end) {
-      var _t160;
-      return _regenerator().w(function (_context126) {
-        while (1) switch (_context126.n) {
+    var _ref329 = _asyncToGenerator(_regenerator().m(function _callee127(a, end) {
+      var _t161;
+      return _regenerator().w(function (_context127) {
+        while (1) switch (_context127.n) {
           case 0:
-            _t160 = absRow;
-            _context126.n = 1;
+            _t161 = absRow;
+            _context127.n = 1;
             return rpcCall('absence_close', {
               p_absence_id: a.id,
               p_end: end && end >= a.start ? end : a.start
             }, token);
           case 1:
-            return _context126.a(2, _t160(_context126.v));
+            return _context127.a(2, _t161(_context127.v));
         }
-      }, _callee126);
+      }, _callee127);
     }));
     return function callClose(_x87, _x88) {
-      return _ref328.apply(this, arguments);
+      return _ref329.apply(this, arguments);
     };
   }();
   var absOpen = function absOpen(memberId, v) {
-    return guarded("m:".concat(memberId), _asyncToGenerator(_regenerator().m(function _callee127() {
-      var m, a, _t161;
-      return _regenerator().w(function (_context127) {
-        while (1) switch (_context127.p = _context127.n) {
+    return guarded("m:".concat(memberId), _asyncToGenerator(_regenerator().m(function _callee128() {
+      var m, a, _t162;
+      return _regenerator().w(function (_context128) {
+        while (1) switch (_context128.p = _context128.n) {
           case 0:
             m = members.find(function (x) {
               return x.id === memberId;
             });
-            _context127.p = 1;
+            _context128.p = 1;
             needNote(v);
-            _context127.n = 2;
+            _context128.n = 2;
             return callOpen(memberId, v);
           case 2:
-            a = _context127.v;
+            a = _context128.v;
             absPut(a);
             setMemberUnavail(memberId, a);
             showToast("".concat(m ? m.name : roleWord(team === null || team === void 0 ? void 0 : team.sport), " marcado como indispon\xEDvel"), T.navy);
-            return _context127.a(2, true);
+            return _context128.a(2, true);
           case 3:
-            _context127.p = 3;
-            _t161 = _context127.v;
-            writeFailed("guardar a lesão/ausência", _t161);
-            return _context127.a(2, false);
+            _context128.p = 3;
+            _t162 = _context128.v;
+            writeFailed("guardar a lesão/ausência", _t162);
+            return _context128.a(2, false);
         }
-      }, _callee127, null, [[1, 3]]);
+      }, _callee128, null, [[1, 3]]);
     })));
   };
   var absClose = function absClose(a) {
-    return guarded("a:".concat(a.id), _asyncToGenerator(_regenerator().m(function _callee128() {
-      var _r3, _t162;
-      return _regenerator().w(function (_context128) {
-        while (1) switch (_context128.p = _context128.n) {
-          case 0:
-            _context128.p = 0;
-            _context128.n = 1;
-            return callClose(a, todayLocal());
-          case 1:
-            _r3 = _context128.v;
-            absPut(_r3);
-            if (_r3.memberId) setMemberUnavail(_r3.memberId, null);
-            showToast("".concat(a.memberName, ": ").concat(ABS_KINDS[a.kind].one, " fechada"), T.navy);
-            return _context128.a(2, true);
-          case 2:
-            _context128.p = 2;
-            _t162 = _context128.v;
-            writeFailed("fechar o registo", _t162);
-            return _context128.a(2, false);
-        }
-      }, _callee128, null, [[0, 2]]);
-    })));
-  };
-  var absUpdate = function absUpdate(a, v) {
     return guarded("a:".concat(a.id), _asyncToGenerator(_regenerator().m(function _callee129() {
-      var _r4, _t163, _t164;
+      var _r4, _t163;
       return _regenerator().w(function (_context129) {
         while (1) switch (_context129.p = _context129.n) {
           case 0:
             _context129.p = 0;
-            needNote(v);
-            _t163 = absRow;
             _context129.n = 1;
+            return callClose(a, todayLocal());
+          case 1:
+            _r4 = _context129.v;
+            absPut(_r4);
+            if (_r4.memberId) setMemberUnavail(_r4.memberId, null);
+            showToast("".concat(a.memberName, ": ").concat(ABS_KINDS[a.kind].one, " fechada"), T.navy);
+            return _context129.a(2, true);
+          case 2:
+            _context129.p = 2;
+            _t163 = _context129.v;
+            writeFailed("fechar o registo", _t163);
+            return _context129.a(2, false);
+        }
+      }, _callee129, null, [[0, 2]]);
+    })));
+  };
+  var absUpdate = function absUpdate(a, v) {
+    return guarded("a:".concat(a.id), _asyncToGenerator(_regenerator().m(function _callee130() {
+      var _r5, _t164, _t165;
+      return _regenerator().w(function (_context130) {
+        while (1) switch (_context130.p = _context130.n) {
+          case 0:
+            _context130.p = 0;
+            needNote(v);
+            _t164 = absRow;
+            _context130.n = 1;
             return rpcCall('absence_update', {
               p_absence_id: a.id,
               p_kind: v.kind,
@@ -28247,34 +28303,34 @@ function App() {
               p_end: a.end ? v.end || a.end : null
             }, token);
           case 1:
-            _r4 = _t163(_context129.v);
-            absPut(_r4);
-            if (!_r4.end && _r4.memberId) setMemberUnavail(_r4.memberId, _r4);
-            return _context129.a(2, true);
+            _r5 = _t164(_context130.v);
+            absPut(_r5);
+            if (!_r5.end && _r5.memberId) setMemberUnavail(_r5.memberId, _r5);
+            return _context130.a(2, true);
           case 2:
-            _context129.p = 2;
-            _t164 = _context129.v;
-            writeFailed("guardar o registo", _t164);
-            return _context129.a(2, false);
+            _context130.p = 2;
+            _t165 = _context130.v;
+            writeFailed("guardar o registo", _t165);
+            return _context130.a(2, false);
         }
-      }, _callee129, null, [[0, 2]]);
+      }, _callee130, null, [[0, 2]]);
     })));
   };
   var absDelete = function absDelete(a) {
-    return guarded("a:".concat(a.id), _asyncToGenerator(_regenerator().m(function _callee130() {
-      var res, _t165;
-      return _regenerator().w(function (_context130) {
-        while (1) switch (_context130.p = _context130.n) {
+    return guarded("a:".concat(a.id), _asyncToGenerator(_regenerator().m(function _callee131() {
+      var res, _t166;
+      return _regenerator().w(function (_context131) {
+        while (1) switch (_context131.p = _context131.n) {
           case 0:
-            _context130.p = 0;
-            _context130.n = 1;
+            _context131.p = 0;
+            _context131.n = 1;
             return rpcCall('absence_delete', {
               p_absence_id: a.id
             }, token);
           case 1:
-            res = _context130.v;
+            res = _context131.v;
             if (!(res !== a.id)) {
-              _context130.n = 2;
+              _context131.n = 2;
               break;
             }
             throw new Error("sem permissão, ou o registo já não existe");
@@ -28286,125 +28342,125 @@ function App() {
             });
             if (!a.end && a.memberId) setMemberUnavail(a.memberId, null);
             showToast("Registo apagado", T.navy);
-            return _context130.a(2, true);
+            return _context131.a(2, true);
           case 3:
-            _context130.p = 3;
-            _t165 = _context130.v;
-            writeFailed("apagar o registo", _t165);
-            return _context130.a(2, false);
+            _context131.p = 3;
+            _t166 = _context131.v;
+            writeFailed("apagar o registo", _t166);
+            return _context131.a(2, false);
         }
-      }, _callee130, null, [[0, 3]]);
+      }, _callee131, null, [[0, 3]]);
     })));
   };
   var absAddPast = function absAddPast(memberId, v) {
-    return guarded("m:".concat(memberId), _asyncToGenerator(_regenerator().m(function _callee131() {
-      var opened, closed, res, _t166, _t167;
-      return _regenerator().w(function (_context131) {
-        while (1) switch (_context131.p = _context131.n) {
-          case 0:
-            opened = null;
-            _context131.p = 1;
-            needNote(v);
-            if (!(!v.end || v.end < v.start)) {
-              _context131.n = 2;
-              break;
-            }
-            throw new Error("a data de fim não pode ser anterior ao início");
-          case 2:
-            _context131.n = 3;
-            return callOpen(memberId, v);
-          case 3:
-            opened = _context131.v;
-            _context131.n = 4;
-            return callClose(opened, v.end);
-          case 4:
-            closed = _context131.v;
-            absPut(closed);
-            setMemberUnavail(memberId, null);
-            showToast("Registo adicionado", T.navy);
-            return _context131.a(2, true);
-          case 5:
-            _context131.p = 5;
-            _t166 = _context131.v;
-            if (!opened) {
-              _context131.n = 10;
-              break;
-            }
-            _context131.p = 6;
-            _context131.n = 7;
-            return rpcCall('absence_delete', {
-              p_absence_id: opened.id
-            }, token);
-          case 7:
-            res = _context131.v;
-            if (!(res !== opened.id)) {
-              _context131.n = 8;
-              break;
-            }
-            throw new Error("não confirmado");
-          case 8:
-            _context131.n = 10;
-            break;
-          case 9:
-            _context131.p = 9;
-            _t167 = _context131.v;
-            absPut(opened);
-            setMemberUnavail(memberId, opened);
-            writeFailed("adicionar o registo (ficou em curso, fecha-o ou apaga-o à mão)", _t166);
-            return _context131.a(2, false);
-          case 10:
-            writeFailed("adicionar o registo", _t166);
-            return _context131.a(2, false);
-        }
-      }, _callee131, null, [[6, 9], [1, 5]]);
-    })));
-  };
-  var absLegacy = function absLegacy(m, v, closeAfter) {
-    return guarded("m:".concat(m.id), _asyncToGenerator(_regenerator().m(function _callee132() {
-      var opened, closed, _t168, _t169;
+    return guarded("m:".concat(memberId), _asyncToGenerator(_regenerator().m(function _callee132() {
+      var opened, closed, res, _t167, _t168;
       return _regenerator().w(function (_context132) {
         while (1) switch (_context132.p = _context132.n) {
           case 0:
             opened = null;
             _context132.p = 1;
             needNote(v);
-            _t168 = (absences || []).find(function (x) {
-              return x.memberId === m.id && !x.end;
-            });
-            if (_t168) {
-              _context132.n = 3;
+            if (!(!v.end || v.end < v.start)) {
+              _context132.n = 2;
               break;
             }
-            _context132.n = 2;
+            throw new Error("a data de fim não pode ser anterior ao início");
+          case 2:
+            _context132.n = 3;
+            return callOpen(memberId, v);
+          case 3:
+            opened = _context132.v;
+            _context132.n = 4;
+            return callClose(opened, v.end);
+          case 4:
+            closed = _context132.v;
+            absPut(closed);
+            setMemberUnavail(memberId, null);
+            showToast("Registo adicionado", T.navy);
+            return _context132.a(2, true);
+          case 5:
+            _context132.p = 5;
+            _t167 = _context132.v;
+            if (!opened) {
+              _context132.n = 10;
+              break;
+            }
+            _context132.p = 6;
+            _context132.n = 7;
+            return rpcCall('absence_delete', {
+              p_absence_id: opened.id
+            }, token);
+          case 7:
+            res = _context132.v;
+            if (!(res !== opened.id)) {
+              _context132.n = 8;
+              break;
+            }
+            throw new Error("não confirmado");
+          case 8:
+            _context132.n = 10;
+            break;
+          case 9:
+            _context132.p = 9;
+            _t168 = _context132.v;
+            absPut(opened);
+            setMemberUnavail(memberId, opened);
+            writeFailed("adicionar o registo (ficou em curso, fecha-o ou apaga-o à mão)", _t167);
+            return _context132.a(2, false);
+          case 10:
+            writeFailed("adicionar o registo", _t167);
+            return _context132.a(2, false);
+        }
+      }, _callee132, null, [[6, 9], [1, 5]]);
+    })));
+  };
+  var absLegacy = function absLegacy(m, v, closeAfter) {
+    return guarded("m:".concat(m.id), _asyncToGenerator(_regenerator().m(function _callee133() {
+      var opened, closed, _t169, _t170;
+      return _regenerator().w(function (_context133) {
+        while (1) switch (_context133.p = _context133.n) {
+          case 0:
+            opened = null;
+            _context133.p = 1;
+            needNote(v);
+            _t169 = (absences || []).find(function (x) {
+              return x.memberId === m.id && !x.end;
+            });
+            if (_t169) {
+              _context133.n = 3;
+              break;
+            }
+            _context133.n = 2;
             return callOpen(m.id, _objectSpread(_objectSpread({}, v), {}, {
               start: m.unavailableSince || v.start
             }));
           case 2:
-            _t168 = _context132.v;
+            _t169 = _context133.v;
           case 3:
-            opened = _t168;
+            opened = _t169;
             absPut(opened);
             setMemberUnavail(m.id, opened);
             if (!closeAfter) {
-              _context132.n = 5;
+              _context133.n = 5;
               break;
             }
-            _context132.n = 4;
+            _context133.n = 4;
             return callClose(opened, todayLocal());
           case 4:
-            closed = _context132.v;
+            closed = _context133.v;
             absPut(closed);
             setMemberUnavail(m.id, null);
             showToast("".concat(m.name, ": ").concat(ABS_KINDS[closed.kind].one, " fechada"), T.navy);
           case 5:
-            return _context132.a(2, true);
+            return _context133.a(2, true);
           case 6:
-            _context132.p = 6;
-            _t169 = _context132.v;
-            writeFailed(closeAfter && opened ? "fechar o registo (a nota ficou guardada, tenta fechar outra vez)" : "guardar o registo", _t169);
-            return _context132.a(2, false);
+            _context133.p = 6;
+            _t170 = _context133.v;
+            writeFailed(closeAfter && opened ? "fechar o registo (a nota ficou guardada, tenta fechar outra vez)" : "guardar o registo", _t170);
+            return _context133.a(2, false);
         }
-      }, _callee132, null, [[1, 6]]);
+      }, _callee133, null, [[1, 6]]);
     })));
   };
   var absHandlers = {
@@ -28416,22 +28472,22 @@ function App() {
     legacy: absLegacy
   };
   var editMember = function editMember(id, data) {
-    return guarded("mem:".concat(id), _asyncToGenerator(_regenerator().m(function _callee133() {
-      var m, _find2, profs, prof, tmr, saved, free, same, diff, _t170;
-      return _regenerator().w(function (_context133) {
-        while (1) switch (_context133.p = _context133.n) {
+    return guarded("mem:".concat(id), _asyncToGenerator(_regenerator().m(function _callee134() {
+      var m, _find2, profs, prof, tmr, saved, free, same, diff, _t171;
+      return _regenerator().w(function (_context134) {
+        while (1) switch (_context134.p = _context134.n) {
           case 0:
             m = members.find(function (m) {
               return m.id === id;
             });
-            _context133.p = 1;
+            _context134.p = 1;
             if (m) {
-              _context133.n = 2;
+              _context134.n = 2;
               break;
             }
             throw new Error("membro não encontrado");
           case 2:
-            _context133.n = 3;
+            _context134.n = 3;
             return rpcCall('update_team_member_profile', {
               p_member_id: m.userId,
               p_team_id: m.teamId,
@@ -28442,21 +28498,21 @@ function App() {
               p_avatar_url: data.avatarUrl !== undefined ? data.avatarUrl || null : undefined
             }, token);
           case 3:
-            _context133.n = 4;
+            _context134.n = 4;
             return rpcCall('get_team_profiles', {
               p_team_id: m.teamId
             }, token);
           case 4:
-            profs = _context133.v;
+            profs = _context134.v;
             prof = (Array.isArray(profs) ? profs : []).find(function (x) {
               return x.id === m.userId;
             });
-            _context133.n = 5;
+            _context134.n = 5;
             return api.get("team_members?id=eq.".concat(id, "&select=position"), token);
           case 5:
-            tmr = _context133.v;
+            tmr = _context134.v;
             if (!(!prof || !Array.isArray(tmr) || !tmr.length)) {
-              _context133.n = 6;
+              _context134.n = 6;
               break;
             }
             throw new Error("não foi possível confirmar o que ficou gravado");
@@ -28487,30 +28543,30 @@ function App() {
             same = function same(a, b) {
               return String(a == null ? "" : a).trim() === String(b == null ? "" : b).trim();
             };
-            diff = [["nome", data.name, saved.name], ["telefone", data.phone, saved.phone], ["aniversário", data.birthday, saved.birthday], ["posição", data.position, saved.position]].filter(function (_ref336) {
-              var _ref337 = _slicedToArray(_ref336, 3),
-                sent = _ref337[1],
-                got = _ref337[2];
+            diff = [["nome", data.name, saved.name], ["telefone", data.phone, saved.phone], ["aniversário", data.birthday, saved.birthday], ["posição", data.position, saved.position]].filter(function (_ref337) {
+              var _ref338 = _slicedToArray(_ref337, 3),
+                sent = _ref338[1],
+                got = _ref338[2];
               return !same(sent, got);
-            }).map(function (_ref338) {
-              var _ref339 = _slicedToArray(_ref338, 1),
-                n = _ref339[0];
+            }).map(function (_ref339) {
+              var _ref340 = _slicedToArray(_ref339, 1),
+                n = _ref340[0];
               return n;
             });
             if (!diff.length) {
-              _context133.n = 7;
+              _context134.n = 7;
               break;
             }
             throw new Error("a base de dados n\xE3o guardou: ".concat(diff.join(", ")));
           case 7:
-            return _context133.a(2, true);
+            return _context134.a(2, true);
           case 8:
-            _context133.p = 8;
-            _t170 = _context133.v;
-            writeFailed("guardar o perfil do membro", _t170);
-            return _context133.a(2, false);
+            _context134.p = 8;
+            _t171 = _context134.v;
+            writeFailed("guardar o perfil do membro", _t171);
+            return _context134.a(2, false);
         }
-      }, _callee133, null, [[1, 8]]);
+      }, _callee134, null, [[1, 8]]);
     })));
   };
   var _useState673 = useState(null),
@@ -28518,28 +28574,28 @@ function App() {
     teamError = _useState674[0],
     setTeamError = _useState674[1];
   var createTeam = function () {
-    var _ref340 = _asyncToGenerator(_regenerator().m(function _callee134(d) {
-      var criada, nome, issue, tid, invCode, sr, se, tr, newTeam, msg, _t171;
-      return _regenerator().w(function (_context134) {
-        while (1) switch (_context134.p = _context134.n) {
+    var _ref341 = _asyncToGenerator(_regenerator().m(function _callee135(d) {
+      var criada, nome, issue, tid, invCode, sr, se, tr, newTeam, msg, _t172;
+      return _regenerator().w(function (_context135) {
+        while (1) switch (_context135.p = _context135.n) {
           case 0:
             setTeamError(null);
             criada = false;
-            _context134.p = 1;
+            _context135.p = 1;
             nome = normTeamName(d.name);
             issue = teamNameIssue(nome);
             if (!issue) {
-              _context134.n = 2;
+              _context135.n = 2;
               break;
             }
             throw new Error(issue);
           case 2:
-            _context134.n = 3;
+            _context135.n = 3;
             return checkTeamName(nome, null, token);
           case 3:
             tid = crypto.randomUUID();
             invCode = Math.random().toString(36).substring(2, 5).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-            _context134.n = 4;
+            _context135.n = 4;
             return api.post('teams', _objectSpread(_objectSpread({
               id: tid,
               name: nome,
@@ -28559,7 +28615,7 @@ function App() {
             }), token);
           case 4:
             criada = true;
-            _context134.n = 5;
+            _context135.n = 5;
             return fetch("".concat(SB_URL, "/rest/v1/rpc/setup_new_team"), {
               method: 'POST',
               headers: {
@@ -28573,21 +28629,21 @@ function App() {
               })
             });
           case 5:
-            sr = _context134.v;
+            sr = _context135.v;
             if (sr.ok) {
-              _context134.n = 7;
+              _context135.n = 7;
               break;
             }
-            _context134.n = 6;
+            _context135.n = 6;
             return sr.json();
           case 6:
-            se = _context134.v;
+            se = _context135.v;
             throw new Error(se.message || se.hint || 'Erro ao configurar equipa');
           case 7:
-            _context134.n = 8;
+            _context135.n = 8;
             return api.get("teams?id=eq.".concat(tid), token);
           case 8:
-            tr = _context134.v;
+            tr = _context135.v;
             newTeam = aTeam(tr[0] || {
               id: tid,
               name: d.name,
@@ -28599,46 +28655,46 @@ function App() {
             setTeams(function (p) {
               return [].concat(_toConsumableArray(p), [newTeam]);
             });
-            _context134.n = 9;
+            _context135.n = 9;
             return switchTeam(tid);
           case 9:
-            _context134.n = 12;
+            _context135.n = 12;
             break;
           case 10:
-            _context134.p = 10;
-            _t171 = _context134.v;
+            _context135.p = 10;
+            _t172 = _context135.v;
             if (criada) {
-              _context134.n = 11;
+              _context135.n = 11;
               break;
             }
-            throw new Error(teamErrPt(_t171));
+            throw new Error(teamErrPt(_t172));
           case 11:
-            msg = errPt(_t171);
+            msg = errPt(_t172);
             setTeamError(msg);
             showToast("\u26A0\uFE0F ".concat(msg), T.brand);
           case 12:
-            return _context134.a(2);
+            return _context135.a(2);
         }
-      }, _callee134, null, [[1, 10]]);
+      }, _callee135, null, [[1, 10]]);
     }));
     return function createTeam(_x89) {
-      return _ref340.apply(this, arguments);
+      return _ref341.apply(this, arguments);
     };
   }();
   var editTeam = function () {
-    var _ref341 = _asyncToGenerator(_regenerator().m(function _callee135(id, patch) {
-      var nome, issue, res, _t172;
-      return _regenerator().w(function (_context135) {
-        while (1) switch (_context135.p = _context135.n) {
+    var _ref342 = _asyncToGenerator(_regenerator().m(function _callee136(id, patch) {
+      var nome, issue, res, _t173;
+      return _regenerator().w(function (_context136) {
+        while (1) switch (_context136.p = _context136.n) {
           case 0:
             if (!(patch && patch.name !== undefined)) {
-              _context135.n = 2;
+              _context136.n = 2;
               break;
             }
             nome = normTeamName(patch.name);
             issue = teamNameIssue(nome);
             if (!issue) {
-              _context135.n = 1;
+              _context136.n = 1;
               break;
             }
             throw new Error(issue);
@@ -28646,29 +28702,29 @@ function App() {
             patch = _objectSpread(_objectSpread({}, patch), {}, {
               name: nome
             });
-            _context135.n = 2;
+            _context136.n = 2;
             return checkTeamName(nome, id, token);
           case 2:
-            _context135.p = 2;
-            _context135.n = 3;
+            _context136.p = 2;
+            _context136.n = 3;
             return api.patch("teams?id=eq.".concat(id), patch, token);
           case 3:
-            res = _context135.v;
-            _context135.n = 6;
+            res = _context136.v;
+            _context136.n = 6;
             break;
           case 4:
-            _context135.p = 4;
-            _t172 = _context135.v;
-            if (!(patch && patch.name !== undefined && isTeamNameDup(_t172))) {
-              _context135.n = 5;
+            _context136.p = 4;
+            _t173 = _context136.v;
+            if (!(patch && patch.name !== undefined && isTeamNameDup(_t173))) {
+              _context136.n = 5;
               break;
             }
             throw new Error(TEAM_NAME_TAKEN);
           case 5:
-            throw _t172;
+            throw _t173;
           case 6:
             if (!(!Array.isArray(res) || !res.length)) {
-              _context135.n = 7;
+              _context136.n = 7;
               break;
             }
             throw new Error("Não foi possível guardar (sem permissão?)");
@@ -28679,34 +28735,34 @@ function App() {
               });
             });
           case 8:
-            return _context135.a(2);
+            return _context136.a(2);
         }
-      }, _callee135, null, [[2, 4]]);
+      }, _callee136, null, [[2, 4]]);
     }));
     return function editTeam(_x90, _x91) {
-      return _ref341.apply(this, arguments);
+      return _ref342.apply(this, arguments);
     };
   }();
   var deleteTeam = function () {
-    var _ref342 = _asyncToGenerator(_regenerator().m(function _callee136(teamId) {
-      var still, remaining, _t173;
-      return _regenerator().w(function (_context136) {
-        while (1) switch (_context136.p = _context136.n) {
+    var _ref343 = _asyncToGenerator(_regenerator().m(function _callee137(teamId) {
+      var still, remaining, _t174;
+      return _regenerator().w(function (_context137) {
+        while (1) switch (_context137.p = _context137.n) {
           case 0:
-            _context136.n = 1;
+            _context137.n = 1;
             return api.del("teams?id=eq.".concat(teamId), token);
           case 1:
-            _context136.n = 2;
+            _context137.n = 2;
             return api.get("teams?id=eq.".concat(teamId, "&select=id"), token);
           case 2:
-            still = _context136.v;
+            still = _context137.v;
             if (!still.length) {
-              _context136.n = 3;
+              _context137.n = 3;
               break;
             }
             throw new Error("Não foi possível apagar (sem permissão?)");
           case 3:
-            _context136.p = 3;
+            _context137.p = 3;
             remaining = teams.filter(function (t) {
               return t.id !== teamId;
             });
@@ -28714,13 +28770,13 @@ function App() {
             setSub(null);
             setTab("home");
             if (!(remaining.length > 0)) {
-              _context136.n = 5;
+              _context137.n = 5;
               break;
             }
-            _context136.n = 4;
+            _context137.n = 4;
             return switchTeam(remaining[0].id);
           case 4:
-            _context136.n = 6;
+            _context137.n = 6;
             break;
           case 5:
             setTeamId(null);
@@ -28732,19 +28788,19 @@ function App() {
             setPresences({});
             setAbsences([]);
           case 6:
-            _context136.n = 8;
+            _context137.n = 8;
             break;
           case 7:
-            _context136.p = 7;
-            _t173 = _context136.v;
-            console.error('deleteTeam error:', _t173);
+            _context137.p = 7;
+            _t174 = _context137.v;
+            console.error('deleteTeam error:', _t174);
           case 8:
-            return _context136.a(2);
+            return _context137.a(2);
         }
-      }, _callee136, null, [[3, 7]]);
+      }, _callee137, null, [[3, 7]]);
     }));
     return function deleteTeam(_x92) {
-      return _ref342.apply(this, arguments);
+      return _ref343.apply(this, arguments);
     };
   }();
   var _useState675 = useState(null),
@@ -28790,16 +28846,16 @@ function App() {
     return o;
   }();
   var refreshJoinNotices = function () {
-    var _ref343 = _asyncToGenerator(_regenerator().m(function _callee138() {
+    var _ref344 = _asyncToGenerator(_regenerator().m(function _callee139() {
       var ids, novas;
-      return _regenerator().w(function (_context138) {
-        while (1) switch (_context138.n) {
+      return _regenerator().w(function (_context139) {
+        while (1) switch (_context139.n) {
           case 0:
             if (!(!token || !myUserId || RO.on || joinFnMissing.current)) {
-              _context138.n = 1;
+              _context139.n = 1;
               break;
             }
-            return _context138.a(2);
+            return _context139.a(2);
           case 1:
             ids = _toConsumableArray(adminIdsRef.current).filter(function (id) {
               return teamsRef.current.some(function (t) {
@@ -28807,34 +28863,34 @@ function App() {
               });
             });
             novas = {};
-            _context138.n = 2;
+            _context139.n = 2;
             return Promise.all(ids.map(function () {
-              var _ref344 = _asyncToGenerator(_regenerator().m(function _callee137(id) {
-                var _t174;
-                return _regenerator().w(function (_context137) {
-                  while (1) switch (_context137.p = _context137.n) {
+              var _ref345 = _asyncToGenerator(_regenerator().m(function _callee138(id) {
+                var _t175;
+                return _regenerator().w(function (_context138) {
+                  while (1) switch (_context138.p = _context138.n) {
                     case 0:
-                      _context137.p = 0;
-                      _context137.n = 1;
+                      _context138.p = 0;
+                      _context138.n = 1;
                       return lerAvisosEntrada(id, token);
                     case 1:
-                      novas[id] = _context137.v;
-                      _context137.n = 3;
+                      novas[id] = _context138.v;
+                      _context138.n = 3;
                       break;
                     case 2:
-                      _context137.p = 2;
-                      _t174 = _context137.v;
-                      if (/could not find the function|PGRST202|42883|does not exist|\b404\b/i.test(String(_t174 && _t174.message))) {
+                      _context138.p = 2;
+                      _t175 = _context138.v;
+                      if (/could not find the function|PGRST202|42883|does not exist|\b404\b/i.test(String(_t175 && _t175.message))) {
                         joinFnMissing.current = true;
                         novas[id] = [];
                       }
                     case 3:
-                      return _context137.a(2);
+                      return _context138.a(2);
                   }
-                }, _callee137, null, [[0, 2]]);
+                }, _callee138, null, [[0, 2]]);
               }));
               return function (_x93) {
-                return _ref344.apply(this, arguments);
+                return _ref345.apply(this, arguments);
               };
             }()));
           case 2:
@@ -28842,43 +28898,43 @@ function App() {
               return _objectSpread(_objectSpread({}, prev), novas);
             });
           case 3:
-            return _context138.a(2);
+            return _context139.a(2);
         }
-      }, _callee138);
+      }, _callee139);
     }));
     return function refreshJoinNotices() {
-      return _ref343.apply(this, arguments);
+      return _ref344.apply(this, arguments);
     };
   }();
   var claimsFlight = React.useRef(false);
   var claimsAgain = React.useRef(false);
   var _refreshClaims = function () {
-    var _ref345 = _asyncToGenerator(_regenerator().m(function _callee140() {
-      var warns, mine, list, fresh, ids, rows, counts, countFailed, _t176, _t177, _t178;
-      return _regenerator().w(function (_context140) {
-        while (1) switch (_context140.p = _context140.n) {
+    var _ref346 = _asyncToGenerator(_regenerator().m(function _callee141() {
+      var warns, mine, list, fresh, ids, rows, counts, countFailed, _t177, _t178, _t179;
+      return _regenerator().w(function (_context141) {
+        while (1) switch (_context141.p = _context141.n) {
           case 0:
             if (!(!token || !myUserId || RO.on)) {
-              _context140.n = 1;
+              _context141.n = 1;
               break;
             }
-            return _context140.a(2);
+            return _context141.a(2);
           case 1:
             if (!claimsFlight.current) {
-              _context140.n = 2;
+              _context141.n = 2;
               break;
             }
             claimsAgain.current = true;
-            return _context140.a(2);
+            return _context141.a(2);
           case 2:
             claimsFlight.current = true;
             warns = [];
-            _context140.p = 3;
-            _context140.p = 4;
-            _context140.n = 5;
+            _context141.p = 3;
+            _context141.p = 4;
+            _context141.n = 5;
             return rpcCall('my_claims', {}, token);
           case 5:
-            mine = _context140.v;
+            mine = _context141.v;
             list = Array.isArray(mine) ? mine : [];
             setMyClaims(list);
             fresh = list.find(function (c) {
@@ -28887,114 +28943,114 @@ function App() {
               }) && !handledApprovedRef.current.has(c.id);
             });
             if (!fresh) {
-              _context140.n = 7;
+              _context141.n = 7;
               break;
             }
             handledApprovedRef.current.add(fresh.id);
-            _context140.n = 6;
+            _context141.n = 6;
             return initApp(token, myUserId);
           case 6:
             showToast("O admin aprovou: \xE9s o perfil ".concat(fresh.member_name || "").trim(), T.navy);
           case 7:
-            _context140.n = 9;
+            _context141.n = 9;
             break;
           case 8:
-            _context140.p = 8;
-            _t176 = _context140.v;
-            console.warn("my_claims failed:", _t176 && _t176.message);
+            _context141.p = 8;
+            _t177 = _context141.v;
+            console.warn("my_claims failed:", _t177 && _t177.message);
             warns.push("Não foi possível carregar os teus pedidos de perfil.");
           case 9:
-            _context140.p = 9;
+            _context141.p = 9;
             ids = new Set(teamsRef.current.filter(function (t) {
               return t.createdBy === myUserId;
             }).map(function (t) {
               return t.id;
             }));
-            _context140.p = 10;
-            _context140.n = 11;
+            _context141.p = 10;
+            _context141.n = 11;
             return api.get("team_members?user_id=eq.".concat(myUserId, "&role=eq.admin&select=team_id"), token);
           case 11:
-            rows = _context140.v;
+            rows = _context141.v;
             (Array.isArray(rows) ? rows : []).forEach(function (r) {
               return ids.add(r.team_id);
             });
-            _context140.n = 13;
+            _context141.n = 13;
             break;
           case 12:
-            _context140.p = 12;
-            _t177 = _context140.v;
-            console.warn("admin teams read failed:", _t177 && _t177.message);
+            _context141.p = 12;
+            _t178 = _context141.v;
+            console.warn("admin teams read failed:", _t178 && _t178.message);
             warns.push("Não foi possível ver as equipas onde és administrador. Os pedidos de perfil podem não aparecer.");
           case 13:
             setAdminTeamIds(new Set(ids));
             adminIdsRef.current = new Set(ids);
             counts = {};
             countFailed = false;
-            _context140.n = 14;
+            _context141.n = 14;
             return Promise.all(_toConsumableArray(ids).filter(function (id) {
               return teamsRef.current.some(function (t) {
                 return t.id === id;
               });
             }).map(function () {
-              var _ref346 = _asyncToGenerator(_regenerator().m(function _callee139(id) {
-                var _r5, _t175;
-                return _regenerator().w(function (_context139) {
-                  while (1) switch (_context139.p = _context139.n) {
+              var _ref347 = _asyncToGenerator(_regenerator().m(function _callee140(id) {
+                var _r6, _t176;
+                return _regenerator().w(function (_context140) {
+                  while (1) switch (_context140.p = _context140.n) {
                     case 0:
-                      _context139.p = 0;
-                      _context139.n = 1;
+                      _context140.p = 0;
+                      _context140.n = 1;
                       return rpcCall('list_team_claims', {
                         p_team_id: id
                       }, token);
                     case 1:
-                      _r5 = _context139.v;
-                      claimNamesRemember(_r5, "member_name", "member_avatar");
-                      counts[id] = (Array.isArray(_r5) ? _r5 : []).filter(function (c) {
+                      _r6 = _context140.v;
+                      claimNamesRemember(_r6, "member_name", "member_avatar");
+                      counts[id] = (Array.isArray(_r6) ? _r6 : []).filter(function (c) {
                         return c.status === "pendente" && (!c.question || !!c.answer);
                       }).length;
-                      _context139.n = 3;
+                      _context140.n = 3;
                       break;
                     case 2:
-                      _context139.p = 2;
-                      _t175 = _context139.v;
-                      console.warn("list_team_claims failed:", _t175 && _t175.message);
+                      _context140.p = 2;
+                      _t176 = _context140.v;
+                      console.warn("list_team_claims failed:", _t176 && _t176.message);
                       countFailed = true;
                     case 3:
-                      return _context139.a(2);
+                      return _context140.a(2);
                   }
-                }, _callee139, null, [[0, 2]]);
+                }, _callee140, null, [[0, 2]]);
               }));
               return function (_x94) {
-                return _ref346.apply(this, arguments);
+                return _ref347.apply(this, arguments);
               };
             }()));
           case 14:
             if (countFailed) warns.push("Não foi possível contar os pedidos de perfil pendentes.");
             setClaimCounts(counts);
-            _context140.n = 16;
+            _context141.n = 16;
             break;
           case 15:
-            _context140.p = 15;
-            _t178 = _context140.v;
-            console.warn("claim counts failed:", _t178 && _t178.message);
+            _context141.p = 15;
+            _t179 = _context141.v;
+            console.warn("claim counts failed:", _t179 && _t179.message);
             warns.push("Não foi possível contar os pedidos de perfil pendentes.");
           case 16:
             setClaimsWarn(warns.length ? _toConsumableArray(new Set(warns)).join(" ") : false);
           case 17:
-            _context140.p = 17;
+            _context141.p = 17;
             claimsFlight.current = false;
             if (claimsAgain.current) {
               claimsAgain.current = false;
               _refreshClaims();
             }
-            return _context140.f(17);
+            return _context141.f(17);
           case 18:
-            return _context140.a(2);
+            return _context141.a(2);
         }
-      }, _callee140, null, [[10, 12], [9, 15], [4, 8], [3,, 17, 18]]);
+      }, _callee141, null, [[10, 12], [9, 15], [4, 8], [3,, 17, 18]]);
     }));
     return function refreshClaims() {
-      return _ref345.apply(this, arguments);
+      return _ref346.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -29016,228 +29072,228 @@ function App() {
     if (tab === "geral" && appReady && token && myUserId && !RO.on) _refreshClaims();
   }, [tab]);
   var listClaimable = function () {
-    var _ref347 = _asyncToGenerator(_regenerator().m(function _callee141(code) {
-      var _r6, _t179;
-      return _regenerator().w(function (_context141) {
-        while (1) switch (_context141.p = _context141.n) {
+    var _ref348 = _asyncToGenerator(_regenerator().m(function _callee142(code) {
+      var _r7, _t180;
+      return _regenerator().w(function (_context142) {
+        while (1) switch (_context142.p = _context142.n) {
           case 0:
-            _context141.p = 0;
-            _context141.n = 1;
+            _context142.p = 0;
+            _context142.n = 1;
             return rpcCall('list_claimable_members', {
               p_code: String(code || "").trim().toUpperCase()
             }, token);
           case 1:
-            _r6 = _context141.v;
-            return _context141.a(2, Array.isArray(_r6) ? _r6 : []);
+            _r7 = _context142.v;
+            return _context142.a(2, Array.isArray(_r7) ? _r7 : []);
           case 2:
-            _context141.p = 2;
-            _t179 = _context141.v;
-            console.warn("list_claimable_members failed:", _t179 && _t179.message);
-            throw _t179;
+            _context142.p = 2;
+            _t180 = _context142.v;
+            console.warn("list_claimable_members failed:", _t180 && _t180.message);
+            throw _t180;
           case 3:
-            return _context141.a(2);
+            return _context142.a(2);
         }
-      }, _callee141, null, [[0, 2]]);
+      }, _callee142, null, [[0, 2]]);
     }));
     return function listClaimable(_x95) {
-      return _ref347.apply(this, arguments);
+      return _ref348.apply(this, arguments);
     };
   }();
   var requestClaim = function () {
-    var _ref348 = _asyncToGenerator(_regenerator().m(function _callee142(code, memberId, note) {
-      return _regenerator().w(function (_context142) {
-        while (1) switch (_context142.n) {
+    var _ref349 = _asyncToGenerator(_regenerator().m(function _callee143(code, memberId, note) {
+      return _regenerator().w(function (_context143) {
+        while (1) switch (_context143.n) {
           case 0:
-            _context142.n = 1;
+            _context143.n = 1;
             return rpcCall('request_claim', {
               p_code: String(code || "").trim().toUpperCase(),
               p_member_id: memberId,
               p_note: note ? note : null
             }, token);
           case 1:
-            _context142.n = 2;
+            _context143.n = 2;
             return _refreshClaims();
           case 2:
-            return _context142.a(2);
+            return _context143.a(2);
         }
-      }, _callee142);
+      }, _callee143);
     }));
     return function requestClaim(_x96, _x97, _x98) {
-      return _ref348.apply(this, arguments);
+      return _ref349.apply(this, arguments);
     };
   }();
   var editClaimNote = function () {
-    var _ref349 = _asyncToGenerator(_regenerator().m(function _callee143(id, note) {
-      return _regenerator().w(function (_context143) {
-        while (1) switch (_context143.n) {
+    var _ref350 = _asyncToGenerator(_regenerator().m(function _callee144(id, note) {
+      return _regenerator().w(function (_context144) {
+        while (1) switch (_context144.n) {
           case 0:
-            _context143.n = 1;
+            _context144.n = 1;
             return rpcCall('update_claim_note', {
               p_claim_id: id,
               p_note: note ? note : null
             }, token);
           case 1:
-            _context143.n = 2;
-            return _refreshClaims();
-          case 2:
-            showToast("Mensagem atualizada", T.navy);
-          case 3:
-            return _context143.a(2);
-        }
-      }, _callee143);
-    }));
-    return function editClaimNote(_x99, _x100) {
-      return _ref349.apply(this, arguments);
-    };
-  }();
-  var answerClaim = function () {
-    var _ref350 = _asyncToGenerator(_regenerator().m(function _callee144(id, text) {
-      return _regenerator().w(function (_context144) {
-        while (1) switch (_context144.n) {
-          case 0:
-            _context144.n = 1;
-            return rpcCall('answer_claim_question', {
-              p_claim_id: id,
-              p_answer: text
-            }, token);
-          case 1:
             _context144.n = 2;
             return _refreshClaims();
           case 2:
-            showToast(text ? "Resposta enviada" : "Resposta apagada", T.navy);
+            showToast("Mensagem atualizada", T.navy);
           case 3:
             return _context144.a(2);
         }
       }, _callee144);
     }));
-    return function answerClaim(_x101, _x102) {
+    return function editClaimNote(_x99, _x100) {
       return _ref350.apply(this, arguments);
+    };
+  }();
+  var answerClaim = function () {
+    var _ref351 = _asyncToGenerator(_regenerator().m(function _callee145(id, text) {
+      return _regenerator().w(function (_context145) {
+        while (1) switch (_context145.n) {
+          case 0:
+            _context145.n = 1;
+            return rpcCall('answer_claim_question', {
+              p_claim_id: id,
+              p_answer: text
+            }, token);
+          case 1:
+            _context145.n = 2;
+            return _refreshClaims();
+          case 2:
+            showToast(text ? "Resposta enviada" : "Resposta apagada", T.navy);
+          case 3:
+            return _context145.a(2);
+        }
+      }, _callee145);
+    }));
+    return function answerClaim(_x101, _x102) {
+      return _ref351.apply(this, arguments);
     };
   }();
   var myQuestionCount = Array.isArray(myClaims) ? myClaims.filter(function (c) {
     return c.status === "pendente" && c.question && !c.answer;
   }).length : 0;
   var cancelClaim = function () {
-    var _ref351 = _asyncToGenerator(_regenerator().m(function _callee145(id) {
-      return _regenerator().w(function (_context145) {
-        while (1) switch (_context145.n) {
-          case 0:
-            _context145.n = 1;
-            return rpcCall('cancel_claim', {
-              p_claim_id: id
-            }, token);
-          case 1:
-            _context145.n = 2;
-            return _refreshClaims();
-          case 2:
-            showToast("Pedido cancelado", T.navy);
-          case 3:
-            return _context145.a(2);
-        }
-      }, _callee145);
-    }));
-    return function cancelClaim(_x103) {
-      return _ref351.apply(this, arguments);
-    };
-  }();
-  var claimsChanged = function () {
-    var _ref352 = _asyncToGenerator(_regenerator().m(function _callee146() {
+    var _ref352 = _asyncToGenerator(_regenerator().m(function _callee146(id) {
       return _regenerator().w(function (_context146) {
         while (1) switch (_context146.n) {
           case 0:
             _context146.n = 1;
-            return refresh();
+            return rpcCall('cancel_claim', {
+              p_claim_id: id
+            }, token);
           case 1:
             _context146.n = 2;
             return _refreshClaims();
           case 2:
+            showToast("Pedido cancelado", T.navy);
+          case 3:
             return _context146.a(2);
         }
       }, _callee146);
     }));
-    return function claimsChanged() {
+    return function cancelClaim(_x103) {
       return _ref352.apply(this, arguments);
     };
   }();
-  var joinTeam = function () {
-    var _ref353 = _asyncToGenerator(_regenerator().m(function _callee147(t, code) {
-      var raw, tr, _t180, _t181;
+  var claimsChanged = function () {
+    var _ref353 = _asyncToGenerator(_regenerator().m(function _callee147() {
       return _regenerator().w(function (_context147) {
-        while (1) switch (_context147.p = _context147.n) {
+        while (1) switch (_context147.n) {
           case 0:
-            _context147.p = 0;
             _context147.n = 1;
+            return refresh();
+          case 1:
+            _context147.n = 2;
+            return _refreshClaims();
+          case 2:
+            return _context147.a(2);
+        }
+      }, _callee147);
+    }));
+    return function claimsChanged() {
+      return _ref353.apply(this, arguments);
+    };
+  }();
+  var joinTeam = function () {
+    var _ref354 = _asyncToGenerator(_regenerator().m(function _callee148(t, code) {
+      var raw, tr, _t181, _t182;
+      return _regenerator().w(function (_context148) {
+        while (1) switch (_context148.p = _context148.n) {
+          case 0:
+            _context148.p = 0;
+            _context148.n = 1;
             return rpcCall('join_team_with_code', {
               p_code: String(code || t.inviteCode || "").trim().toUpperCase()
             }, token);
           case 1:
-            _context147.n = 5;
+            _context148.n = 5;
             break;
           case 2:
-            _context147.p = 2;
-            _t180 = _context147.v;
-            raw = String(_t180 && _t180.message || "");
+            _context148.p = 2;
+            _t181 = _context148.v;
+            raw = String(_t181 && _t181.message || "");
             if (!/invalid code/i.test(raw)) {
-              _context147.n = 3;
+              _context148.n = 3;
               break;
             }
             alert("Código não encontrado. Confirma com o admin.");
-            return _context147.a(2);
+            return _context148.a(2);
           case 3:
             if (!/not authenticated/i.test(raw)) {
-              _context147.n = 4;
+              _context148.n = 4;
               break;
             }
             alert("A sessão expirou. Entra outra vez.");
-            return _context147.a(2);
+            return _context148.a(2);
           case 4:
             if (raw.includes('duplicate key')) {
-              _context147.n = 5;
+              _context148.n = 5;
               break;
             }
-            alert("Erro ao entrar na equipa: ".concat(errPt(_t180, "tenta novamente")));
-            return _context147.a(2);
+            alert("Erro ao entrar na equipa: ".concat(errPt(_t181, "tenta novamente")));
+            return _context148.a(2);
           case 5:
             setTeams(function (prev) {
               return prev.some(function (x) {
                 return x.id === t.id;
               }) ? prev : [].concat(_toConsumableArray(prev), [t]);
             });
-            _context147.p = 6;
-            _context147.n = 7;
+            _context148.p = 6;
+            _context148.n = 7;
             return api.get("teams?id=eq.".concat(t.id), token);
           case 7:
-            tr = _context147.v;
+            tr = _context148.v;
             if (Array.isArray(tr) && tr[0]) setTeams(function (prev) {
               return prev.map(function (x) {
                 return x.id === t.id ? _objectSpread(_objectSpread({}, x), aTeam(tr[0])) : x;
               });
             });
-            _context147.n = 9;
+            _context148.n = 9;
             break;
           case 8:
-            _context147.p = 8;
-            _t181 = _context147.v;
-            console.warn('teams reload after join failed:', _t181 && _t181.message);
+            _context148.p = 8;
+            _t182 = _context148.v;
+            console.warn('teams reload after join failed:', _t182 && _t182.message);
           case 9:
-            _context147.n = 10;
+            _context148.n = 10;
             return switchTeam(t.id);
           case 10:
-            return _context147.a(2);
+            return _context148.a(2);
         }
-      }, _callee147, null, [[6, 8], [0, 2]]);
+      }, _callee148, null, [[6, 8], [0, 2]]);
     }));
     return function joinTeam(_x104, _x105) {
-      return _ref353.apply(this, arguments);
+      return _ref354.apply(this, arguments);
     };
   }();
   var findTeamByCode = function () {
-    var _ref354 = _asyncToGenerator(_regenerator().m(function _callee148(code) {
-      var r, d, t, _t182;
-      return _regenerator().w(function (_context148) {
-        while (1) switch (_context148.p = _context148.n) {
+    var _ref355 = _asyncToGenerator(_regenerator().m(function _callee149(code) {
+      var r, d, t, _t183;
+      return _regenerator().w(function (_context149) {
+        while (1) switch (_context149.p = _context149.n) {
           case 0:
-            _context148.n = 1;
+            _context149.n = 1;
             return fetch("".concat(SB_URL, "/rest/v1/rpc/find_team_by_code"), {
               method: 'POST',
               headers: {
@@ -29250,36 +29306,36 @@ function App() {
               })
             });
           case 1:
-            r = _context148.v;
+            r = _context149.v;
             if (r.ok) {
-              _context148.n = 2;
+              _context149.n = 2;
               break;
             }
             throw new Error("N\xE3o foi poss\xEDvel procurar a equipa (erro ".concat(r.status, ")."));
           case 2:
             d = null;
-            _context148.p = 3;
-            _context148.n = 4;
+            _context149.p = 3;
+            _context149.n = 4;
             return r.json();
           case 4:
-            d = _context148.v;
-            _context148.n = 6;
+            d = _context149.v;
+            _context149.n = 6;
             break;
           case 5:
-            _context148.p = 5;
-            _t182 = _context148.v;
+            _context149.p = 5;
+            _t183 = _context149.v;
             d = null;
           case 6:
             t = Array.isArray(d) ? d[0] : d;
-            return _context148.a(2, t !== null && t !== void 0 && t.id ? aTeam(_objectSpread(_objectSpread({}, t), {}, {
+            return _context149.a(2, t !== null && t !== void 0 && t.id ? aTeam(_objectSpread(_objectSpread({}, t), {}, {
               invite_code: t.invite_code,
               league_url: undefined
             })) : null);
         }
-      }, _callee148, null, [[3, 5]]);
+      }, _callee149, null, [[3, 5]]);
     }));
     return function findTeamByCode(_x106) {
-      return _ref354.apply(this, arguments);
+      return _ref355.apply(this, arguments);
     };
   }();
   var _useState685 = useState(function () {
@@ -29304,19 +29360,19 @@ function App() {
     }
   }, [appReady, pendingInvite, teams]);
   var subscribeToPush = function () {
-    var _ref355 = _asyncToGenerator(_regenerator().m(function _callee149(tok, uid) {
-      var reg, _sub, existing, subJson, res, _subJson$keys, _subJson$keys2, _t183, _t184, _t185, _t186;
-      return _regenerator().w(function (_context149) {
-        while (1) switch (_context149.p = _context149.n) {
+    var _ref356 = _asyncToGenerator(_regenerator().m(function _callee150(tok, uid) {
+      var reg, _sub, existing, subJson, res, _subJson$keys, _subJson$keys2, _t184, _t185, _t186, _t187;
+      return _regenerator().w(function (_context150) {
+        while (1) switch (_context150.p = _context150.n) {
           case 0:
             if (!RO.on) {
-              _context149.n = 1;
+              _context150.n = 1;
               break;
             }
-            return _context149.a(2);
+            return _context150.a(2);
           case 1:
-            _context149.p = 1;
-            _context149.n = 2;
+            _context150.p = 1;
+            _context150.n = 2;
             return Promise.race([navigator.serviceWorker.ready, new Promise(function (_, rej) {
               return setTimeout(function () {
                 return rej(Object.assign(new Error("service worker sem ready"), {
@@ -29325,38 +29381,38 @@ function App() {
               }, 8000);
             })]);
           case 2:
-            reg = _context149.v;
-            _context149.p = 3;
-            _context149.n = 4;
+            reg = _context150.v;
+            _context150.p = 3;
+            _context150.n = 4;
             return reg.pushManager.getSubscription();
           case 4:
-            existing = _context149.v;
-            _t183 = existing;
-            if (_t183) {
-              _context149.n = 6;
+            existing = _context150.v;
+            _t184 = existing;
+            if (_t184) {
+              _context150.n = 6;
               break;
             }
-            _context149.n = 5;
+            _context150.n = 5;
             return reg.pushManager.subscribe({
               userVisibleOnly: true,
               applicationServerKey: VAPID_PUBLIC
             });
           case 5:
-            _t183 = _context149.v;
+            _t184 = _context150.v;
           case 6:
-            _sub = _t183;
-            _context149.n = 8;
+            _sub = _t184;
+            _context150.n = 8;
             break;
           case 7:
-            _context149.p = 7;
-            _t184 = _context149.v;
-            throw Object.assign(_t184, {
-              pushCode: _t184 && _t184.pushCode || "subscrever"
+            _context150.p = 7;
+            _t185 = _context150.v;
+            throw Object.assign(_t185, {
+              pushCode: _t185 && _t185.pushCode || "subscrever"
             });
           case 8:
             subJson = _sub.toJSON();
-            _context149.p = 9;
-            _context149.n = 10;
+            _context150.p = 9;
+            _context150.n = 10;
             return fetch("".concat(SB_URL, "/rest/v1/push_subscriptions?on_conflict=user_id,endpoint"), {
               method: "POST",
               headers: {
@@ -29373,18 +29429,18 @@ function App() {
               })
             });
           case 10:
-            res = _context149.v;
-            _context149.n = 12;
+            res = _context150.v;
+            _context150.n = 12;
             break;
           case 11:
-            _context149.p = 11;
-            _t185 = _context149.v;
-            throw Object.assign(_t185, {
+            _context150.p = 11;
+            _t186 = _context150.v;
+            throw Object.assign(_t186, {
               pushCode: "gravar"
             });
           case 12:
             if (!(!res.ok && res.status !== 409)) {
-              _context149.n = 13;
+              _context150.n = 13;
               break;
             }
             throw Object.assign(new Error("erro ".concat(res.status)), {
@@ -29392,93 +29448,93 @@ function App() {
             });
           case 13:
             setPushIssue(null);
-            _context149.n = 15;
+            _context150.n = 15;
             break;
           case 14:
-            _context149.p = 14;
-            _t186 = _context149.v;
-            console.warn("Push subscribe failed:", _t186 && _t186.message);
+            _context150.p = 14;
+            _t187 = _context150.v;
+            console.warn("Push subscribe failed:", _t187 && _t187.message);
             setPushIssue({
-              code: _t186 && _t186.pushCode || "subscrever",
-              detail: _t186 && _t186.pushCode === "gravar" && /^erro \d+$/.test(String(_t186.message)) ? _t186.message : ""
+              code: _t187 && _t187.pushCode || "subscrever",
+              detail: _t187 && _t187.pushCode === "gravar" && /^erro \d+$/.test(String(_t187.message)) ? _t187.message : ""
             });
           case 15:
-            return _context149.a(2);
+            return _context150.a(2);
         }
-      }, _callee149, null, [[9, 11], [3, 7], [1, 14]]);
+      }, _callee150, null, [[9, 11], [3, 7], [1, 14]]);
     }));
     return function subscribeToPush(_x107, _x108) {
-      return _ref355.apply(this, arguments);
+      return _ref356.apply(this, arguments);
     };
   }();
   var checkPush = function () {
-    var _ref356 = _asyncToGenerator(_regenerator().m(function _callee150(tok, uid, ask) {
+    var _ref357 = _asyncToGenerator(_regenerator().m(function _callee151(tok, uid, ask) {
       var perm;
-      return _regenerator().w(function (_context150) {
-        while (1) switch (_context150.n) {
+      return _regenerator().w(function (_context151) {
+        while (1) switch (_context151.n) {
           case 0:
             if (!RO.on) {
-              _context150.n = 1;
+              _context151.n = 1;
               break;
             }
-            return _context150.a(2);
+            return _context151.a(2);
           case 1:
             if (!(!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window))) {
-              _context150.n = 2;
+              _context151.n = 2;
               break;
             }
             setPushIssue({
               code: isIOSDevice() && !isStandaloneApp() ? "ios-instalar" : "sem-suporte"
             });
-            return _context150.a(2);
+            return _context151.a(2);
           case 2:
             if (!(Notification.permission === "denied")) {
-              _context150.n = 3;
+              _context151.n = 3;
               break;
             }
             setPushIssue({
               code: "bloqueado"
             });
-            return _context150.a(2);
+            return _context151.a(2);
           case 3:
             if (!(Notification.permission === "default")) {
-              _context150.n = 7;
+              _context151.n = 7;
               break;
             }
             if (ask) {
-              _context150.n = 4;
+              _context151.n = 4;
               break;
             }
-            return _context150.a(2);
+            return _context151.a(2);
           case 4:
-            _context150.n = 5;
+            _context151.n = 5;
             return Notification.requestPermission();
           case 5:
-            perm = _context150.v;
+            perm = _context151.v;
             if (!(perm === "denied")) {
-              _context150.n = 6;
+              _context151.n = 6;
               break;
             }
             setPushIssue({
               code: "bloqueado"
             });
-            return _context150.a(2);
+            return _context151.a(2);
           case 6:
             if (!(perm !== "granted")) {
-              _context150.n = 7;
+              _context151.n = 7;
               break;
             }
-            return _context150.a(2);
+            return _context151.a(2);
           case 7:
-            _context150.n = 8;
+            _context151.n = 8;
             return subscribeToPush(tok, uid);
           case 8:
-            return _context150.a(2);
+            return _context151.a(2);
         }
-      }, _callee150);
+      }, _callee151);
     }));
     return function checkPush(_x109, _x110, _x111) {
-      return _ref356.apply(this, arguments);
+      return _ref357.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -29507,28 +29563,28 @@ function App() {
     }, 3000);
   };
   var sendPushToTeam = function () {
-    var _ref357 = _asyncToGenerator(_regenerator().m(function _callee151(teamId, members, title, body) {
-      var userIds, res, det, _t187, _t188;
-      return _regenerator().w(function (_context151) {
-        while (1) switch (_context151.p = _context151.n) {
+    var _ref358 = _asyncToGenerator(_regenerator().m(function _callee152(teamId, members, title, body) {
+      var userIds, res, det, _t188, _t189;
+      return _regenerator().w(function (_context152) {
+        while (1) switch (_context152.p = _context152.n) {
           case 0:
             if (!RO.on) {
-              _context151.n = 1;
+              _context152.n = 1;
               break;
             }
-            return _context151.a(2);
+            return _context152.a(2);
           case 1:
             userIds = members.map(function (m) {
               return m.userId;
             }).filter(Boolean);
             if (userIds.length) {
-              _context151.n = 2;
+              _context152.n = 2;
               break;
             }
-            return _context151.a(2);
+            return _context152.a(2);
           case 2:
-            _context151.p = 2;
-            _context151.n = 3;
+            _context152.p = 2;
+            _context152.n = 3;
             return fetch("".concat(SB_URL, "/functions/v1/send-team-push"), {
               method: "POST",
               headers: {
@@ -29544,47 +29600,47 @@ function App() {
               })
             });
           case 3:
-            res = _context151.v;
+            res = _context152.v;
             if (res.ok) {
-              _context151.n = 8;
+              _context152.n = 8;
               break;
             }
             det = "";
-            _context151.p = 4;
-            _context151.n = 5;
+            _context152.p = 4;
+            _context152.n = 5;
             return res.text();
           case 5:
-            det = _context151.v.slice(0, 80);
-            _context151.n = 7;
+            det = _context152.v.slice(0, 80);
+            _context152.n = 7;
             break;
           case 6:
-            _context151.p = 6;
-            _t187 = _context151.v;
+            _context152.p = 6;
+            _t188 = _context152.v;
           case 7:
             throw new Error("HTTP ".concat(res.status).concat(det ? " " + det : ""));
           case 8:
-            _context151.n = 10;
+            _context152.n = 10;
             break;
           case 9:
-            _context151.p = 9;
-            _t188 = _context151.v;
-            notePushFail(_t188 && _t188.message);
+            _context152.p = 9;
+            _t189 = _context152.v;
+            notePushFail(_t189 && _t189.message);
           case 10:
-            return _context151.a(2);
+            return _context152.a(2);
         }
-      }, _callee151, null, [[4, 6], [2, 9]]);
+      }, _callee152, null, [[4, 6], [2, 9]]);
     }));
     return function sendPushToTeam(_x112, _x113, _x114, _x115) {
-      return _ref357.apply(this, arguments);
+      return _ref358.apply(this, arguments);
     };
   }();
   var addFineWithToast = function () {
-    var _ref358 = _asyncToGenerator(_regenerator().m(function _callee152(d) {
+    var _ref359 = _asyncToGenerator(_regenerator().m(function _callee153(d) {
       var m;
-      return _regenerator().w(function (_context152) {
-        while (1) switch (_context152.n) {
+      return _regenerator().w(function (_context153) {
+        while (1) switch (_context153.n) {
           case 0:
-            _context152.n = 1;
+            _context153.n = 1;
             return addFine(d);
           case 1:
             m = members.find(function (x) {
@@ -29599,43 +29655,43 @@ function App() {
               }) || team)), " \u2014 ").concat(d.reason || "Multa atribuída")).catch(function () {});
             }
           case 2:
-            return _context152.a(2);
+            return _context153.a(2);
         }
-      }, _callee152);
+      }, _callee153);
     }));
     return function addFineWithToast(_x116) {
-      return _ref358.apply(this, arguments);
+      return _ref359.apply(this, arguments);
     };
   }();
   var addCardWithAlert = function () {
-    var _ref359 = _asyncToGenerator(_regenerator().m(function _callee153(d) {
+    var _ref360 = _asyncToGenerator(_regenerator().m(function _callee154(d) {
       var c, m, name, y, managers;
-      return _regenerator().w(function (_context153) {
-        while (1) switch (_context153.n) {
+      return _regenerator().w(function (_context154) {
+        while (1) switch (_context154.n) {
           case 0:
-            _context153.n = 1;
+            _context154.n = 1;
             return addCard(d);
           case 1:
-            c = _context153.v;
+            c = _context154.v;
             m = members.find(function (x) {
               return String(x.id) === String(d.memberId);
             });
             name = (m === null || m === void 0 ? void 0 : m.name) || roleWord(team === null || team === void 0 ? void 0 : team.sport, false, true);
             showToast("".concat(d.kind === 'amarelo' ? "🟨" : "🟥", " Cart\xE3o ").concat(d.kind, " lan\xE7ado a ").concat(name), d.kind === 'amarelo' ? "#B38F00" : T.brand);
             if (!(c.kind !== 'amarelo')) {
-              _context153.n = 2;
+              _context154.n = 2;
               break;
             }
-            return _context153.a(2);
+            return _context154.a(2);
           case 2:
             y = cards.filter(function (x) {
               return x.teamId === d.teamId && String(x.memberId) === String(d.memberId) && x.kind === 'amarelo' && !x.consumed;
             }).length + 1;
             if (!(y < 4)) {
-              _context153.n = 3;
+              _context154.n = 3;
               break;
             }
-            return _context153.a(2);
+            return _context154.a(2);
           case 3:
             managers = members.filter(function (x) {
               return x.teamId === d.teamId && ["admin", "treinador", "diretor"].includes(x.role);
@@ -29648,12 +29704,12 @@ function App() {
               sendPushToTeam(d.teamId, managers, "\uD83D\uDFE5 ".concat(name, " atingiu 5 amarelos"), "Cumpre 1 jogo de castigo.").catch(function () {});
             }
           case 4:
-            return _context153.a(2);
+            return _context154.a(2);
         }
-      }, _callee153);
+      }, _callee154);
     }));
     return function addCardWithAlert(_x117) {
-      return _ref359.apply(this, arguments);
+      return _ref360.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -29713,42 +29769,42 @@ function App() {
   var statusAt = React.useRef(0),
     statusSeq = React.useRef(0);
   var loadStatus = useCallback(function () {
-    var _ref360 = _asyncToGenerator(_regenerator().m(function _callee154(force) {
-      var now, my, next, _t189, _t190;
-      return _regenerator().w(function (_context154) {
-        while (1) switch (_context154.p = _context154.n) {
+    var _ref361 = _asyncToGenerator(_regenerator().m(function _callee155(force) {
+      var now, my, next, _t190, _t191;
+      return _regenerator().w(function (_context155) {
+        while (1) switch (_context155.p = _context155.n) {
           case 0:
             now = Date.now();
             if (!(!force && now - statusAt.current < STATUS_EVERY)) {
-              _context154.n = 1;
+              _context155.n = 1;
               break;
             }
-            return _context154.a(2);
+            return _context155.a(2);
           case 1:
             statusAt.current = now;
             my = ++statusSeq.current;
             next = null;
-            _context154.p = 2;
-            _t189 = parseAppStatus;
-            _context154.n = 3;
+            _context155.p = 2;
+            _t190 = parseAppStatus;
+            _context155.n = 3;
             return readAppStatus(tokenRef.current);
           case 3:
-            next = _t189(_context154.v);
-            _context154.n = 5;
+            next = _t190(_context155.v);
+            _context155.n = 5;
             break;
           case 4:
-            _context154.p = 4;
-            _t190 = _context154.v;
+            _context155.p = 4;
+            _t191 = _context155.v;
             next = null;
           case 5:
             if (my === statusSeq.current) setAppStatus(next);
           case 6:
-            return _context154.a(2);
+            return _context155.a(2);
         }
-      }, _callee154, null, [[2, 4]]);
+      }, _callee155, null, [[2, 4]]);
     }));
     return function (_x118) {
-      return _ref360.apply(this, arguments);
+      return _ref361.apply(this, arguments);
     };
   }(), []);
   useEffect(function () {
@@ -29803,40 +29859,40 @@ function App() {
   var logoutRef = React.useRef(null);
   logoutRef.current = handleLogout;
   var restoreSession = function () {
-    var _ref361 = _asyncToGenerator(_regenerator().m(function _callee155(silent) {
+    var _ref362 = _asyncToGenerator(_regenerator().m(function _callee156(silent) {
       var r, okInit;
-      return _regenerator().w(function (_context155) {
-        while (1) switch (_context155.n) {
+      return _regenerator().w(function (_context156) {
+        while (1) switch (_context156.n) {
           case 0:
             if (!silent) setSessState("restoring");
             setSessBusy(true);
-            _context155.n = 1;
+            _context156.n = 1;
             return sessRenew(false);
           case 1:
-            r = _context155.v;
+            r = _context156.v;
             setSessBusy(false);
             if (!(r.status === "ok")) {
-              _context155.n = 4;
+              _context156.n = 4;
               break;
             }
             setToken(r.s.at);
             setMyUserId(r.s.uid);
-            _context155.n = 2;
+            _context156.n = 2;
             return initApp(r.s.at, r.s.uid);
           case 2:
-            okInit = _context155.v;
+            okInit = _context156.v;
             if (!okInit) {
-              _context155.n = 3;
+              _context156.n = 3;
               break;
             }
             setSessState("none");
-            return _context155.a(2);
+            return _context156.a(2);
           case 3:
             setToken(null);
             setMyUserId(null);
             setAuthError(null);
             setSessState("offline");
-            _context155.n = 5;
+            _context156.n = 5;
             break;
           case 4:
             if (r.status === "transient") setSessState("offline");else {
@@ -29844,12 +29900,12 @@ function App() {
               if (r.status === "invalid") setAuthError("A sessão terminou. Entra outra vez.");
             }
           case 5:
-            return _context155.a(2);
+            return _context156.a(2);
         }
-      }, _callee155);
+      }, _callee156);
     }));
     return function restoreSession(_x119) {
-      return _ref361.apply(this, arguments);
+      return _ref362.apply(this, arguments);
     };
   }();
   useEffect(function () {
@@ -29877,20 +29933,20 @@ function App() {
       t = setTimeout(_tick, Math.min(Math.max(2000, ss.exp - ss.m - Date.now()), 2147000000));
     };
     var _tick = function () {
-      var _ref362 = _asyncToGenerator(_regenerator().m(function _callee156() {
+      var _ref363 = _asyncToGenerator(_regenerator().m(function _callee157() {
         var r;
-        return _regenerator().w(function (_context156) {
-          while (1) switch (_context156.n) {
+        return _regenerator().w(function (_context157) {
+          while (1) switch (_context157.n) {
             case 0:
-              _context156.n = 1;
+              _context157.n = 1;
               return sessRenew(false);
             case 1:
-              r = _context156.v;
+              r = _context157.v;
               if (!dead) {
-                _context156.n = 2;
+                _context157.n = 2;
                 break;
               }
-              return _context156.a(2);
+              return _context157.a(2);
             case 2:
               if (r.status === "ok") {
                 if (r.s.at !== tokenRef.current) setToken(r.s.at);else schedule();
@@ -29901,12 +29957,12 @@ function App() {
                 setAuthError("A sessão terminou. Entra outra vez.");
               }
             case 3:
-              return _context156.a(2);
+              return _context157.a(2);
           }
-        }, _callee156);
+        }, _callee157);
       }));
       return function tick() {
-        return _ref362.apply(this, arguments);
+        return _ref363.apply(this, arguments);
       };
     }();
     var wake = function wake() {
@@ -30393,22 +30449,22 @@ function App() {
     onListClaimable: listClaimable,
     onRequestClaim: requestClaim,
     onJoin: (function () {
-      var _ref363 = _asyncToGenerator(_regenerator().m(function _callee157(t, c) {
-        return _regenerator().w(function (_context157) {
-          while (1) switch (_context157.n) {
+      var _ref364 = _asyncToGenerator(_regenerator().m(function _callee158(t, c) {
+        return _regenerator().w(function (_context158) {
+          while (1) switch (_context158.n) {
             case 0:
-              _context157.n = 1;
+              _context158.n = 1;
               return joinTeam(t, c);
             case 1:
               setPendingInvite(null);
               window.history.replaceState({}, document.title, window.location.pathname);
             case 2:
-              return _context157.a(2);
+              return _context158.a(2);
           }
-        }, _callee157);
+        }, _callee158);
       }));
       return function (_x120, _x121) {
-        return _ref363.apply(this, arguments);
+        return _ref364.apply(this, arguments);
       };
     }()),
     initialCode: pendingInvite || "",
@@ -30420,14 +30476,14 @@ function App() {
   }), modal === "profile" && React.createElement(EditProfileModal, {
     user: profile || {},
     onSave: (function () {
-      var _ref364 = _asyncToGenerator(_regenerator().m(function _callee158(u) {
-        var _t191, _t192;
-        return _regenerator().w(function (_context158) {
-          while (1) switch (_context158.p = _context158.n) {
+      var _ref365 = _asyncToGenerator(_regenerator().m(function _callee159(u) {
+        var _t192, _t193;
+        return _regenerator().w(function (_context159) {
+          while (1) switch (_context159.p = _context159.n) {
             case 0:
-              _context158.p = 0;
-              _t191 = needRows;
-              _context158.n = 1;
+              _context159.p = 0;
+              _t192 = needRows;
+              _context159.n = 1;
               return api.patch("profiles?id=eq.".concat(myUserId), {
                 name: u.name,
                 phone: u.phone || null,
@@ -30436,25 +30492,25 @@ function App() {
                 position: u.position || null
               }, token);
             case 1:
-              _t191(_context158.v);
-              _context158.n = 3;
+              _t192(_context159.v);
+              _context159.n = 3;
               break;
             case 2:
-              _context158.p = 2;
-              _t192 = _context158.v;
-              writeFailed("guardar o perfil", _t192);
-              return _context158.a(2);
+              _context159.p = 2;
+              _t193 = _context159.v;
+              writeFailed("guardar o perfil", _t193);
+              return _context159.a(2);
             case 3:
               setProfile(function (p) {
                 return _objectSpread(_objectSpread({}, p), u);
               });
             case 4:
-              return _context158.a(2);
+              return _context159.a(2);
           }
-        }, _callee158, null, [[0, 2]]);
+        }, _callee159, null, [[0, 2]]);
       }));
       return function (_x122) {
-        return _ref364.apply(this, arguments);
+        return _ref365.apply(this, arguments);
       };
     }()),
     onClose: function onClose() {
@@ -30556,22 +30612,22 @@ function App() {
     onListClaimable: listClaimable,
     onRequestClaim: requestClaim,
     onJoin: (function () {
-      var _ref365 = _asyncToGenerator(_regenerator().m(function _callee159(t, c) {
-        return _regenerator().w(function (_context159) {
-          while (1) switch (_context159.n) {
+      var _ref366 = _asyncToGenerator(_regenerator().m(function _callee160(t, c) {
+        return _regenerator().w(function (_context160) {
+          while (1) switch (_context160.n) {
             case 0:
-              _context159.n = 1;
+              _context160.n = 1;
               return joinTeam(t, c);
             case 1:
               setPendingInvite(null);
               window.history.replaceState({}, document.title, window.location.pathname);
             case 2:
-              return _context159.a(2);
+              return _context160.a(2);
           }
-        }, _callee159);
+        }, _callee160);
       }));
       return function (_x123, _x124) {
-        return _ref365.apply(this, arguments);
+        return _ref366.apply(this, arguments);
       };
     }()),
     initialCode: pendingInvite || "",
@@ -31054,15 +31110,15 @@ function App() {
     }) : profile || {},
     team: team,
     onSave: (function () {
-      var _ref366 = _asyncToGenerator(_regenerator().m(function _callee160(u) {
+      var _ref367 = _asyncToGenerator(_regenerator().m(function _callee161(u) {
         var _members$find5;
-        var _t193, _t194;
-        return _regenerator().w(function (_context160) {
-          while (1) switch (_context160.p = _context160.n) {
+        var _t194, _t195;
+        return _regenerator().w(function (_context161) {
+          while (1) switch (_context161.p = _context161.n) {
             case 0:
-              _context160.p = 0;
-              _t193 = needRows;
-              _context160.n = 1;
+              _context161.p = 0;
+              _t194 = needRows;
+              _context161.n = 1;
               return api.patch("profiles?id=eq.".concat(myUserId), freeSport ? {
                 name: u.name,
                 phone: u.phone || null,
@@ -31076,31 +31132,31 @@ function App() {
                 position: u.position || null
               }, token);
             case 1:
-              _t193(_context160.v);
-              _context160.n = 3;
+              _t194(_context161.v);
+              _context161.n = 3;
               break;
             case 2:
-              _context160.p = 2;
-              _t194 = _context160.v;
-              writeFailed("guardar o perfil", _t194);
-              return _context160.a(2);
+              _context161.p = 2;
+              _t195 = _context161.v;
+              writeFailed("guardar o perfil", _t195);
+              return _context161.a(2);
             case 3:
               setProfile(function (p) {
                 return freeSport ? _objectSpread(_objectSpread(_objectSpread({}, p), u), {}, {
                   position: p.position
                 }) : _objectSpread(_objectSpread({}, p), u);
               });
-              _context160.n = 4;
+              _context161.n = 4;
               return editMember((_members$find5 = members.find(function (m) {
                 return m.userId === myUserId && m.teamId === teamId;
               })) === null || _members$find5 === void 0 ? void 0 : _members$find5.id, u);
             case 4:
-              return _context160.a(2);
+              return _context161.a(2);
           }
-        }, _callee160, null, [[0, 2]]);
+        }, _callee161, null, [[0, 2]]);
       }));
       return function (_x125) {
-        return _ref366.apply(this, arguments);
+        return _ref367.apply(this, arguments);
       };
     }()),
     onClose: function onClose() {
@@ -31113,22 +31169,22 @@ function App() {
     onListClaimable: listClaimable,
     onRequestClaim: requestClaim,
     onJoin: (function () {
-      var _ref367 = _asyncToGenerator(_regenerator().m(function _callee161(t, c) {
-        return _regenerator().w(function (_context161) {
-          while (1) switch (_context161.n) {
+      var _ref368 = _asyncToGenerator(_regenerator().m(function _callee162(t, c) {
+        return _regenerator().w(function (_context162) {
+          while (1) switch (_context162.n) {
             case 0:
-              _context161.n = 1;
+              _context162.n = 1;
               return joinTeam(t, c);
             case 1:
               setPendingInvite(null);
               window.history.replaceState({}, document.title, window.location.pathname);
             case 2:
-              return _context161.a(2);
+              return _context162.a(2);
           }
-        }, _callee161);
+        }, _callee162);
       }));
       return function (_x126, _x127) {
-        return _ref367.apply(this, arguments);
+        return _ref368.apply(this, arguments);
       };
     }()),
     initialCode: pendingInvite || "",
