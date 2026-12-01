@@ -6936,6 +6936,27 @@ const SessionOffline = ({ onRetry, onOther, busy }) => (
   </div>
 );
 
+// ── Motivar: as visitas (abrir a app) também contam. Registo automático, no máximo 1 chamada por equipa e dia (data de Europe/Zurich), falha silenciosa.
+// Só se envia o uuid da equipa. Não se chama em modo leitura. Se a rpc ainda não existir, a app continua normalmente (nada é mostrado nem bloqueado).
+const motivarVisitaFeita = new Set();
+const motivarDiaZurich = () => {
+  try { const p = {}; new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Zurich", year:"numeric", month:"2-digit", day:"2-digit" }).formatToParts(new Date()).forEach(x => { p[x.type] = x.value; }); return `${p.year}-${p.month}-${p.day}`; }
+  catch (e) { return new Date().toISOString().slice(0, 10); }
+};
+const motivarRegistarVisita = (teamId, token) => {
+  try {
+    if (!teamId || !token || RO.on) return;
+    const dia = motivarDiaZurich();
+    const chave = `${teamId}:${dia}`;
+    if (motivarVisitaFeita.has(chave)) return;
+    const lsKey = `mt_visita_${teamId}`;
+    try { if (window.localStorage.getItem(lsKey) === dia) { motivarVisitaFeita.add(chave); return; } } catch (e) { /* sem armazenamento: só a memória */ }
+    motivarVisitaFeita.add(chave); // uma só tentativa por equipa e dia nesta sessão (mesmo que falhe)
+    Promise.resolve().then(() => rpcCall("motivar_registar_visita", { p_team_id: teamId }, token))
+      .then(() => { try { window.localStorage.setItem(lsKey, dia); } catch (e) { /* ignora */ } })
+      .catch(() => { /* silencioso: nunca bloqueia nem mostra erro */ });
+  } catch (e) { /* nunca pode afetar a app */ }
+};
 export default function App() {
   // Detect tokens from email links (magic link or password recovery)
   const [recoveryToken] = useState(() => {
@@ -7246,6 +7267,12 @@ export default function App() {
     } catch(e) { console.error(e); if (my === loadSeq.current) showToast(`Não foi possível atualizar: ${errPt(e, "erro")}`, T.brand); }
     setRefreshing(false);
   }, [token, teamId, refreshing, roMode]);
+  // visita para o Motivar: só como membro normal (não em modo leitura nem a ver uma equipa onde não é membro)
+  useEffect(() => {
+    if (!token || !teamId || roMode || !myUserId) return;
+    if (!members.some(m => String(m.teamId) === String(teamId) && m.userId === myUserId)) return;
+    motivarRegistarVisita(teamId, token);
+  }, [token, teamId, roMode, myUserId, members]);
   useEffect(() => { window.__multeamRefresh = refresh; }, [refresh]);
   // área de toque mínima de 44 px: o botão não muda de tamanho nem de aspeto, só a zona que responde ao toque (não nos botões vizinhos uns dos outros, para não sobrepor zonas)
   useEffect(() => {
