@@ -10928,7 +10928,7 @@ var HomeTab = function HomeTab(_ref119) {
     style: {
       display: "flex"
     }
-  }, [["Recebido", "+".concat(money(collected)), "#fff"], ["Por pagar", money(pending), "#FFF4F4"], ["Despesas", "-".concat(money(spent)), "rgba(255,255,255,0.65)"]].map(function (_ref120, i, arr) {
+  }, [["Recebido", collected > 0 ? "+".concat(money(collected)) : money(collected), "#fff"], ["Por pagar", money(pending), "#FFF4F4"], ["Despesas", spent > 0 ? "-".concat(money(spent)) : money(spent), "rgba(255,255,255,0.65)"]].map(function (_ref120, i, arr) {
     var _ref121 = _slicedToArray(_ref120, 3),
       l = _ref121[0],
       v = _ref121[1],
@@ -15063,7 +15063,7 @@ var TreasuryTab = function TreasuryTab(_ref162) {
     onDeleteExpense = _ref162.onDeleteExpense;
   var money = useMoney();
   var sgnC = function sgnC(c) {
-    return "".concat(c < 0 ? "-" : "+").concat(money(Math.abs(c) / 100));
+    return c === 0 || Object.is(c, -0) ? money(0) : "".concat(c < 0 ? "-" : "+").concat(money(Math.abs(c) / 100));
   };
   var tf = fines.filter(function (f) {
     return f.teamId === team.id && f.paid;

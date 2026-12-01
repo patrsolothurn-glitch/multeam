@@ -3092,7 +3092,7 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
         <p style={{ margin:0, fontSize:12, opacity:0.7, fontWeight:600, textTransform:"uppercase" }}>Caixa · {team.season}</p>
         <p style={{ margin:"0 0 10px", fontSize:44, fontWeight:900, letterSpacing:-2, lineHeight:1.1 }}>{money(balance)}</p>
         <div style={{ display:"flex" }}>
-          {[["Recebido",`+${money(collected)}`,"#fff"],["Por pagar",money(pending),"#FFF4F4"],["Despesas",`-${money(spent)}`,"rgba(255,255,255,0.65)"]].map(([l,v,c],i,arr)=>(
+          {[["Recebido",(collected>0?`+${money(collected)}`:money(collected)),"#fff"],["Por pagar",money(pending),"#FFF4F4"],["Despesas",(spent>0?`-${money(spent)}`:money(spent)),"rgba(255,255,255,0.65)"]].map(([l,v,c],i,arr)=>(
             <div key={i} style={{ flex:1, borderRight:i<arr.length-1?"1px solid rgba(255,255,255,0.25)":"none", paddingRight:i<arr.length-1?12:0, paddingLeft:i>0?12:0 }}>
               <p style={{ margin:0, fontSize:10, opacity:0.65, textTransform:"uppercase" }}>{l}</p>
               <p style={{ margin:0, fontSize:17, fontWeight:700, color:c }}>{v}</p>
@@ -4089,7 +4089,7 @@ const toCents = x => Math.round(Number(x) * 100);
 
 const TreasuryTab = ({ team, fines, members, expenses, isAdmin, onAddExpense, onEditExpense, onDeleteExpense }) => {
   const money = useMoney();
-  const sgnC = c => `${c < 0 ? "-" : "+"}${money(Math.abs(c) / 100)}`; // c em cêntimos
+  const sgnC = c => (c === 0 || Object.is(c, -0)) ? money(0) : `${c < 0 ? "-" : "+"}${money(Math.abs(c) / 100)}`; // c em cêntimos
   const tf = fines.filter(f=>f.teamId===team.id&&f.paid);
   const te = expenses.filter(e=>e.teamId===team.id);
   const income = tf.reduce((s,f)=>s+f.amount,0);
