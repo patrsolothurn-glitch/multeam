@@ -2780,6 +2780,125 @@ const MotivarPartilha = ({ tipo, periodo, nome, proprio, compacto }) => {
     </div>
   );
 };
+// ── Reconhecimento das equipas vencedoras: selo no Início, certificado partilhável e troféus acumulados ──
+// Tudo calculado a partir do que motivar_resumo já devolve (nada para criar/editar/apagar; sem dados = nada aparece).
+const MOTIVAR_MESES_CURTOS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+// "2026-12-07" (segunda) -> "7–13 Dez" (ou "30 Nov–6 Dez"); com ano: "7–13 Dez 2026". Sem fusos (UTC só para somar 6 dias).
+const motivarSemanaIntervalo = (inicio, comAno) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(inicio || ""));
+  if (!m) return "";
+  const a = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  if (isNaN(a.getTime())) return "";
+  const b = new Date(a.getTime() + 6 * 86400000);
+  const ma = MOTIVAR_MESES_CURTOS[a.getUTCMonth()], mb = MOTIVAR_MESES_CURTOS[b.getUTCMonth()];
+  const ano = comAno ? ` ${b.getUTCFullYear()}` : "";
+  return a.getUTCMonth() === b.getUTCMonth() ? `${a.getUTCDate()}–${b.getUTCDate()} ${mb}${ano}` : `${a.getUTCDate()} ${ma}–${b.getUTCDate()} ${mb}${ano}`;
+};
+// "2026-11-01" -> "Novembro 2026"
+const motivarMesPeriodo = mes => { const n = motivarMesNome(mes); const m = /^(\d{4})/.exec(String(mes || "")); return n ? (m ? `${n} ${m[1]}` : n) : ""; };
+// Selo do Início: o mês fechado mais recente se a equipa o ganhou (empate = todas); senão a semana fechada mais recente. Nada se não ganhou.
+const motivarSelo = (d, comAno) => {
+  if (!d) return null;
+  if (d.minhaMes && d.minhaMes.posicao === 1 && motivarMesNome(d.minhaMes.mes)) return { tipo: "mes", titulo: "Equipa do mês", periodo: motivarMesPeriodo(d.minhaMes.mes) };
+  if (d.minha && d.minha.posicao === 1 && d.iso) return { tipo: "semana", titulo: "Equipa da semana", periodo: motivarSemanaIntervalo(d.minha.semana, comAno) || `Semana ${d.iso}` };
+  return null;
+};
+// Troféus: vitórias (posição 1) desta equipa, sem repetir o mesmo período (a semana/o mês atual pode estar também no histórico).
+const motivarTrofeus = d => {
+  const semanas = [], meses = [], vistoS = new Set(), vistoM = new Set();
+  if (!d) return { semanas, meses };
+  [d.minha].concat(d.historico || []).forEach(h => { if (h && h.posicao === 1) { const k = h.semana || `iso${h.iso}`; if (!vistoS.has(k)) { vistoS.add(k); semanas.push({ periodo: motivarSemanaIntervalo(h.semana, true) || (h.iso ? `Semana ${h.iso}` : ""), chave: k }); } } });
+  [d.minhaMes].concat(d.historicoMeses || []).forEach(h => { if (h && h.posicao === 1 && motivarMesNome(h.mes)) { if (!vistoM.has(h.mes)) { vistoM.add(h.mes); meses.push({ periodo: motivarMesPeriodo(h.mes), chave: h.mes }); } } });
+  return { semanas: semanas.filter(x => x.periodo), meses };
+};
+// Certificado 1754x1240 (A4 horizontal) em canvas: só nome da equipa, título, período e selo multeam.ch (nunca números nem jogadores).
+const motivarCertificadoPng = ({ titulo, periodo, nome }) => new Promise(resolve => {
+  try {
+    const W = 1754, H = 1240;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    if (!g) { resolve(null); return; }
+    const fonte = "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+    const fundo = g.createLinearGradient(0, 0, 0, H); fundo.addColorStop(0, T.navy); fundo.addColorStop(1, "#0E1B2E");
+    g.fillStyle = fundo; g.fillRect(0, 0, W, H);
+    g.strokeStyle = T.yellow; g.lineWidth = 10; g.strokeRect(40, 40, W - 80, H - 80);
+    g.lineWidth = 3; g.strokeRect(62, 62, W - 124, H - 124);
+    g.textAlign = "center"; g.textBaseline = "middle";
+    // selo
+    g.beginPath(); g.arc(W / 2, 250, 130, 0, Math.PI * 2); g.fillStyle = T.yellow; g.fill();
+    g.beginPath(); g.arc(W / 2, 250, 112, 0, Math.PI * 2); g.lineWidth = 4; g.strokeStyle = T.navy; g.stroke();
+    g.fillStyle = T.navy; g.font = `800 40px ${fonte}`; g.fillText("multeam.ch", W / 2, 250);
+    g.fillStyle = T.yellow; g.font = `700 44px ${fonte}`; g.fillText("CERTIFICADO", W / 2, 440);
+    g.fillStyle = "#FFFFFF"; g.font = `800 110px ${fonte}`; g.fillText(String(titulo || "").slice(0, 30), W / 2, 560);
+    g.fillStyle = "rgba(255,255,255,0.8)"; g.font = `600 40px ${fonte}`; g.fillText("atribuído a", W / 2, 670);
+    const texto = String(nome || "Equipa anónima").slice(0, 80);
+    let tam = 110, linhas = [];
+    for (; tam >= 48; tam -= 8) {
+      g.font = `800 ${tam}px ${fonte}`;
+      linhas = []; let atual = "";
+      texto.split(/\s+/).forEach(w => { const t = atual ? `${atual} ${w}` : w; if (g.measureText(t).width <= 1400 || !atual) atual = t; else { linhas.push(atual); atual = w; } });
+      if (atual) linhas.push(atual);
+      if (linhas.length <= 2 && linhas.every(l => g.measureText(l).width <= 1450)) break;
+    }
+    g.fillStyle = T.yellow;
+    linhas.slice(0, 2).forEach((l, i) => g.fillText(l, W / 2, 790 + i * (tam + 12)));
+    g.fillStyle = "#FFFFFF"; g.font = `700 64px ${fonte}`; g.fillText(String(periodo || "").slice(0, 30), W / 2, 1010);
+    g.fillStyle = "rgba(255,255,255,0.75)"; g.font = `600 36px ${fonte}`; g.fillText("multeam.ch", W / 2, 1120);
+    if (typeof c.toBlob === "function") c.toBlob(b => resolve(b || null), "image/png"); else resolve(null);
+  } catch (e) { resolve(null); }
+});
+const motivarNomeCertificado = (d, team) => (d && d.mostrarNome === true && team && team.name) ? String(team.name) : "Equipa anónima";
+const MotivarCertificado = ({ selo, nome, onClose }) => {
+  const [url, setUrl] = React.useState("");
+  const [blob, setBlob] = React.useState(null);
+  const [msg, setMsg] = React.useState("");
+  React.useEffect(() => {
+    let vivo = true, u = "";
+    motivarCertificadoPng({ titulo: selo.titulo, periodo: selo.periodo, nome }).then(b => {
+      if (!vivo) return;
+      if (!b) { setMsg("Não foi possível criar o certificado."); return; }
+      try { u = URL.createObjectURL(b); setBlob(b); setUrl(u); } catch (e) { setMsg("Não foi possível criar o certificado."); }
+    });
+    return () => { vivo = false; if (u) { try { URL.revokeObjectURL(u); } catch (e) {} } };
+  }, [selo.titulo, selo.periodo, nome]);
+  const ficheiro = `multeam-${selo.tipo === "mes" ? "equipa-do-mes" : "equipa-da-semana"}.png`;
+  const texto = `🏆 ${nome === "Equipa anónima" ? "Somos" : `${nome} é`} ${selo.tipo === "mes" ? "a equipa do mês" : "a equipa da semana"} no Multeam (${selo.periodo})! multeam.ch`;
+  const descarregar = () => {
+    if (!blob) return;
+    try {
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = u; a.download = ficheiro;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(u); } catch (e) {} }, 4000);
+    } catch (e) { setMsg("Não foi possível guardar a imagem."); }
+  };
+  const imprimir = () => {
+    if (!url) return;
+    try {
+      const w = window.open("", "_blank");
+      if (!w) { setMsg("Não foi possível abrir a impressão."); return; }
+      w.document.write(`<!doctype html><title>Certificado multeam.ch</title><style>@page{size:A4 landscape;margin:0}html,body{margin:0}img{width:100%;display:block}</style><img src="${url}" onload="setTimeout(function(){window.print()},200)">`);
+      w.document.close();
+    } catch (e) { setMsg("Não foi possível abrir a impressão."); }
+  };
+  const b = { minHeight:44, minWidth:44, padding:"0 12px", borderRadius:22, border:`1.5px solid ${T.border}`, background:T.card, color:T.navy, fontSize:13, fontWeight:800, cursor:"pointer", fontFamily:"inherit" };
+  return (
+    <div data-motivar-certificado role="dialog" aria-label="Certificado" style={{ position:"fixed", inset:0, zIndex:700, background:T.bg, overflowY:"auto", padding:"12px 16px 40px" }}>
+      <div style={{ maxWidth:640, margin:"0 auto" }}>
+        <button type="button" data-certificado-fechar onClick={onClose} style={{ minHeight:44, minWidth:44, padding:"0 14px 0 8px", background:"none", border:"none", color:T.navy, fontSize:15, fontWeight:800, cursor:"pointer", fontFamily:"inherit" }}>← Voltar</button>
+        <h2 style={{ margin:"4px 0 12px", fontSize:20, fontWeight:900, color:T.navy }}>🏆 {selo.titulo} · {selo.periodo}</h2>
+        {url ? <img data-certificado-img src={url} alt={`Certificado ${selo.titulo} ${selo.periodo}`} style={{ width:"100%", height:"auto", display:"block", borderRadius:10, border:`1.5px solid ${T.border}` }} /> : !msg && <p style={{ fontSize:13, color:T.sub }}>A criar o certificado…</p>}
+        <div style={{ display:"flex", flexWrap:"wrap", gap:6, margin:"10px 0" }}>
+          <button type="button" data-certificado-btn="whatsapp" onClick={() => motivarAbrir(motivarLinkWhatsApp(texto))} style={b}>WhatsApp</button>
+          <button type="button" data-certificado-btn="facebook" onClick={() => motivarAbrir(motivarLinkFacebook())} style={b}>Facebook</button>
+          <button type="button" data-certificado-btn="png" disabled={!blob} onClick={descarregar} style={b}>Descarregar PNG</button>
+          <button type="button" data-certificado-btn="imprimir" disabled={!url} onClick={imprimir} style={b}>Imprimir / PDF</button>
+        </div>
+        {msg && <p data-certificado-erro style={{ margin:"4px 0 0", fontSize:12, color:T.brand }}>{msg}</p>}
+      </div>
+    </div>
+  );
+};
 // Estado do cartão Motivar (fica na página inicial para a faixa e o cartão usarem os mesmos dados)
 const useMotivarResumo = (team, token) => {
   const [d, setD] = React.useState(null);
@@ -2797,21 +2916,25 @@ const useMotivarResumo = (team, token) => {
 // "Partilhar" abre os três botões na própria faixa; nunca há caixas extra.
 const MotivarFaixa = ({ d, team }) => {
   const [aberta, setAberta] = React.useState(false);
-  React.useEffect(() => { setAberta(false); }, [team && team.id]);
-  if (!d) return null;
-  const sem = !!(d.minha && d.minha.posicao === 1 && d.iso);
-  const mes = !!(d.minhaMes && d.minhaMes.posicao === 1);
-  if (!sem && !mes) return null;
-  const tipo = mes ? "mes" : "semana";
-  const rotulo = mes ? "Equipa do mês" : "Equipa da semana"; // se ganhou as duas, a faixa mostra o mês (a semana fica no "Ver mais")
+  const [cert, setCert] = React.useState(false);
+  React.useEffect(() => { setAberta(false); setCert(false); }, [team && team.id]);
+  const selo = motivarSelo(d, false);
+  if (!selo) return null;
+  const mes = selo.tipo === "mes";
+  const tipo = selo.tipo;
   const nome = (d.mostrarNome === true && team && team.name) ? String(team.name) : null;
+  const bt = { minHeight:44, minWidth:44, padding:"0 10px", borderRadius:22, border:`1.5px solid ${T.border}`, background:T.card, color:T.navy, fontSize:12, fontWeight:800, cursor:"pointer", fontFamily:"inherit", flexShrink:0 };
   return (
     <div data-motivar-faixa={tipo} style={{ margin:"0 0 14px", padding:"2px 8px 2px 12px", background:"#FFF8E1", border:"1.5px solid #F2D675", borderRadius:12 }}>
-      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:6, minHeight:44 }}>
-        <span data-motivar-faixa-txt style={{ fontSize:12, fontWeight:800, color:T.navy, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", minWidth:0 }}>🏆 {rotulo} · multeam.ch</span>
-        <button type="button" data-motivar-faixa-btn aria-expanded={aberta} onClick={() => setAberta(v => !v)} style={{ minHeight:44, minWidth:44, padding:"0 10px", borderRadius:22, border:`1.5px solid ${T.border}`, background:T.card, color:T.navy, fontSize:12, fontWeight:800, cursor:"pointer", fontFamily:"inherit", flexShrink:0 }}>Partilhar</button>
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:6, minHeight:44, flexWrap:"wrap" }}>
+        <span data-motivar-faixa-txt style={{ fontSize:12, fontWeight:800, color:T.navy, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", minWidth:0, maxWidth:"100%", flex:"1 1 auto" }}>🏆 {selo.titulo}{selo.periodo ? ` · ${selo.periodo}` : ""} · multeam.ch</span>
+        <span style={{ display:"flex", gap:6, flexShrink:0 }}>
+          <button type="button" data-motivar-certificado-btn onClick={() => setCert(true)} style={bt}>Ver certificado</button>
+          <button type="button" data-motivar-faixa-btn aria-expanded={aberta} onClick={() => setAberta(v => !v)} style={bt}>Partilhar</button>
+        </span>
       </div>
       {aberta && <MotivarPartilha tipo={tipo} periodo={mes ? motivarMesNome(d.minhaMes.mes) : `Semana ${d.iso}`} nome={nome} proprio={true} />}
+      {cert && <MotivarCertificado selo={motivarSelo(d, true)} nome={motivarNomeCertificado(d, team)} onClose={() => setCert(false)} />}
     </div>
   );
 };
@@ -2823,7 +2946,8 @@ const MotivarCard = ({ d, setD, recarregar, team, token, isAdmin }) => {
   const [erro, setErro] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [verArq, setVerArq] = React.useState(false);
-  React.useEffect(() => { setVerMais(false); setVerHist(false); setErro(""); setVerArq(false); }, [team && team.id]);
+  const [verHonra, setVerHonra] = React.useState(false);
+  React.useEffect(() => { setVerMais(false); setVerHist(false); setErro(""); setVerArq(false); setVerHonra(false); }, [team && team.id]);
   if (!d) return null;
   const nomes = d.vencedores.map(v => v.anonimo || !v.nome ? "Equipa anónima" : v.nome).join(" · ");
   const linha1 = [d.vencedores.length > 0 ? `${d.iso ? `Semana ${d.iso}: ` : ""}${nomes}` : "", d.mesVencedores.length > 0 ? `Mês de ${motivarMesNome(d.mes)}: ${motivarNomes(d.mesVencedores)}` : ""].filter(Boolean).join(" · ");
@@ -2880,6 +3004,26 @@ const MotivarCard = ({ d, setD, recarregar, team, token, isAdmin }) => {
           A tua equipa no mês: {d.minhaMes.posicao}.º lugar{d.minhaMes.empate ? " (empate)" : ""} · {motivarMesNome(d.minhaMes.mes)}
         </p>
       )}
+      {(() => {
+        const tr = motivarTrofeus(d);
+        if (!tr.semanas.length && !tr.meses.length) return null;
+        const nomeHonra = (d.mostrarNome === true && team && team.name) ? String(team.name) : "Equipa anónima";
+        const n = (k, um, mais) => `${k} ${k === 1 ? um : mais}`;
+        return (
+          <div data-motivar-trofeus style={{ margin:"4px 0 8px", padding:"8px 10px", background:"#FFF8E1", border:"1.5px solid #F2D675", borderRadius:10 }}>
+            <p data-motivar-trofeus-total style={{ margin:"0 0 4px", fontSize:14, fontWeight:800, color:T.navy }}>🏆 Troféus: {[tr.meses.length ? n(tr.meses.length, "mês", "meses") : "", tr.semanas.length ? n(tr.semanas.length, "semana", "semanas") : ""].filter(Boolean).join(" · ")} em 1.º lugar</p>
+            <button type="button" data-motivar-honra-btn aria-expanded={verHonra} onClick={() => setVerHonra(v => !v)} style={{ minHeight:44, background:"none", border:"none", padding:"0 2px", color:T.sub, fontSize:13, fontWeight:700, textDecoration:"underline", cursor:"pointer", fontFamily:"inherit" }}>
+              {verHonra ? "Esconder o quadro de honra" : "Ver o quadro de honra"}
+            </button>
+            {verHonra && (
+              <div data-motivar-honra style={{ marginTop:2 }}>
+                {tr.meses.map(x => <p key={`m${x.chave}`} data-motivar-honra-linha style={{ margin:"3px 0", fontSize:13, color:T.text, overflowWrap:"anywhere" }}>🏆 Mês · {x.periodo} — {nomeHonra}</p>)}
+                {tr.semanas.map(x => <p key={`s${x.chave}`} data-motivar-honra-linha style={{ margin:"3px 0", fontSize:13, color:T.text, overflowWrap:"anywhere" }}>🏆 Semana · {x.periodo} — {nomeHonra}</p>)}
+              </div>
+            )}
+          </div>
+        );
+      })()}
       {(d.historico.length > 0 || d.historicoMeses.length > 0) && (
         <button type="button" data-motivar-hist onClick={() => setVerHist(v => !v)} style={{ minHeight:44, background:"none", border:"none", padding:"0 2px", color:T.sub, fontSize:13, fontWeight:700, textDecoration:"underline", cursor:"pointer", fontFamily:"inherit" }}>
           {verHist ? "Esconder o meu histórico" : "Ver o meu histórico"}
