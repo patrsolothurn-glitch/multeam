@@ -2595,7 +2595,16 @@ var Chip = function Chip(_ref20) {
     }
   }, children);
 };
-var HOVER_CSS = "@media (hover: hover) and (pointer: fine) {\n  .mt-hover { transition: outline-color 150ms ease, filter 150ms ease; outline: 2px solid transparent; outline-offset: -2px; }\n  .mt-hover:hover { outline-color: ".concat(T.navy, "66; filter: drop-shadow(0 2px 6px rgba(20, 33, 61, 0.16)); }\n}\n@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { .mt-hover { transition: none; } }");
+var HOVER_ALVOS = ['button', '[role="button"]', '[role="tab"]', 'a[href]', 'summary', '[style*="cursor: pointer"]'].map(function (a) {
+  return "".concat(a, ":not(:disabled):not([aria-disabled=\"true\"]):not(.mt-hover):not(input):not(textarea):not(select)");
+});
+var HOVER_BASE = HOVER_ALVOS.map(function (a) {
+  return "".concat(a, ":not(:focus-visible)");
+}).join(",\n  ");
+var HOVER_ON = HOVER_ALVOS.map(function (a) {
+  return "".concat(a, ":hover:not(:focus-visible)");
+}).join(",\n  ");
+var HOVER_CSS = "@media (hover: hover) and (pointer: fine) {\n  .mt-hover { transition: outline-color 150ms ease, filter 150ms ease; outline: 2px solid transparent; outline-offset: -2px; }\n  .mt-hover:hover { outline-color: ".concat(T.navy, "66; filter: drop-shadow(0 2px 6px rgba(20, 33, 61, 0.16)); }\n  ").concat(HOVER_BASE, " { transition: outline-color 150ms ease, box-shadow 150ms ease; outline: 2px solid transparent; outline-offset: -2px; }\n  ").concat(HOVER_ON, " { outline-color: ").concat(T.navy, "66; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.45); }\n}\n@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { .mt-hover { transition: none; } }\n@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { ").concat(HOVER_BASE, " { transition: none; } }");
 if (typeof document !== "undefined") {
   try {
     if (!document.getElementById("mt-hover-css")) {

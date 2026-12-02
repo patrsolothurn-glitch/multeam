@@ -882,11 +882,21 @@ const Chip = ({ active, color, onClick, children }) => (
 // ── Realce ao passar o rato (PC) nos cartões e linhas clicáveis das listas ──
 // Classe .mt-hover. Só em ecrãs com rato (hover: hover + pointer: fine): telemóveis e ecrãs tácteis ficam como estão. É só um contorno por dentro (outline com offset negativo)
 // e uma sombra subtil: não muda o tamanho, a posição nem o conteúdo, e não mexe no foco por teclado. Transição curta; sem animação com prefers-reduced-motion.
+// Regras genéricas para tudo o que é clicável (botões, separadores, ligações e cartões com cursor:pointer): só contorno (outline) e uma banda interior clara (box-shadow inset),
+// que se vê tanto em fundos claros como escuros. Sem filter, transform nem opacity (criariam contexto de empilhamento e partiriam folhas position:fixed dentro de cartões clicáveis).
+// Fora: inputs, textarea, select, desativados, os que já têm .mt-hover e o foco por teclado (:focus-visible mantém o anel do navegador). Fundos de janelas (cursor por defeito) não casam.
+const HOVER_ALVOS = ['button', '[role="button"]', '[role="tab"]', 'a[href]', 'summary', '[style*="cursor: pointer"]']
+  .map(a => `${a}:not(:disabled):not([aria-disabled="true"]):not(.mt-hover):not(input):not(textarea):not(select)`);
+const HOVER_BASE = HOVER_ALVOS.map(a => `${a}:not(:focus-visible)`).join(",\n  ");
+const HOVER_ON = HOVER_ALVOS.map(a => `${a}:hover:not(:focus-visible)`).join(",\n  ");
 const HOVER_CSS = `@media (hover: hover) and (pointer: fine) {
   .mt-hover { transition: outline-color 150ms ease, filter 150ms ease; outline: 2px solid transparent; outline-offset: -2px; }
   .mt-hover:hover { outline-color: ${T.navy}66; filter: drop-shadow(0 2px 6px rgba(20, 33, 61, 0.16)); }
+  ${HOVER_BASE} { transition: outline-color 150ms ease, box-shadow 150ms ease; outline: 2px solid transparent; outline-offset: -2px; }
+  ${HOVER_ON} { outline-color: ${T.navy}66; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.45); }
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { .mt-hover { transition: none; } }`;
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { .mt-hover { transition: none; } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { ${HOVER_BASE} { transition: none; } }`;
 if (typeof document !== "undefined") {
   try {
     if (!document.getElementById("mt-hover-css")) { const st = document.createElement("style"); st.id = "mt-hover-css"; st.textContent = HOVER_CSS; document.head.appendChild(st); }
