@@ -2605,13 +2605,24 @@ var HOVER_ON = HOVER_ALVOS.map(function (a) {
   return "".concat(a, ":hover:not(:focus-visible)");
 }).join(",\n  ");
 var HOVER_CSS = "@media (hover: hover) and (pointer: fine) {\n  .mt-hover { transition: outline-color 150ms ease, filter 150ms ease; outline: 2px solid transparent; outline-offset: -2px; }\n  .mt-hover:hover { outline-color: ".concat(T.navy, "66; filter: drop-shadow(0 2px 6px rgba(20, 33, 61, 0.16)); }\n  ").concat(HOVER_BASE, " { transition: outline-color 150ms ease, box-shadow 150ms ease; outline: 2px solid transparent; outline-offset: -2px; }\n  ").concat(HOVER_ON, " { outline-color: ").concat(T.navy, "66; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.45); }\n}\n@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { .mt-hover { transition: none; } }\n@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { ").concat(HOVER_BASE, " { transition: none; } }");
+var LARGURA_CSS = ":root { --mt-w: 480px; }\n@media (min-width: 700px) { :root { --mt-w: 720px; } }\n@media (min-width: 1100px) { :root { --mt-w: 960px; } }";
+if (typeof document !== "undefined") {
+  try {
+    if (!document.getElementById("mt-largura-css")) {
+      var st = document.createElement("style");
+      st.id = "mt-largura-css";
+      st.textContent = LARGURA_CSS;
+      document.head.appendChild(st);
+    }
+  } catch (e) {}
+}
 if (typeof document !== "undefined") {
   try {
     if (!document.getElementById("mt-hover-css")) {
-      var st = document.createElement("style");
-      st.id = "mt-hover-css";
-      st.textContent = HOVER_CSS;
-      document.head.appendChild(st);
+      var _st = document.createElement("style");
+      _st.id = "mt-hover-css";
+      _st.textContent = HOVER_CSS;
+      document.head.appendChild(_st);
     }
   } catch (e) {}
 }
@@ -2865,7 +2876,9 @@ var Sheet = function Sheet(_ref24) {
       width: "100%",
       boxSizing: "border-box",
       maxHeight: "85vh",
-      overflowY: "auto"
+      overflowY: "auto",
+      maxWidth: "var(--mt-w, 480px)",
+      margin: "0 auto"
     }
   }, React.createElement("div", {
     style: {
@@ -4294,7 +4307,9 @@ var TrainingTypePicker = function TrainingTypePicker(_ref49) {
       borderRadius: "22px 22px 0 0",
       padding: "0 20px 36px",
       width: "100%",
-      boxSizing: "border-box"
+      boxSizing: "border-box",
+      maxWidth: "var(--mt-w, 480px)",
+      margin: "0 auto"
     }
   }, React.createElement("div", {
     style: {
@@ -8403,7 +8418,9 @@ var TeamPickerModal = function TeamPickerModal(_ref100) {
       borderRadius: "22px 22px 0 0",
       padding: "0 16px 36px",
       width: "100%",
-      boxSizing: "border-box"
+      boxSizing: "border-box",
+      maxWidth: "var(--mt-w, 480px)",
+      margin: "0 auto"
     }
   }, React.createElement("div", {
     style: {
@@ -10141,7 +10158,7 @@ var MotivarCertificado = function MotivarCertificado(_ref115) {
     }
   }, React.createElement("div", {
     style: {
-      maxWidth: 640,
+      maxWidth: "var(--mt-w, 480px)",
       margin: "0 auto"
     }
   }, React.createElement("button", {
@@ -10173,8 +10190,10 @@ var MotivarCertificado = function MotivarCertificado(_ref115) {
     alt: "Certificado ".concat(selo.titulo, " ").concat(selo.periodo),
     style: {
       width: "100%",
+      maxWidth: 720,
       height: "auto",
       display: "block",
+      margin: "0 auto",
       borderRadius: 10,
       border: "1.5px solid ".concat(T.border)
     }
@@ -10511,7 +10530,7 @@ var MotivarCard = function MotivarCard(_ref117) {
     }
   }, React.createElement("div", {
     style: {
-      maxWidth: 560,
+      maxWidth: "var(--mt-w, 480px)",
       margin: "0 auto"
     }
   }, React.createElement("button", {
@@ -12082,7 +12101,7 @@ var FinesTab = function FinesTab(_ref123) {
       style: {
         position: "fixed",
         bottom: 76,
-        right: 20,
+        right: "max(20px, calc((100vw - var(--mt-w, 480px)) / 2 + 20px))",
         width: 56,
         height: 56,
         borderRadius: 28,
@@ -12165,7 +12184,7 @@ var FinesTab = function FinesTab(_ref123) {
     style: {
       position: "fixed",
       bottom: 76,
-      right: 20,
+      right: "max(20px, calc((100vw - var(--mt-w, 480px)) / 2 + 20px))",
       width: 56,
       height: 56,
       borderRadius: 28,
@@ -31491,7 +31510,7 @@ function App() {
     }, React.createElement("div", {
       style: {
         fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-        maxWidth: 480,
+        maxWidth: "var(--mt-w, 480px)",
         margin: "0 auto"
       }
     }, roBanner, loadWarnBox, ch));
@@ -31501,7 +31520,7 @@ function App() {
       background: T.bg,
       minHeight: "100vh",
       fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-      maxWidth: 480,
+      maxWidth: "var(--mt-w, 480px)",
       margin: "0 auto"
     }
   }, toastBox, React.createElement("div", {
@@ -31610,7 +31629,7 @@ function App() {
       left: "50%",
       transform: "translateX(-50%)",
       width: "100%",
-      maxWidth: 480,
+      maxWidth: "var(--mt-w, 480px)",
       background: T.card,
       borderTop: "1px solid ".concat(T.border),
       display: "flex",
@@ -31856,7 +31875,7 @@ function App() {
   }, React.createElement("div", {
     style: {
       fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-      maxWidth: 480,
+      maxWidth: "var(--mt-w, 480px)",
       margin: "0 auto"
     }
   }, roBanner, loadWarnBox, toastBox, React.createElement(TreinosPage, {
@@ -31958,7 +31977,7 @@ function App() {
       background: T.bg,
       minHeight: "100vh",
       fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-      maxWidth: 480,
+      maxWidth: "var(--mt-w, 480px)",
       margin: "0 auto"
     }
   }, roBanner, loadWarnBox, refreshing && React.createElement("div", {
@@ -31968,7 +31987,7 @@ function App() {
       left: "50%",
       transform: "translateX(-50%)",
       width: "100%",
-      maxWidth: 480,
+      maxWidth: "var(--mt-w, 480px)",
       zIndex: 999,
       display: "flex",
       justifyContent: "center",
@@ -32216,7 +32235,7 @@ function App() {
       left: "50%",
       transform: "translateX(-50%)",
       width: "100%",
-      maxWidth: 480,
+      maxWidth: "var(--mt-w, 480px)",
       background: T.card,
       borderTop: "1px solid ".concat(T.border),
       display: "flex",

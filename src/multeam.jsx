@@ -897,6 +897,16 @@ const HOVER_CSS = `@media (hover: hover) and (pointer: fine) {
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { .mt-hover { transition: none; } }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { ${HOVER_BASE} { transition: none; } }`;
+// Largura da coluna principal: uma só variável CSS (--mt-w) que segue a janela (media queries; sem JS, sem recarregar): 480 px por defeito, 720 px a partir de 700 px, 960 px a partir de 1100 px.
+// Usada pelo contentor, pela barra de baixo, pelo aviso "A atualizar…", pelas folhas e pelos ecrãs "Ver mais"/certificado. A 360 px nada muda (480 > largura do ecrã).
+const LARGURA_CSS = `:root { --mt-w: 480px; }
+@media (min-width: 700px) { :root { --mt-w: 720px; } }
+@media (min-width: 1100px) { :root { --mt-w: 960px; } }`;
+if (typeof document !== "undefined") {
+  try {
+    if (!document.getElementById("mt-largura-css")) { const st = document.createElement("style"); st.id = "mt-largura-css"; st.textContent = LARGURA_CSS; document.head.appendChild(st); }
+  } catch (e) { /* sem DOM completo: o fallback 480px de var(--mt-w, 480px) mantém o layout de sempre */ }
+}
 if (typeof document !== "undefined") {
   try {
     if (!document.getElementById("mt-hover-css")) { const st = document.createElement("style"); st.id = "mt-hover-css"; st.textContent = HOVER_CSS; document.head.appendChild(st); }
@@ -975,7 +985,7 @@ const MinSec = ({ titulo, n, limiar = 8, resetKey, dataId, children }) => {
 const Sheet = ({ onClose, title, children }) => (
   <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.55)", display:"flex", alignItems:"flex-end", zIndex:200 }}
     onClick={e => e.target === e.currentTarget && onClose()}>
-    <div style={{ background:T.card, borderRadius:"22px 22px 0 0", padding:"0 20px 36px", width:"100%", boxSizing:"border-box", maxHeight:"85vh", overflowY:"auto" }}>
+    <div style={{ background:T.card, borderRadius:"22px 22px 0 0", padding:"0 20px 36px", width:"100%", boxSizing:"border-box", maxHeight:"85vh", overflowY:"auto", maxWidth:"var(--mt-w, 480px)", margin:"0 auto" }}>
       <div style={{ width:36, height:4, borderRadius:2, background:T.border, margin:"12px auto 20px" }} />
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:22 }}>
         <h3 style={{ margin:0, fontSize:20, fontWeight:800 }}>{title}</h3>
@@ -1387,7 +1397,7 @@ const AddExpenseModal = ({ team, onAdd, onClose, expense, onSave }) => {
 const TrainingTypePicker = ({ team, onSelect, onClose }) => (
   <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.55)", display:"flex", alignItems:"flex-end", zIndex:200 }}
     onClick={e => e.target===e.currentTarget && onClose()}>
-    <div style={{ background:T.card, borderRadius:"22px 22px 0 0", padding:"0 20px 36px", width:"100%", boxSizing:"border-box" }}>
+    <div style={{ background:T.card, borderRadius:"22px 22px 0 0", padding:"0 20px 36px", width:"100%", boxSizing:"border-box", maxWidth:"var(--mt-w, 480px)", margin:"0 auto" }}>
       <div style={{ width:36, height:4, borderRadius:2, background:T.border, margin:"12px auto 20px" }} />
       <p style={{ margin:"0 0 16px", fontWeight:800, fontSize:18 }}>Que tipo de evento?</p>
       {[
@@ -2411,7 +2421,7 @@ const NavFitLabel = ({ children, weight, color }) => {
 const TeamPickerModal = ({ teams, members, myUserId, currentTeamId, onSelect, onClose, onCreateTeam, readOnly }) => (
   <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.5)", display:"flex", alignItems:"flex-end", zIndex:150 }}
     onClick={e => e.target===e.currentTarget && onClose()}>
-    <div style={{ background:T.card, borderRadius:"22px 22px 0 0", padding:"0 16px 36px", width:"100%", boxSizing:"border-box" }}>
+    <div style={{ background:T.card, borderRadius:"22px 22px 0 0", padding:"0 16px 36px", width:"100%", boxSizing:"border-box", maxWidth:"var(--mt-w, 480px)", margin:"0 auto" }}>
       <div style={{ width:36, height:4, borderRadius:2, background:T.border, margin:"12px auto 16px" }} />
       <p style={{ margin:"0 0 14px 4px", fontWeight:800, fontSize:17 }}>{readOnly ? "Todas as equipas (só leitura)" : "As minhas equipas"}</p>
       {teams.map(t => {
@@ -2894,10 +2904,10 @@ const MotivarCertificado = ({ selo, nome, onClose }) => {
   const b = { minHeight:44, minWidth:44, padding:"0 12px", borderRadius:22, border:`1.5px solid ${T.border}`, background:T.card, color:T.navy, fontSize:13, fontWeight:800, cursor:"pointer", fontFamily:"inherit" };
   return (
     <div data-motivar-certificado role="dialog" aria-label="Certificado" style={{ position:"fixed", inset:0, zIndex:700, background:T.bg, overflowY:"auto", padding:"12px 16px 40px" }}>
-      <div style={{ maxWidth:640, margin:"0 auto" }}>
+      <div style={{ maxWidth:"var(--mt-w, 480px)", margin:"0 auto" }}>
         <button type="button" data-certificado-fechar onClick={onClose} style={{ minHeight:44, minWidth:44, padding:"0 14px 0 8px", background:"none", border:"none", color:T.navy, fontSize:15, fontWeight:800, cursor:"pointer", fontFamily:"inherit" }}>← Voltar</button>
         <h2 style={{ margin:"4px 0 12px", fontSize:20, fontWeight:900, color:T.navy }}>🏆 {selo.titulo} · {selo.periodo}</h2>
-        {url ? <img data-certificado-img src={url} alt={`Certificado ${selo.titulo} ${selo.periodo}`} style={{ width:"100%", height:"auto", display:"block", borderRadius:10, border:`1.5px solid ${T.border}` }} /> : !msg && <p style={{ fontSize:13, color:T.sub }}>A criar o certificado…</p>}
+        {url ? <img data-certificado-img src={url} alt={`Certificado ${selo.titulo} ${selo.periodo}`} style={{ width:"100%", maxWidth:720, height:"auto", display:"block", margin:"0 auto", borderRadius:10, border:`1.5px solid ${T.border}` }} /> : !msg && <p style={{ fontSize:13, color:T.sub }}>A criar o certificado…</p>}
         <div style={{ display:"flex", flexWrap:"wrap", gap:6, margin:"10px 0" }}>
           <button type="button" data-certificado-btn="whatsapp" onClick={() => motivarAbrir(motivarLinkWhatsApp(texto))} style={b}>WhatsApp</button>
           <button type="button" data-certificado-btn="facebook" onClick={() => motivarAbrir(motivarLinkFacebook())} style={b}>Facebook</button>
@@ -2980,7 +2990,7 @@ const MotivarCard = ({ d, setD, recarregar, team, token, isAdmin }) => {
       </div>
       {verMais && (
         <div data-motivar-mais role="dialog" aria-label="Motivar equipas" style={{ position:"fixed", inset:0, zIndex:600, background:T.bg, overflowY:"auto", padding:"12px 16px 40px" }}>
-          <div style={{ maxWidth:560, margin:"0 auto" }}>
+          <div style={{ maxWidth:"var(--mt-w, 480px)", margin:"0 auto" }}>
             <button type="button" data-motivar-voltar onClick={() => setVerMais(false)} style={{ minHeight:44, minWidth:44, padding:"0 14px 0 8px", background:"none", border:"none", color:T.navy, fontSize:15, fontWeight:800, cursor:"pointer", fontFamily:"inherit" }}>← Voltar</button>
             <h2 style={{ margin:"4px 0 12px", fontSize:20, fontWeight:900, color:T.navy }}>🏆 Motivar equipas</h2>
             <div style={{ background:T.card, border:`1.5px solid ${T.border}`, borderRadius:14, padding:"12px 14px" }}>
@@ -3436,7 +3446,7 @@ const FinesTab = ({ team, fines, members, isAdmin, onAddFine, onTogglePaid, onDe
             </div>
           );
         })}
-        {isAdmin && <button onClick={onAddFine} style={{ position:"fixed", bottom:76, right:20, width:56, height:56, borderRadius:28, background:T.brand, border:"none", color:"#fff", fontSize:30, cursor:"pointer", boxShadow:`0 4px 20px ${T.brand}55`, display:"flex", alignItems:"center", justifyContent:"center" }}>+</button>}
+        {isAdmin && <button onClick={onAddFine} style={{ position:"fixed", bottom:76, right:"max(20px, calc((100vw - var(--mt-w, 480px)) / 2 + 20px))", width:56, height:56, borderRadius:28, background:T.brand, border:"none", color:"#fff", fontSize:30, cursor:"pointer", boxShadow:`0 4px 20px ${T.brand}55`, display:"flex", alignItems:"center", justifyContent:"center" }}>+</button>}
       </div>
     );
   }
@@ -3457,7 +3467,7 @@ const FinesTab = ({ team, fines, members, isAdmin, onAddFine, onTogglePaid, onDe
       {grouped.map(g => (
         <FineGroupHome key={g.key} group={g} color={team.color} renderFine={f => <FineCard key={f.id} f={f} />} />
       ))}
-      {isAdmin && <button onClick={onAddFine} style={{ position:"fixed", bottom:76, right:20, width:56, height:56, borderRadius:28, background:T.brand, border:"none", color:"#fff", fontSize:30, cursor:"pointer", boxShadow:`0 4px 20px ${T.brand}55`, display:"flex", alignItems:"center", justifyContent:"center" }}>+</button>}
+      {isAdmin && <button onClick={onAddFine} style={{ position:"fixed", bottom:76, right:"max(20px, calc((100vw - var(--mt-w, 480px)) / 2 + 20px))", width:56, height:56, borderRadius:28, background:T.brand, border:"none", color:"#fff", fontSize:30, cursor:"pointer", boxShadow:`0 4px 20px ${T.brand}55`, display:"flex", alignItems:"center", justifyContent:"center" }}>+</button>}
     </div>
   );
 };
@@ -8340,11 +8350,11 @@ export default function App() {
       <button onClick={()=>refresh()} style={{ minHeight:44, padding:"0 16px", borderRadius:12, border:"2px solid #1a1a1f", background:"#1a1a1f", color:"#fff", fontSize:14, fontWeight:800, cursor:"pointer", fontFamily:"inherit" }}>Tentar novamente</button>
     </div>
   ) : null;
-  const wrap = ch => <MoneyCtx.Provider value={teamCur(team)}><div style={{ fontFamily:"-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", maxWidth:480, margin:"0 auto" }}>{roBanner}{loadWarnBox}{ch}</div></MoneyCtx.Provider>;
+  const wrap = ch => <MoneyCtx.Provider value={teamCur(team)}><div style={{ fontFamily:"-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", maxWidth:"var(--mt-w, 480px)", margin:"0 auto" }}>{roBanner}{loadWarnBox}{ch}</div></MoneyCtx.Provider>;
 
   // Super admin sem equipa própria: ecrã principal só com Geral e o painel de super admin (ver "Abrir equipa")
   if (!team && profile?.isAppAdmin) return (
-    <div style={{ background:T.bg, minHeight:"100vh", fontFamily:"-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", maxWidth:480, margin:"0 auto" }}>
+    <div style={{ background:T.bg, minHeight:"100vh", fontFamily:"-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", maxWidth:"var(--mt-w, 480px)", margin:"0 auto" }}>
       {toastBox}
       <div style={{ background:`linear-gradient(135deg, ${T.navy}, #0d1f36)`, color:"#fff", padding:"52px 16px 14px" }}>
         <p style={{ margin:0, fontSize:11, opacity:0.6, fontWeight:700, letterSpacing:1, textTransform:"uppercase" }}>Multeam</p>
@@ -8359,7 +8369,7 @@ export default function App() {
           <button onClick={()=>setTab("geral")} style={{ marginTop:16, minHeight:44, padding:"0 20px", borderRadius:14, border:`1.5px solid ${T.navy}`, background:"transparent", color:T.navy, fontWeight:800, cursor:"pointer", fontFamily:"inherit" }}>Ir para Geral</button>
         </div>
       )}
-      <div style={{ position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:480, background:T.card, borderTop:`1px solid ${T.border}`, display:"flex", padding:"8px 0 24px", boxShadow:"0 -2px 20px rgba(0,0,0,0.06)" }}>
+      <div style={{ position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:"var(--mt-w, 480px)", background:T.card, borderTop:`1px solid ${T.border}`, display:"flex", padding:"8px 0 24px", boxShadow:"0 -2px 20px rgba(0,0,0,0.06)" }}>
         {nav.map(item=>(
           <button key={item.id} onClick={()=>setTab(item.id)} style={{ flex:1, background:"none", border:"none", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:2, padding:"4px 0", fontFamily:"inherit", ...(item.id==="treinos" ? { minWidth:0 } : {}) }}>
             <span style={{ fontSize:20 }}>{item.emoji}</span>
@@ -8394,7 +8404,7 @@ export default function App() {
   );
 
   if (tab==="treinos") return (
-    <MoneyCtx.Provider value={teamCur(team)}><div style={{ fontFamily:"-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", maxWidth:480, margin:"0 auto" }}>
+    <MoneyCtx.Provider value={teamCur(team)}><div style={{ fontFamily:"-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", maxWidth:"var(--mt-w, 480px)", margin:"0 auto" }}>
       {roBanner}
       {loadWarnBox}
       {toastBox}
@@ -8413,10 +8423,10 @@ export default function App() {
     ? (eventsWithin(trainings, team.id, new Date(), 48).find(ev => !(presences[ev.t.id] && presences[ev.t.id][meuMembro.id])) || null) : null;
 
   return (
-    <MoneyCtx.Provider value={teamCur(team)}><div style={{ background:T.bg, minHeight:"100vh", fontFamily:"-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", maxWidth:480, margin:"0 auto" }}>
+    <MoneyCtx.Provider value={teamCur(team)}><div style={{ background:T.bg, minHeight:"100vh", fontFamily:"-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", maxWidth:"var(--mt-w, 480px)", margin:"0 auto" }}>
       {roBanner}
       {loadWarnBox}
-      {refreshing && <div style={{ position:"fixed", top:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:480, zIndex:999, display:"flex", justifyContent:"center", paddingTop:8 }}><div style={{ background:T.navy, borderRadius:20, padding:"6px 16px", display:"flex", alignItems:"center", gap:8, fontSize:13, color:"#fff", fontWeight:700, boxShadow:"0 2px 12px rgba(0,0,0,0.2)" }}><span style={{ display:"inline-block", animation:"spin 0.8s linear infinite" }}>⟳</span> A atualizar...</div></div>}
+      {refreshing && <div style={{ position:"fixed", top:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:"var(--mt-w, 480px)", zIndex:999, display:"flex", justifyContent:"center", paddingTop:8 }}><div style={{ background:T.navy, borderRadius:20, padding:"6px 16px", display:"flex", alignItems:"center", gap:8, fontSize:13, color:"#fff", fontWeight:700, boxShadow:"0 2px 12px rgba(0,0,0,0.2)" }}><span style={{ display:"inline-block", animation:"spin 0.8s linear infinite" }}>⟳</span> A atualizar...</div></div>}
       {toastBox}
       {rsvpEv && <RsvpGate ev={rsvpEv} team={team} onAnswer={(tid, st) => setPresence(tid, meuMembro.id, st)} onLater={() => setRsvpFechado(true)} />}
       <style>{`@keyframes spin { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }`}</style>
@@ -8439,7 +8449,7 @@ export default function App() {
       {tab==="geral" && <GeneralTab adminTeamIds={adminTeamIds} activeTeam={team} user={{ ...(profile||{}), position: members.find(m=>m.userId===myUserId&&m.teamId===teamId)?.position || (freeSport ? '' : profile?.position) || '' }} myUserId={myUserId} teams={roMode ? teams.filter(t=>t.id===teamId) : teams} members={members} token={token} onEditProfile={()=>setModal("profile")} onManageTeam={id=>setSub({type:"manage",data:id})} onCreateTeam={()=>setModal("team")} onJoinTeam={()=>setModal("join")} onLeaveTeam={leaveTeam} onLogout={handleLogout} isAppAdmin={roMode ? false : profile?.isAppAdmin} readOnly={roMode} onAdminOpen={()=>{ setAdminStart(null); setTab("appadmin"); }} myClaims={roMode ? null : myClaims} onEditClaimNote={editClaimNote} onCancelClaim={cancelClaim} onAnswerClaim={answerClaim} claimCounts={roMode ? {} : badgeCounts} pushIssue={roMode ? null : pushIssue} onRetryPush={()=>checkPush(token, myUserId, true)} claimsWarn={roMode ? false : claimsWarn} onRetryClaims={()=>refreshClaims()} />}
       {tab==="appadmin" && profile?.isAppAdmin && <AppAdminTab token={token} onBack={()=>setTab("geral")} onOpenTeam={openAdminTeam} initialSection={adminStart} initialTeams={adminStart==="teams" ? adminTeamsCache : null} onStatusSaved={()=>loadStatus(true)} />}
 
-      <div style={{ position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:480, background:T.card, borderTop:`1px solid ${T.border}`, display:"flex", padding:"8px 0 24px", boxShadow:"0 -2px 20px rgba(0,0,0,0.06)" }}>
+      <div style={{ position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:"var(--mt-w, 480px)", background:T.card, borderTop:`1px solid ${T.border}`, display:"flex", padding:"8px 0 24px", boxShadow:"0 -2px 20px rgba(0,0,0,0.06)" }}>
         {nav.map(item=>(
           <button key={item.id} onClick={()=>setTab(item.id)} style={{ flex:1, background:"none", border:"none", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:2, padding:"4px 0", fontFamily:"inherit", ...(item.id==="treinos" ? { minWidth:0 } : {}) }}>
             <span style={{ fontSize:20, position:"relative" }}>{item.emoji}{item.id==="cards" && atRiskCount>0 && <CountBadge n={atRiskCount} />}{item.id==="geral" && !roMode && (claimsTotal + joinTotal + myQuestionCount)>0 && <span data-badge="claims"><CountBadge n={claimsTotal + joinTotal + myQuestionCount} /></span>}</span>
