@@ -2605,7 +2605,7 @@ var HOVER_ON = HOVER_ALVOS.map(function (a) {
   return "".concat(a, ":hover:not(:focus-visible)");
 }).join(",\n  ");
 var HOVER_CSS = "@media (hover: hover) and (pointer: fine) {\n  .mt-hover { transition: outline-color 150ms ease, filter 150ms ease; outline: 2px solid transparent; outline-offset: -2px; }\n  .mt-hover:hover { outline-color: ".concat(T.navy, "66; filter: drop-shadow(0 2px 6px rgba(20, 33, 61, 0.16)); }\n  ").concat(HOVER_BASE, " { transition: outline-color 150ms ease, box-shadow 150ms ease; outline: 2px solid transparent; outline-offset: -2px; }\n  ").concat(HOVER_ON, " { outline-color: ").concat(T.navy, "66; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.45); }\n}\n@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { .mt-hover { transition: none; } }\n@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { ").concat(HOVER_BASE, " { transition: none; } }");
-var LARGURA_CSS = ":root { --mt-w: 480px; }\n@media (min-width: 700px) { :root { --mt-w: 720px; } }\n@media (min-width: 1100px) { :root { --mt-w: 960px; } }";
+var LARGURA_CSS = ":root { --mt-w: 480px; }\n@media (min-width: 481px) { :root { --mt-w: min(100vw, 960px); } }";
 if (typeof document !== "undefined") {
   try {
     if (!document.getElementById("mt-largura-css")) {
