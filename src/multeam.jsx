@@ -897,11 +897,11 @@ const HOVER_CSS = `@media (hover: hover) and (pointer: fine) {
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { .mt-hover { transition: none; } }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { ${HOVER_BASE} { transition: none; } }`;
-// Largura da coluna principal: uma só variável CSS (--mt-w) que segue a janela (media queries; sem JS, sem recarregar): 480 px por defeito, 720 px a partir de 700 px, 960 px a partir de 1100 px.
-// Usada pelo contentor, pela barra de baixo, pelo aviso "A atualizar…", pelas folhas e pelos ecrãs "Ver mais"/certificado. A 360 px nada muda (480 > largura do ecrã).
+// Largura da coluna principal: uma só variável CSS (--mt-w) que segue a janela (media query; sem JS, sem recarregar): 480 px até 480 px de janela (telemóvel: nada muda) e,
+// acima de 480 px, a largura da janela com máximo de 960 px (min(100vw, 960px): em vw, para o cálculo do botão + flutuante, calc((100vw - var(--mt-w)) / 2 + 20px)).
+// Usada pelo contentor, pela barra de baixo, pelo aviso "A atualizar…", pelas folhas e pelos ecrãs "Ver mais"/certificado.
 const LARGURA_CSS = `:root { --mt-w: 480px; }
-@media (min-width: 700px) { :root { --mt-w: 720px; } }
-@media (min-width: 1100px) { :root { --mt-w: 960px; } }`;
+@media (min-width: 481px) { :root { --mt-w: min(100vw, 960px); } }`;
 if (typeof document !== "undefined") {
   try {
     if (!document.getElementById("mt-largura-css")) { const st = document.createElement("style"); st.id = "mt-largura-css"; st.textContent = LARGURA_CSS; document.head.appendChild(st); }
