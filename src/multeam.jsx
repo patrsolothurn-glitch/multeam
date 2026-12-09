@@ -898,10 +898,12 @@ const HOVER_CSS = `@media (hover: hover) and (pointer: fine) {
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { .mt-hover { transition: none; } }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { ${HOVER_BASE} { transition: none; } }`;
 // Largura da coluna principal: uma só variável CSS (--mt-w) que segue a janela (media query; sem JS, sem recarregar): 480 px até 480 px de janela (telemóvel: nada muda) e,
-// acima de 480 px, a largura da janela com máximo de 960 px (min(100vw, 960px): em vw, para o cálculo do botão + flutuante, calc((100vw - var(--mt-w)) / 2 + 20px)).
+// acima de 480 px, a largura da janela com máximo de 960 px (a partir de 1100 px: máximo de 1280 px e o Início em duas colunas, em CSS multi-coluna: a ordem é a mesma, só flui da coluna da esquerda para a da direita) (min(100vw, 960px): em vw, para o cálculo do botão + flutuante, calc((100vw - var(--mt-w)) / 2 + 20px)).
 // Usada pelo contentor, pela barra de baixo, pelo aviso "A atualizar…", pelas folhas e pelos ecrãs "Ver mais"/certificado.
 const LARGURA_CSS = `:root { --mt-w: 480px; }
-@media (min-width: 481px) { :root { --mt-w: min(100vw, 960px); } }`;
+@media (min-width: 481px) { :root { --mt-w: min(100vw, 960px); } }
+@media (min-width: 1100px) { :root { --mt-w: min(100vw, 1280px); } }
+@media (min-width: 1100px) { .mt-inicio { column-count: 2; column-gap: 16px; } .mt-inicio > * { break-inside: avoid; } }`;
 if (typeof document !== "undefined") {
   try {
     if (!document.getElementById("mt-largura-css")) { const st = document.createElement("style"); st.id = "mt-largura-css"; st.textContent = LARGURA_CSS; document.head.appendChild(st); }
@@ -3106,7 +3108,7 @@ const HomeTab = ({ appStatus, motivarToken, noticeUserId, team, fines, members, 
   const recurring = trainings.filter(t=>t.teamId===team.id&&t.type==="recorrente");
   const gm = id => members.find(m=>m.id===id);
   return (
-    <div style={{ padding:"16px 16px 100px" }}>
+    <div className="mt-inicio" style={{ padding:"16px 16px 100px" }}>
       <StatusBanner status={appStatus} where="inicio" />
       <div style={{ background:`linear-gradient(135deg, ${team.color}, ${team.color}cc)`, borderRadius:22, padding:"16px 20px 14px", marginBottom:10, color:"#fff", boxShadow:`0 6px 24px ${team.color}44` }}>
         <p style={{ margin:0, fontSize:12, opacity:0.7, fontWeight:600, textTransform:"uppercase" }}>Caixa · {team.season}</p>
