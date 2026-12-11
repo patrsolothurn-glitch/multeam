@@ -4311,6 +4311,17 @@ const agruparJogadores = teams => {
 // texto das multas de uma pessoa: "N multas · total X · por pagar Y" (várias moedas: somadas por moeda com " + ")
 const multasPessoaTxt = p => `${plural(p.finesCount, "multa", "multas")} · total ${p.byCur.map(c => eur(c.total, c.currency)).join(" + ") || eur(0, "")} · por pagar ${p.byCur.map(c => eur(c.unpaid, c.currency)).join(" + ") || eur(0, "")}`;
 
+// Ordenação da aba Users (só sobre os dados já carregados): chip "🕒 Mais recentes" com 3 estados: ordem normal -> "recentes" (último acesso do mais recente ao mais antigo, ↓) ->
+// "antigos" (do mais antigo ao mais recente, ↑) -> ordem normal. Usa o mesmo dia local que se mostra com dotsDay; "Nunca" fica sempre no fim; empate: nome.
+// Serve para pessoas (vista Jogadores) e para membros dentro de cada equipa (vista Por equipa). Ordem normal = a de sempre (não se mexe).
+const cmpNomeAdmin = (a, b) => normTxt(a.name || "~").localeCompare(normTxt(b.name || "~"), "pt") || String(a.key || "").localeCompare(String(b.key || ""));
+const cmpAcessoAdmin = dir => (a, b) => {
+  const da = localDay(a.last), db = localDay(b.last);
+  if (da !== db) return !da ? 1 : !db ? -1 : (da < db ? 1 : -1) * dir;
+  return cmpNomeAdmin(a, b);
+};
+const ordenarAdmin = (lista, ordem) => ordem === "recentes" ? lista.slice().sort(cmpAcessoAdmin(1)) : ordem === "antigos" ? lista.slice().sort(cmpAcessoAdmin(-1)) : lista;
+const ORDEM_ADMIN_SEG = { nome:"recentes", recentes:"antigos", antigos:"nome" };
 const AdminUsersSection = ({ act, onRetry, StatCard, onOpenTeam, teamsList }) => {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("all");
@@ -4318,6 +4329,7 @@ const AdminUsersSection = ({ act, onRetry, StatCard, onOpenTeam, teamsList }) =>
   const [openM, setOpenM] = useState({}); // membros expandidos (histórico de multas)
   const [vista, setVista] = useState("jogadores"); // "jogadores" (uma linha por pessoa) ou "equipas" (a vista de sempre, por equipa)
   const [openP, setOpenP] = useState({}); // pessoas expandidas
+  const [ordem, setOrdem] = useState("nome"); // "nome" (ordem normal) | "recentes" | "antigos": vale nas duas vistas e mantém-se ao mudar de filtro ou pesquisa
   const num = v => v === null || v === undefined ? "—" : String(v);
   const tt = act.data && act.data.totals;
   const cards = (
@@ -4348,7 +4360,7 @@ const AdminUsersSection = ({ act, onRetry, StatCard, onOpenTeam, teamsList }) =>
   // pesquisa pelo nome da equipa: mostra a equipa com todos os membros (o filtro de atividade continua a aplicar-se)
   const shown = teams.map(tm => {
     const byTeam = nq !== "" && normTxt(tm.name).includes(nq);
-    return { tm, byTeam, ms: tm.members.filter(m => keepAge(m) && (byTeam || keepText(m))) };
+    return { tm, byTeam, ms: ordenarAdmin(tm.members.filter(m => keepAge(m) && (byTeam || keepText(m))), ordem) };
   }).filter(x => !filtering || x.ms.length > 0 || (x.byTeam && filter === "all"));
   const chips = [["all","Todos"],["a7","Ativos 7 dias"],["i30","Inativos 30+ dias"]];
   const isOpen = id => id in open ? open[id] : filtering;
@@ -4359,9 +4371,12 @@ const AdminUsersSection = ({ act, onRetry, StatCard, onOpenTeam, teamsList }) =>
       ))}
     </div>
   );
+  const ordemChip = (
+    <button data-ordenar-chip={ordem} aria-pressed={ordem !== "nome"} onClick={() => setOrdem(ORDEM_ADMIN_SEG[ordem])} style={{ minHeight:44, padding:"0 14px", borderRadius:22, border:`1.5px solid ${ordem !== "nome" ? T.navy : T.border}`, background:ordem !== "nome" ? T.navy : "transparent", color:ordem !== "nome" ? "#fff" : T.text, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>{ordem === "recentes" ? "🕒 Mais recentes ↓" : ordem === "antigos" ? "🕒 Mais antigos ↑" : "🕒 Mais recentes"}</button>
+  );
   if (vista === "jogadores") {
     const todos = agruparJogadores(teams);
-    const pessoas = todos.filter(p => keepAge(p) && (!nq || normTxt(p.name).includes(nq) || normTxt(p.email).includes(nq)));
+    const pessoas = ordenarAdmin(todos.filter(p => keepAge(p) && (!nq || normTxt(p.name).includes(nq) || normTxt(p.email).includes(nq))), ordem);
     const abre = id => !!openP[id];
     const abrirEquipa = id => (onOpenTeam && Array.isArray(teamsList) && teamsList.some(x => String(x.id) === String(id))) ? () => onOpenTeam(teamsList.find(x => String(x.id) === String(id)).id, teamsList) : null;
     return (
@@ -4373,6 +4388,7 @@ const AdminUsersSection = ({ act, onRetry, StatCard, onOpenTeam, teamsList }) =>
           {chips.map(([id,label]) => (
             <button key={id} aria-pressed={filter===id} onClick={()=>{ setFilter(id); setOpenP({}); }} style={{ minHeight:44, padding:"0 14px", borderRadius:22, border:`1.5px solid ${filter===id?T.navy:T.border}`, background:filter===id?T.navy:"transparent", color:filter===id?"#fff":T.sub, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>{label}</button>
           ))}
+          {ordemChip}
         </div>
         <p data-jogadores-total style={{ margin:"0 0 10px", fontSize:12, color:"#5F5F66" }}>{plural(pessoas.length, "jogador", "jogadores")}</p>
         {pessoas.length === 0 && <p style={{ textAlign:"center", color:"#5F5F66", padding:"24px 0", fontSize:14 }}>{filtering ? "Nenhum jogador encontrado" : "Sem jogadores"}</p>}
@@ -4438,6 +4454,7 @@ const AdminUsersSection = ({ act, onRetry, StatCard, onOpenTeam, teamsList }) =>
         {chips.map(([id,label]) => (
           <button key={id} aria-pressed={filter===id} onClick={()=>{ setFilter(id); setOpen({}); }} style={{ minHeight:44, padding:"0 14px", borderRadius:22, border:`1.5px solid ${filter===id?T.navy:T.border}`, background:filter===id?T.navy:"transparent", color:filter===id?"#fff":T.sub, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>{label}</button>
         ))}
+        {ordemChip}
       </div>
       <p style={{ margin:"0 0 10px", fontSize:12, color:"#5F5F66" }}>{plural(shown.length, "equipa", "equipas")}{filtering ? ` com ${plural(shown.reduce((a,x)=>a+x.ms.length,0), "membro", "membros")}` : ""}</p>
       {shown.length === 0 && <p style={{ textAlign:"center", color:"#5F5F66", padding:"24px 0", fontSize:14 }}>{filtering ? "Nenhum membro encontrado" : "Sem equipas"}</p>}
