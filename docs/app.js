@@ -15728,6 +15728,25 @@ var multasPessoaTxt = function multasPessoaTxt(p) {
     return eur(c.unpaid, c.currency);
   }).join(" + ") || eur(0, ""));
 };
+var cmpNomeAdmin = function cmpNomeAdmin(a, b) {
+  return normTxt(a.name || "~").localeCompare(normTxt(b.name || "~"), "pt") || String(a.key || "").localeCompare(String(b.key || ""));
+};
+var cmpAcessoAdmin = function cmpAcessoAdmin(dir) {
+  return function (a, b) {
+    var da = localDay(a.last),
+      db = localDay(b.last);
+    if (da !== db) return !da ? 1 : !db ? -1 : (da < db ? 1 : -1) * dir;
+    return cmpNomeAdmin(a, b);
+  };
+};
+var ordenarAdmin = function ordenarAdmin(lista, ordem) {
+  return ordem === "recentes" ? lista.slice().sort(cmpAcessoAdmin(1)) : ordem === "antigos" ? lista.slice().sort(cmpAcessoAdmin(-1)) : lista;
+};
+var ORDEM_ADMIN_SEG = {
+  nome: "recentes",
+  recentes: "antigos",
+  antigos: "nome"
+};
 var AdminUsersSection = function AdminUsersSection(_ref166) {
   var act = _ref166.act,
     onRetry = _ref166.onRetry,
@@ -15758,6 +15777,10 @@ var AdminUsersSection = function AdminUsersSection(_ref166) {
     _useState346 = _slicedToArray(_useState345, 2),
     openP = _useState346[0],
     setOpenP = _useState346[1];
+  var _useState347 = useState("nome"),
+    _useState348 = _slicedToArray(_useState347, 2),
+    ordem = _useState348[0],
+    setOrdem = _useState348[1];
   var num = function num(v) {
     return v === null || v === undefined ? "—" : String(v);
   };
@@ -15829,9 +15852,9 @@ var AdminUsersSection = function AdminUsersSection(_ref166) {
     return {
       tm: tm,
       byTeam: byTeam,
-      ms: tm.members.filter(function (m) {
+      ms: ordenarAdmin(tm.members.filter(function (m) {
         return keepAge(m) && (byTeam || keepText(m));
-      })
+      }), ordem)
     };
   }).filter(function (x) {
     return !filtering || x.ms.length > 0 || x.byTeam && filter === "all";
@@ -15876,11 +15899,30 @@ var AdminUsersSection = function AdminUsersSection(_ref166) {
       }
     }, label);
   }));
+  var ordemChip = React.createElement("button", {
+    "data-ordenar-chip": ordem,
+    "aria-pressed": ordem !== "nome",
+    onClick: function onClick() {
+      return setOrdem(ORDEM_ADMIN_SEG[ordem]);
+    },
+    style: {
+      minHeight: 44,
+      padding: "0 14px",
+      borderRadius: 22,
+      border: "1.5px solid ".concat(ordem !== "nome" ? T.navy : T.border),
+      background: ordem !== "nome" ? T.navy : "transparent",
+      color: ordem !== "nome" ? "#fff" : T.text,
+      fontSize: 13,
+      fontWeight: 700,
+      cursor: "pointer",
+      fontFamily: "inherit"
+    }
+  }, ordem === "recentes" ? "🕒 Mais recentes ↓" : ordem === "antigos" ? "🕒 Mais antigos ↑" : "🕒 Mais recentes");
   if (vista === "jogadores") {
     var todos = agruparJogadores(teams);
-    var pessoas = todos.filter(function (p) {
+    var pessoas = ordenarAdmin(todos.filter(function (p) {
       return keepAge(p) && (!nq || normTxt(p.name).includes(nq) || normTxt(p.email).includes(nq));
-    });
+    }), ordem);
     var abre = function abre(id) {
       return !!openP[id];
     };
@@ -15936,7 +15978,7 @@ var AdminUsersSection = function AdminUsersSection(_ref166) {
           fontFamily: "inherit"
         }
       }, label);
-    })), React.createElement("p", {
+    }), ordemChip), React.createElement("p", {
       "data-jogadores-total": true,
       style: {
         margin: "0 0 10px",
@@ -16209,7 +16251,7 @@ var AdminUsersSection = function AdminUsersSection(_ref166) {
         fontFamily: "inherit"
       }
     }, label);
-  })), React.createElement("p", {
+  }), ordemChip), React.createElement("p", {
     style: {
       margin: "0 0 10px",
       fontSize: 12,
@@ -16471,10 +16513,10 @@ var AdminUsersSection = function AdminUsersSection(_ref166) {
   }));
 };
 var PushFailsCard = function PushFailsCard() {
-  var _useState347 = useState(readPushFails),
-    _useState348 = _slicedToArray(_useState347, 2),
-    f = _useState348[0],
-    setF = _useState348[1];
+  var _useState349 = useState(readPushFails),
+    _useState350 = _slicedToArray(_useState349, 2),
+    f = _useState350[0],
+    setF = _useState350[1];
   return React.createElement("div", {
     "data-push-fails": true,
     style: {
@@ -16898,18 +16940,18 @@ var VISIT_DEVICES = {
 };
 var AdminVisitsSection = function AdminVisitsSection(_ref177) {
   var token = _ref177.token;
-  var _useState349 = useState(30),
-    _useState350 = _slicedToArray(_useState349, 2),
-    days = _useState350[0],
-    setDays = _useState350[1];
-  var _useState351 = useState({
+  var _useState351 = useState(30),
+    _useState352 = _slicedToArray(_useState351, 2),
+    days = _useState352[0],
+    setDays = _useState352[1];
+  var _useState353 = useState({
       status: "loading",
       rows: [],
       error: ""
     }),
-    _useState352 = _slicedToArray(_useState351, 2),
-    st = _useState352[0],
-    setSt = _useState352[1];
+    _useState354 = _slicedToArray(_useState353, 2),
+    st = _useState354[0],
+    setSt = _useState354[1];
   var load = function () {
     var _ref178 = _asyncToGenerator(_regenerator().m(function _callee54(d) {
       var _t57, _t58, _t59, _t60;
@@ -17218,17 +17260,17 @@ var VISIT_EVENTS = {
 };
 var AdminRecentVisitsSection = function AdminRecentVisitsSection(_ref186) {
   var token = _ref186.token;
-  var _useState353 = useState(RECENT_VISITS_FIRST),
-    _useState354 = _slicedToArray(_useState353, 2),
-    limit = _useState354[0],
-    setLimit = _useState354[1];
-  var _useState355 = useState({
+  var _useState355 = useState(RECENT_VISITS_FIRST),
+    _useState356 = _slicedToArray(_useState355, 2),
+    limit = _useState356[0],
+    setLimit = _useState356[1];
+  var _useState357 = useState({
       status: "loading",
       rows: []
     }),
-    _useState356 = _slicedToArray(_useState355, 2),
-    st = _useState356[0],
-    setSt = _useState356[1];
+    _useState358 = _slicedToArray(_useState357, 2),
+    st = _useState358[0],
+    setSt = _useState358[1];
   var load = function () {
     var _ref187 = _asyncToGenerator(_regenerator().m(function _callee55(n) {
       var _t61, _t62, _t63, _t64;
@@ -17630,45 +17672,45 @@ var HEAT_CORES = {
 };
 var AdminHeatmapSection = function AdminHeatmapSection(_ref188) {
   var token = _ref188.token;
-  var _useState357 = useState(60),
-    _useState358 = _slicedToArray(_useState357, 2),
-    days = _useState358[0],
-    setDays = _useState358[1];
-  var _useState359 = useState({
+  var _useState359 = useState(60),
+    _useState360 = _slicedToArray(_useState359, 2),
+    days = _useState360[0],
+    setDays = _useState360[1];
+  var _useState361 = useState({
       status: "loading",
       rows: [],
       error: "",
       days: 60
     }),
-    _useState360 = _slicedToArray(_useState359, 2),
-    st = _useState360[0],
-    setSt = _useState360[1];
-  var _useState361 = useState("*"),
     _useState362 = _slicedToArray(_useState361, 2),
-    pais = _useState362[0],
-    setPais = _useState362[1];
+    st = _useState362[0],
+    setSt = _useState362[1];
   var _useState363 = useState("*"),
     _useState364 = _slicedToArray(_useState363, 2),
-    cidade = _useState364[0],
-    setCidade = _useState364[1];
-  var _useState365 = useState(null),
+    pais = _useState364[0],
+    setPais = _useState364[1];
+  var _useState365 = useState("*"),
     _useState366 = _slicedToArray(_useState365, 2),
-    sel = _useState366[0],
-    setSel = _useState366[1];
-  var _useState367 = useState("media"),
+    cidade = _useState366[0],
+    setCidade = _useState366[1];
+  var _useState367 = useState(null),
     _useState368 = _slicedToArray(_useState367, 2),
-    modo = _useState368[0],
-    setModo = _useState368[1];
-  var _useState369 = useState(0),
+    sel = _useState368[0],
+    setSel = _useState368[1];
+  var _useState369 = useState("media"),
     _useState370 = _slicedToArray(_useState369, 2),
-    semAtras = _useState370[0],
-    setSemAtras = _useState370[1];
-  var _useState371 = useState(function () {
+    modo = _useState370[0],
+    setModo = _useState370[1];
+  var _useState371 = useState(0),
+    _useState372 = _slicedToArray(_useState371, 2),
+    semAtras = _useState372[0],
+    setSemAtras = _useState372[1];
+  var _useState373 = useState(function () {
       return heatAgora();
     }),
-    _useState372 = _slicedToArray(_useState371, 2),
-    agora = _useState372[0],
-    setAgora = _useState372[1];
+    _useState374 = _slicedToArray(_useState373, 2),
+    agora = _useState374[0],
+    setAgora = _useState374[1];
   useEffect(function () {
     var atualiza = function atualiza() {
       return setAgora(function (prev) {
@@ -18472,55 +18514,55 @@ var NOTE_PRIO_ICON = {
 var AdminNotesSection = function AdminNotesSection(_ref196) {
   var token = _ref196.token;
   var ro = RO.on;
-  var _useState373 = useState({
+  var _useState375 = useState({
       status: "loading",
       notes: [],
       error: ""
     }),
-    _useState374 = _slicedToArray(_useState373, 2),
-    st = _useState374[0],
-    setSt = _useState374[1];
-  var _useState375 = useState("lista"),
     _useState376 = _slicedToArray(_useState375, 2),
-    vista = _useState376[0],
-    setVista = _useState376[1];
-  var _useState377 = useState(null),
+    st = _useState376[0],
+    setSt = _useState376[1];
+  var _useState377 = useState("lista"),
     _useState378 = _slicedToArray(_useState377, 2),
-    form = _useState378[0],
-    setForm = _useState378[1];
+    vista = _useState378[0],
+    setVista = _useState378[1];
   var _useState379 = useState(null),
     _useState380 = _slicedToArray(_useState379, 2),
-    apagar = _useState380[0],
-    setApagar = _useState380[1];
-  var _useState381 = useState(false),
+    form = _useState380[0],
+    setForm = _useState380[1];
+  var _useState381 = useState(null),
     _useState382 = _slicedToArray(_useState381, 2),
-    busy = _useState382[0],
-    setBusy = _useState382[1];
-  var _useState383 = useState({
+    apagar = _useState382[0],
+    setApagar = _useState382[1];
+  var _useState383 = useState(false),
+    _useState384 = _slicedToArray(_useState383, 2),
+    busy = _useState384[0],
+    setBusy = _useState384[1];
+  var _useState385 = useState({
       id: null,
       text: ""
     }),
-    _useState384 = _slicedToArray(_useState383, 2),
-    msg = _useState384[0],
-    setMsg = _useState384[1];
-  var _useState385 = useState(notasGruposLer),
     _useState386 = _slicedToArray(_useState385, 2),
-    gAb = _useState386[0],
-    setGAb = _useState386[1];
-  var _useState387 = useState(function () {
+    msg = _useState386[0],
+    setMsg = _useState386[1];
+  var _useState387 = useState(notasGruposLer),
+    _useState388 = _slicedToArray(_useState387, 2),
+    gAb = _useState388[0],
+    setGAb = _useState388[1];
+  var _useState389 = useState(function () {
       return new Set();
     }),
-    _useState388 = _slicedToArray(_useState387, 2),
-    abertas = _useState388[0],
-    setAbertas = _useState388[1];
-  var _useState389 = useState(""),
     _useState390 = _slicedToArray(_useState389, 2),
-    qN = _useState390[0],
-    setQN = _useState390[1];
-  var _useState391 = useState(notasArqLer),
+    abertas = _useState390[0],
+    setAbertas = _useState390[1];
+  var _useState391 = useState(""),
     _useState392 = _slicedToArray(_useState391, 2),
-    arqAb = _useState392[0],
-    setArqAb = _useState392[1];
+    qN = _useState392[0],
+    setQN = _useState392[1];
+  var _useState393 = useState(notasArqLer),
+    _useState394 = _slicedToArray(_useState393, 2),
+    arqAb = _useState394[0],
+    setArqAb = _useState394[1];
   var mesAberto = function mesAberto(k) {
     return typeof arqAb[k] === "boolean" ? arqAb[k] : k === mesChave(new Date().toISOString());
   };
@@ -19568,33 +19610,33 @@ var AdminNotesSection = function AdminNotesSection(_ref196) {
 var AdminStatusSection = function AdminStatusSection(_ref217) {
   var token = _ref217.token,
     onSaved = _ref217.onSaved;
-  var _useState393 = useState({
+  var _useState395 = useState({
       status: "loading",
       row: null,
       error: ""
     }),
-    _useState394 = _slicedToArray(_useState393, 2),
-    st = _useState394[0],
-    setSt = _useState394[1];
-  var _useState395 = useState("verde"),
     _useState396 = _slicedToArray(_useState395, 2),
-    modo = _useState396[0],
-    setModo = _useState396[1];
-  var _useState397 = useState(STATUS_DEFAULT),
+    st = _useState396[0],
+    setSt = _useState396[1];
+  var _useState397 = useState("verde"),
     _useState398 = _slicedToArray(_useState397, 2),
-    texto = _useState398[0],
-    setTexto = _useState398[1];
-  var _useState399 = useState(false),
+    modo = _useState398[0],
+    setModo = _useState398[1];
+  var _useState399 = useState(STATUS_DEFAULT),
     _useState400 = _slicedToArray(_useState399, 2),
-    busy = _useState400[0],
-    setBusy = _useState400[1];
-  var _useState401 = useState({
+    texto = _useState400[0],
+    setTexto = _useState400[1];
+  var _useState401 = useState(false),
+    _useState402 = _slicedToArray(_useState401, 2),
+    busy = _useState402[0],
+    setBusy = _useState402[1];
+  var _useState403 = useState({
       kind: "",
       text: ""
     }),
-    _useState402 = _slicedToArray(_useState401, 2),
-    msg = _useState402[0],
-    setMsg = _useState402[1];
+    _useState404 = _slicedToArray(_useState403, 2),
+    msg = _useState404[0],
+    setMsg = _useState404[1];
   var load = function () {
     var _ref218 = _asyncToGenerator(_regenerator().m(function _callee65() {
       var row, _t76, _t77;
@@ -19818,42 +19860,42 @@ var AppAdminTab = function AppAdminTab(_ref220) {
     initialSection = _ref220.initialSection,
     initialTeams = _ref220.initialTeams,
     onStatusSaved = _ref220.onStatusSaved;
-  var _useState403 = useState(null),
-    _useState404 = _slicedToArray(_useState403, 2),
-    stats = _useState404[0],
-    setStats = _useState404[1];
   var _useState405 = useState(null),
     _useState406 = _slicedToArray(_useState405, 2),
-    updatedAt = _useState406[0],
-    setUpdatedAt = _useState406[1];
-  var _useState407 = useState(Array.isArray(initialTeams) ? initialTeams : []),
+    stats = _useState406[0],
+    setStats = _useState406[1];
+  var _useState407 = useState(null),
     _useState408 = _slicedToArray(_useState407, 2),
-    teams = _useState408[0],
-    setTeams = _useState408[1];
-  var _useState409 = useState(initialSection || "stats"),
+    updatedAt = _useState408[0],
+    setUpdatedAt = _useState408[1];
+  var _useState409 = useState(Array.isArray(initialTeams) ? initialTeams : []),
     _useState410 = _slicedToArray(_useState409, 2),
-    section = _useState410[0],
-    setSection = _useState410[1];
-  var _useState411 = useState(null),
+    teams = _useState410[0],
+    setTeams = _useState410[1];
+  var _useState411 = useState(initialSection || "stats"),
     _useState412 = _slicedToArray(_useState411, 2),
-    selectedTeam = _useState412[0],
-    setSelectedTeam = _useState412[1];
-  var _useState413 = useState(!(Array.isArray(initialTeams) && initialTeams.length)),
+    section = _useState412[0],
+    setSection = _useState412[1];
+  var _useState413 = useState(null),
     _useState414 = _slicedToArray(_useState413, 2),
-    loading = _useState414[0],
-    setLoading = _useState414[1];
-  var _useState415 = useState({
+    selectedTeam = _useState414[0],
+    setSelectedTeam = _useState414[1];
+  var _useState415 = useState(!(Array.isArray(initialTeams) && initialTeams.length)),
+    _useState416 = _slicedToArray(_useState415, 2),
+    loading = _useState416[0],
+    setLoading = _useState416[1];
+  var _useState417 = useState({
       status: "idle",
       data: null,
       error: ""
     }),
-    _useState416 = _slicedToArray(_useState415, 2),
-    act = _useState416[0],
-    setAct = _useState416[1];
-  var _useState417 = useState(false),
     _useState418 = _slicedToArray(_useState417, 2),
-    showAtiv = _useState418[0],
-    setShowAtiv = _useState418[1];
+    act = _useState418[0],
+    setAct = _useState418[1];
+  var _useState419 = useState(false),
+    _useState420 = _slicedToArray(_useState419, 2),
+    showAtiv = _useState420[0],
+    setShowAtiv = _useState420[1];
   var verAtividade = function verAtividade() {
     setShowAtiv(true);
     if (act.status === "idle" || act.status === "error") loadActivity();
@@ -19904,14 +19946,14 @@ var AppAdminTab = function AppAdminTab(_ref220) {
   useEffect(function () {
     if (section === "users" && act.status === "idle") loadActivity();
   }, [section]);
-  var _useState419 = useState({
+  var _useState421 = useState({
       status: "idle",
       data: null,
       error: ""
     }),
-    _useState420 = _slicedToArray(_useState419, 2),
-    growth = _useState420[0],
-    setGrowth = _useState420[1];
+    _useState422 = _slicedToArray(_useState421, 2),
+    growth = _useState422[0],
+    setGrowth = _useState422[1];
   var loadGrowth = function () {
     var _ref222 = _asyncToGenerator(_regenerator().m(function _callee68() {
       var _t80, _t81, _t82, _t83;
@@ -19964,18 +20006,18 @@ var AppAdminTab = function AppAdminTab(_ref220) {
   useEffect(function () {
     if (section === "stats" && fb.status === "idle") loadFb();
   }, [section]);
-  var _useState421 = useState({
+  var _useState423 = useState({
       status: "idle",
       data: null,
       error: ""
     }),
-    _useState422 = _slicedToArray(_useState421, 2),
-    locs = _useState422[0],
-    setLocs = _useState422[1];
-  var _useState423 = useState(""),
     _useState424 = _slicedToArray(_useState423, 2),
-    teamQ = _useState424[0],
-    setTeamQ = _useState424[1];
+    locs = _useState424[0],
+    setLocs = _useState424[1];
+  var _useState425 = useState(""),
+    _useState426 = _slicedToArray(_useState425, 2),
+    teamQ = _useState426[0],
+    setTeamQ = _useState426[1];
   var loadLocs = function () {
     var _ref223 = _asyncToGenerator(_regenerator().m(function _callee69() {
       var _t84, _t85, _t86, _t87;
@@ -20021,14 +20063,14 @@ var AppAdminTab = function AppAdminTab(_ref220) {
   useEffect(function () {
     if (section === "teams" && locs.status === "idle") loadLocs();
   }, [section]);
-  var _useState425 = useState(""),
-    _useState426 = _slicedToArray(_useState425, 2),
-    loadErr = _useState426[0],
-    setLoadErr = _useState426[1];
-  var _useState427 = useState(0),
+  var _useState427 = useState(""),
     _useState428 = _slicedToArray(_useState427, 2),
-    loadTick = _useState428[0],
-    setLoadTick = _useState428[1];
+    loadErr = _useState428[0],
+    setLoadErr = _useState428[1];
+  var _useState429 = useState(0),
+    _useState430 = _slicedToArray(_useState429, 2),
+    loadTick = _useState430[0],
+    setLoadTick = _useState430[1];
   useEffect(function () {
     var load = function () {
       var _ref224 = _asyncToGenerator(_regenerator().m(function _callee70() {
@@ -20759,20 +20801,20 @@ var INVITE_SEEN_KEY = "multeam_convite_epoca";
 var INVITE_MSG = "Olá! Uso a Multeam para as multas e as presenças da minha equipa: é grátis e foi feita por um jogador. Vê aqui:";
 var InviteCard = function InviteCard() {
   var season = absSeason(todayLocal());
-  var _useState429 = useState(function () {
+  var _useState431 = useState(function () {
       try {
         return window.localStorage.getItem(INVITE_SEEN_KEY) === season;
       } catch (e) {
         return false;
       }
     }),
-    _useState430 = _slicedToArray(_useState429, 2),
-    seen = _useState430[0],
-    setSeen = _useState430[1];
-  var _useState431 = useState(null),
     _useState432 = _slicedToArray(_useState431, 2),
-    mode = _useState432[0],
-    setMode = _useState432[1];
+    seen = _useState432[0],
+    setSeen = _useState432[1];
+  var _useState433 = useState(null),
+    _useState434 = _slicedToArray(_useState433, 2),
+    mode = _useState434[0],
+    setMode = _useState434[1];
   if (seen) return null;
   var mark = function mark() {
     try {
@@ -20962,44 +21004,44 @@ var SeasonFeedbackCard = function SeasonFeedbackCard(_ref234) {
   var token = _ref234.token,
     teamId = _ref234.teamId;
   var season = feedbackSeason(todayLocal());
-  var _useState433 = useState(function () {
+  var _useState435 = useState(function () {
       try {
         return !!season && window.localStorage.getItem(FEEDBACK_SEEN_KEY) === season;
       } catch (e) {
         return false;
       }
     }),
-    _useState434 = _slicedToArray(_useState433, 2),
-    hidden = _useState434[0],
-    setHidden = _useState434[1];
-  var _useState435 = useState({
+    _useState436 = _slicedToArray(_useState435, 2),
+    hidden = _useState436[0],
+    setHidden = _useState436[1];
+  var _useState437 = useState({
       status: "loading",
       mine: null,
       error: ""
     }),
-    _useState436 = _slicedToArray(_useState435, 2),
-    st = _useState436[0],
-    setSt = _useState436[1];
-  var _useState437 = useState(""),
     _useState438 = _slicedToArray(_useState437, 2),
-    mood = _useState438[0],
-    setMood = _useState438[1];
+    st = _useState438[0],
+    setSt = _useState438[1];
   var _useState439 = useState(""),
     _useState440 = _slicedToArray(_useState439, 2),
-    text = _useState440[0],
-    setText = _useState440[1];
-  var _useState441 = useState(false),
+    mood = _useState440[0],
+    setMood = _useState440[1];
+  var _useState441 = useState(""),
     _useState442 = _slicedToArray(_useState441, 2),
-    editing = _useState442[0],
-    setEditing = _useState442[1];
+    text = _useState442[0],
+    setText = _useState442[1];
   var _useState443 = useState(false),
     _useState444 = _slicedToArray(_useState443, 2),
-    busy = _useState444[0],
-    setBusy = _useState444[1];
-  var _useState445 = useState(""),
+    editing = _useState444[0],
+    setEditing = _useState444[1];
+  var _useState445 = useState(false),
     _useState446 = _slicedToArray(_useState445, 2),
-    err = _useState446[0],
-    setErr = _useState446[1];
+    busy = _useState446[0],
+    setBusy = _useState446[1];
+  var _useState447 = useState(""),
+    _useState448 = _slicedToArray(_useState447, 2),
+    err = _useState448[0],
+    setErr = _useState448[1];
   var flight = React.useRef(false);
   var load = function () {
     var _ref235 = _asyncToGenerator(_regenerator().m(function _callee72() {
@@ -21346,14 +21388,14 @@ var SeasonFeedbackCard = function SeasonFeedbackCard(_ref234) {
   }, "Agora n\xE3o"))));
 };
 var useAdminFeedback = function useAdminFeedback(token) {
-  var _useState447 = useState({
+  var _useState449 = useState({
       status: "idle",
       rows: [],
       error: ""
     }),
-    _useState448 = _slicedToArray(_useState447, 2),
-    st = _useState448[0],
-    setSt = _useState448[1];
+    _useState450 = _slicedToArray(_useState449, 2),
+    st = _useState450[0],
+    setSt = _useState450[1];
   var load = function () {
     var _ref238 = _asyncToGenerator(_regenerator().m(function _callee75() {
       var r, _t97;
@@ -21537,10 +21579,10 @@ var FeedbackList = function FeedbackList(_ref240) {
   })));
 };
 var PrivacySection = function PrivacySection() {
-  var _useState449 = useState(false),
-    _useState450 = _slicedToArray(_useState449, 2),
-    open = _useState450[0],
-    setOpen = _useState450[1];
+  var _useState451 = useState(false),
+    _useState452 = _slicedToArray(_useState451, 2),
+    open = _useState452[0],
+    setOpen = _useState452[1];
   return React.createElement("div", {
     "data-privacy": true,
     style: {
@@ -21659,33 +21701,33 @@ var GeneralTab = function GeneralTab(_ref241) {
     }) || t.createdBy === myUserId || !!(adminTeamIds && adminTeamIds.has(t.id));
   });
   var myAge = age(user.birthday);
-  var _useState451 = useState(0),
-    _useState452 = _slicedToArray(_useState451, 2),
-    tapCount = _useState452[0],
-    setTapCount = _useState452[1];
-  var _useState453 = useState(null),
+  var _useState453 = useState(0),
     _useState454 = _slicedToArray(_useState453, 2),
-    showMembers = _useState454[0],
-    setShowMembers = _useState454[1];
-  var _useState455 = useState(false),
+    tapCount = _useState454[0],
+    setTapCount = _useState454[1];
+  var _useState455 = useState(null),
     _useState456 = _slicedToArray(_useState455, 2),
-    verTodasEquipas = _useState456[0],
-    setVerTodasEquipas = _useState456[1];
+    showMembers = _useState456[0],
+    setShowMembers = _useState456[1];
+  var _useState457 = useState(false),
+    _useState458 = _slicedToArray(_useState457, 2),
+    verTodasEquipas = _useState458[0],
+    setVerTodasEquipas = _useState458[1];
   useEffect(function () {
     setVerTodasEquipas(false);
   }, [activeTeam && activeTeam.id]);
-  var _useState457 = useState(""),
-    _useState458 = _slicedToArray(_useState457, 2),
-    membersWarn = _useState458[0],
-    setMembersWarn = _useState458[1];
-  var _useState459 = useState([]),
+  var _useState459 = useState(""),
     _useState460 = _slicedToArray(_useState459, 2),
-    teamMembers = _useState460[0],
-    setTeamMembers = _useState460[1];
-  var _useState461 = useState(false),
+    membersWarn = _useState460[0],
+    setMembersWarn = _useState460[1];
+  var _useState461 = useState([]),
     _useState462 = _slicedToArray(_useState461, 2),
-    loadingMembers = _useState462[0],
-    setLoadingMembers = _useState462[1];
+    teamMembers = _useState462[0],
+    setTeamMembers = _useState462[1];
+  var _useState463 = useState(false),
+    _useState464 = _slicedToArray(_useState463, 2),
+    loadingMembers = _useState464[0],
+    setLoadingMembers = _useState464[1];
   var tapTimer = React.useRef(null);
   var photoTaps = React.useRef(0);
   useEffect(function () {
@@ -22369,46 +22411,46 @@ var FineTypesManager = function FineTypesManager(_ref246) {
     onUpdated = _ref246.onUpdated,
     token = _ref246.token;
   var money = useMoney();
-  var _useState463 = useState(false),
-    _useState464 = _slicedToArray(_useState463, 2),
-    adding = _useState464[0],
-    setAdding = _useState464[1];
-  var _useState465 = useState(null),
+  var _useState465 = useState(false),
     _useState466 = _slicedToArray(_useState465, 2),
-    editingId = _useState466[0],
-    setEditingId = _useState466[1];
-  var _useState467 = useState(""),
+    adding = _useState466[0],
+    setAdding = _useState466[1];
+  var _useState467 = useState(null),
     _useState468 = _slicedToArray(_useState467, 2),
-    name = _useState468[0],
-    setName = _useState468[1];
+    editingId = _useState468[0],
+    setEditingId = _useState468[1];
   var _useState469 = useState(""),
     _useState470 = _slicedToArray(_useState469, 2),
-    amount = _useState470[0],
-    setAmount = _useState470[1];
-  var _useState471 = useState(null),
+    name = _useState470[0],
+    setName = _useState470[1];
+  var _useState471 = useState(""),
     _useState472 = _slicedToArray(_useState471, 2),
-    custom = _useState472[0],
-    setCustom = _useState472[1];
+    amount = _useState472[0],
+    setAmount = _useState472[1];
   var _useState473 = useState(null),
     _useState474 = _slicedToArray(_useState473, 2),
-    editCustom = _useState474[0],
-    setEditCustom = _useState474[1];
-  var _useState475 = useState(""),
+    custom = _useState474[0],
+    setCustom = _useState474[1];
+  var _useState475 = useState(null),
     _useState476 = _slicedToArray(_useState475, 2),
-    editName = _useState476[0],
-    setEditName = _useState476[1];
+    editCustom = _useState476[0],
+    setEditCustom = _useState476[1];
   var _useState477 = useState(""),
     _useState478 = _slicedToArray(_useState477, 2),
-    editAmount = _useState478[0],
-    setEditAmount = _useState478[1];
+    editName = _useState478[0],
+    setEditName = _useState478[1];
   var _useState479 = useState(""),
     _useState480 = _slicedToArray(_useState479, 2),
-    err = _useState480[0],
-    setErr = _useState480[1];
-  var _useState481 = useState(false),
+    editAmount = _useState480[0],
+    setEditAmount = _useState480[1];
+  var _useState481 = useState(""),
     _useState482 = _slicedToArray(_useState481, 2),
-    saving = _useState482[0],
-    setSaving = _useState482[1];
+    err = _useState482[0],
+    setErr = _useState482[1];
+  var _useState483 = useState(false),
+    _useState484 = _slicedToArray(_useState483, 2),
+    saving = _useState484[0],
+    setSaving = _useState484[1];
   var tf = fineTypes.filter(function (f) {
     return f.teamId === team.id;
   });
@@ -22771,38 +22813,38 @@ var TeamDataSection = function TeamDataSection(_ref250) {
       league_url: team.leagueUrl || ""
     };
   };
-  var _useState483 = useState(false),
-    _useState484 = _slicedToArray(_useState483, 2),
-    editing = _useState484[0],
-    setEditing = _useState484[1];
-  var _useState485 = useState(init),
+  var _useState485 = useState(false),
     _useState486 = _slicedToArray(_useState485, 2),
-    f = _useState486[0],
-    setF = _useState486[1];
-  var _useState487 = useState(false),
+    editing = _useState486[0],
+    setEditing = _useState486[1];
+  var _useState487 = useState(init),
     _useState488 = _slicedToArray(_useState487, 2),
-    busy = _useState488[0],
-    setBusy = _useState488[1];
-  var _useState489 = useState(""),
+    f = _useState488[0],
+    setF = _useState488[1];
+  var _useState489 = useState(false),
     _useState490 = _slicedToArray(_useState489, 2),
-    err = _useState490[0],
-    setErr = _useState490[1];
-  var _useState491 = useState(function () {
+    busy = _useState490[0],
+    setBusy = _useState490[1];
+  var _useState491 = useState(""),
+    _useState492 = _slicedToArray(_useState491, 2),
+    err = _useState492[0],
+    setErr = _useState492[1];
+  var _useState493 = useState(function () {
       return sportSplit(team.sport).sel;
     }),
-    _useState492 = _slicedToArray(_useState491, 2),
-    sportSel = _useState492[0],
-    setSportSel = _useState492[1];
-  var _useState493 = useState(function () {
+    _useState494 = _slicedToArray(_useState493, 2),
+    sportSel = _useState494[0],
+    setSportSel = _useState494[1];
+  var _useState495 = useState(function () {
       return sportSplit(team.sport).text;
     }),
-    _useState494 = _slicedToArray(_useState493, 2),
-    sportOther = _useState494[0],
-    setSportOther = _useState494[1];
-  var _useState495 = useState(null),
     _useState496 = _slicedToArray(_useState495, 2),
-    curAsk = _useState496[0],
-    setCurAsk = _useState496[1];
+    sportOther = _useState496[0],
+    setSportOther = _useState496[1];
+  var _useState497 = useState(null),
+    _useState498 = _slicedToArray(_useState497, 2),
+    curAsk = _useState498[0],
+    setCurAsk = _useState498[1];
   var set = function set(k, v) {
     return setF(function (p) {
       return _objectSpread(_objectSpread({}, p), {}, _defineProperty({}, k, v));
@@ -23352,30 +23394,30 @@ var AbsenceForm = function AbsenceForm(_ref253) {
     onSave = _ref253.onSave,
     onClose = _ref253.onClose,
     color = _ref253.color;
-  var _useState497 = useState(initial.kind || "lesao"),
-    _useState498 = _slicedToArray(_useState497, 2),
-    kind = _useState498[0],
-    setKind = _useState498[1];
-  var _useState499 = useState(initial.emoji || "🤕"),
+  var _useState499 = useState(initial.kind || "lesao"),
     _useState500 = _slicedToArray(_useState499, 2),
-    emoji = _useState500[0],
-    setEmoji = _useState500[1];
-  var _useState501 = useState(initial.note || ""),
+    kind = _useState500[0],
+    setKind = _useState500[1];
+  var _useState501 = useState(initial.emoji || "🤕"),
     _useState502 = _slicedToArray(_useState501, 2),
-    note = _useState502[0],
-    setNote = _useState502[1];
-  var _useState503 = useState(initial.start || todayLocal()),
+    emoji = _useState502[0],
+    setEmoji = _useState502[1];
+  var _useState503 = useState(initial.note || ""),
     _useState504 = _slicedToArray(_useState503, 2),
-    start = _useState504[0],
-    setStart = _useState504[1];
-  var _useState505 = useState(initial.end || ""),
+    note = _useState504[0],
+    setNote = _useState504[1];
+  var _useState505 = useState(initial.start || todayLocal()),
     _useState506 = _slicedToArray(_useState505, 2),
-    end = _useState506[0],
-    setEnd = _useState506[1];
-  var _useState507 = useState(false),
+    start = _useState506[0],
+    setStart = _useState506[1];
+  var _useState507 = useState(initial.end || ""),
     _useState508 = _slicedToArray(_useState507, 2),
-    busy = _useState508[0],
-    setBusy = _useState508[1];
+    end = _useState508[0],
+    setEnd = _useState508[1];
+  var _useState509 = useState(false),
+    _useState510 = _slicedToArray(_useState509, 2),
+    busy = _useState510[0],
+    setBusy = _useState510[1];
   var lock = React.useRef(false);
   var noteOk = note.trim() !== "";
   var datesOk = !!start && (!withEnd || !!end && end >= start);
@@ -23535,10 +23577,10 @@ var CloseAbsenceSheet = function CloseAbsenceSheet(_ref257) {
     kind = _ref257.kind,
     onConfirm = _ref257.onConfirm,
     onCancel = _ref257.onCancel;
-  var _useState509 = useState(false),
-    _useState510 = _slicedToArray(_useState509, 2),
-    busy = _useState510[0],
-    setBusy = _useState510[1];
+  var _useState511 = useState(false),
+    _useState512 = _slicedToArray(_useState511, 2),
+    busy = _useState512[0],
+    setBusy = _useState512[1];
   var lock = React.useRef(false);
   var go = function () {
     var _ref258 = _asyncToGenerator(_regenerator().m(function _callee82() {
@@ -23615,14 +23657,14 @@ var AbsenceCards = function AbsenceCards(_ref259) {
     onDelete = _ref259.onDelete,
     emptyText = _ref259.emptyText,
     readOnly = _ref259.readOnly;
-  var _useState511 = useState(null),
-    _useState512 = _slicedToArray(_useState511, 2),
-    editing = _useState512[0],
-    setEditing = _useState512[1];
   var _useState513 = useState(null),
     _useState514 = _slicedToArray(_useState513, 2),
-    closing = _useState514[0],
-    setClosing = _useState514[1];
+    editing = _useState514[0],
+    setEditing = _useState514[1];
+  var _useState515 = useState(null),
+    _useState516 = _slicedToArray(_useState515, 2),
+    closing = _useState516[0],
+    setClosing = _useState516[1];
   var sorted = _toConsumableArray(records).sort(function (a, b) {
     return (b.start || "").localeCompare(a.start || "") || (b.end === null) - (a.end === null);
   });
@@ -23751,18 +23793,18 @@ var AbsenceArchive = function AbsenceArchive(_ref260) {
     onUpdate = _ref260.onUpdate,
     onClose = _ref260.onClose,
     onDelete = _ref260.onDelete;
-  var _useState515 = useState(""),
-    _useState516 = _slicedToArray(_useState515, 2),
-    fPlayer = _useState516[0],
-    setFPlayer = _useState516[1];
   var _useState517 = useState(""),
     _useState518 = _slicedToArray(_useState517, 2),
-    fKind = _useState518[0],
-    setFKind = _useState518[1];
+    fPlayer = _useState518[0],
+    setFPlayer = _useState518[1];
   var _useState519 = useState(""),
     _useState520 = _slicedToArray(_useState519, 2),
-    fSeason = _useState520[0],
-    setFSeason = _useState520[1];
+    fKind = _useState520[0],
+    setFKind = _useState520[1];
+  var _useState521 = useState(""),
+    _useState522 = _slicedToArray(_useState521, 2),
+    fSeason = _useState522[0],
+    setFSeason = _useState522[1];
   if (absences === null) return React.createElement("p", {
     style: {
       color: T.brand,
@@ -23869,26 +23911,26 @@ var DeleteTeamModal = function DeleteTeamModal(_ref263) {
     token = _ref263.token,
     onDelete = _ref263.onDelete,
     onClose = _ref263.onClose;
-  var _useState521 = useState(null),
-    _useState522 = _slicedToArray(_useState521, 2),
-    counts = _useState522[0],
-    setCounts = _useState522[1];
-  var _useState523 = useState(0),
+  var _useState523 = useState(null),
     _useState524 = _slicedToArray(_useState523, 2),
-    tick = _useState524[0],
-    setTick = _useState524[1];
-  var _useState525 = useState(""),
+    counts = _useState524[0],
+    setCounts = _useState524[1];
+  var _useState525 = useState(0),
     _useState526 = _slicedToArray(_useState525, 2),
-    text = _useState526[0],
-    setText = _useState526[1];
-  var _useState527 = useState(false),
+    tick = _useState526[0],
+    setTick = _useState526[1];
+  var _useState527 = useState(""),
     _useState528 = _slicedToArray(_useState527, 2),
-    busy = _useState528[0],
-    setBusy = _useState528[1];
-  var _useState529 = useState(""),
+    text = _useState528[0],
+    setText = _useState528[1];
+  var _useState529 = useState(false),
     _useState530 = _slicedToArray(_useState529, 2),
-    err = _useState530[0],
-    setErr = _useState530[1];
+    busy = _useState530[0],
+    setBusy = _useState530[1];
+  var _useState531 = useState(""),
+    _useState532 = _slicedToArray(_useState531, 2),
+    err = _useState532[0],
+    setErr = _useState532[1];
   useEffect(function () {
     var alive = true;
     if (tick > 0) setCounts(null);
@@ -24051,10 +24093,10 @@ var UnavailableControl = function UnavailableControl(_ref267) {
     onClose = _ref267.onClose,
     onUpdate = _ref267.onUpdate,
     onLegacy = _ref267.onLegacy;
-  var _useState531 = useState(null),
-    _useState532 = _slicedToArray(_useState531, 2),
-    box = _useState532[0],
-    setBox = _useState532[1];
+  var _useState533 = useState(null),
+    _useState534 = _slicedToArray(_useState533, 2),
+    box = _useState534[0],
+    setBox = _useState534[1];
   var on = m.unavailable;
   var flip = function flip() {
     if (box) return;
@@ -24209,18 +24251,18 @@ var ManageTeamScreen = function ManageTeamScreen(_ref268) {
   var tm = members.filter(function (m) {
     return m.teamId === team.id;
   });
-  var _useState533 = useState(false),
-    _useState534 = _slicedToArray(_useState533, 2),
-    showDelete = _useState534[0],
-    setShowDelete = _useState534[1];
   var _useState535 = useState(false),
     _useState536 = _slicedToArray(_useState535, 2),
-    ftWarn = _useState536[0],
-    setFtWarn = _useState536[1];
-  var _useState537 = useState(0),
+    showDelete = _useState536[0],
+    setShowDelete = _useState536[1];
+  var _useState537 = useState(false),
     _useState538 = _slicedToArray(_useState537, 2),
-    ftTick = _useState538[0],
-    setFtTick = _useState538[1];
+    ftWarn = _useState538[0],
+    setFtWarn = _useState538[1];
+  var _useState539 = useState(0),
+    _useState540 = _slicedToArray(_useState539, 2),
+    ftTick = _useState540[0],
+    setFtTick = _useState540[1];
   useEffect(function () {
     if (!setFineTypes || !token || RO.on) return;
     var alive = true;
@@ -24279,14 +24321,14 @@ var ManageTeamScreen = function ManageTeamScreen(_ref268) {
   }].filter(function (g) {
     return g.list.length > 0;
   });
-  var _useState539 = useState(null),
-    _useState540 = _slicedToArray(_useState539, 2),
-    roleErr = _useState540[0],
-    setRoleErr = _useState540[1];
-  var _useState541 = useState(""),
+  var _useState541 = useState(null),
     _useState542 = _slicedToArray(_useState541, 2),
-    qMembros = _useState542[0],
-    setQMembros = _useState542[1];
+    roleErr = _useState542[0],
+    setRoleErr = _useState542[1];
+  var _useState543 = useState(""),
+    _useState544 = _slicedToArray(_useState543, 2),
+    qMembros = _useState544[0],
+    setQMembros = _useState544[1];
   useEffect(function () {
     setQMembros("");
   }, [team.id]);
@@ -24319,18 +24361,18 @@ var ManageTeamScreen = function ManageTeamScreen(_ref268) {
       return _ref269.apply(this, arguments);
     };
   }();
-  var _useState543 = useState(null),
-    _useState544 = _slicedToArray(_useState543, 2),
-    confirmRemove = _useState544[0],
-    setConfirmRemove = _useState544[1];
-  var _useState545 = useState(false),
+  var _useState545 = useState(null),
     _useState546 = _slicedToArray(_useState545, 2),
-    removeBusy = _useState546[0],
-    setRemoveBusy = _useState546[1];
-  var _useState547 = useState(""),
+    confirmRemove = _useState546[0],
+    setConfirmRemove = _useState546[1];
+  var _useState547 = useState(false),
     _useState548 = _slicedToArray(_useState547, 2),
-    removeErr = _useState548[0],
-    setRemoveErr = _useState548[1];
+    removeBusy = _useState548[0],
+    setRemoveBusy = _useState548[1];
+  var _useState549 = useState(""),
+    _useState550 = _slicedToArray(_useState549, 2),
+    removeErr = _useState550[0],
+    setRemoveErr = _useState550[1];
   var closeRemove = function closeRemove() {
     setConfirmRemove(null);
     setRemoveErr("");
@@ -24371,24 +24413,24 @@ var ManageTeamScreen = function ManageTeamScreen(_ref268) {
       return _ref270.apply(this, arguments);
     };
   }();
-  var _useState549 = useState(null),
-    _useState550 = _slicedToArray(_useState549, 2),
-    editingMember = _useState550[0],
-    setEditingMember = _useState550[1];
-  var _useState551 = useState(false),
+  var _useState551 = useState(null),
     _useState552 = _slicedToArray(_useState551, 2),
-    copied = _useState552[0],
-    setCopied = _useState552[1];
+    editingMember = _useState552[0],
+    setEditingMember = _useState552[1];
+  var _useState553 = useState(false),
+    _useState554 = _slicedToArray(_useState553, 2),
+    copied = _useState554[0],
+    setCopied = _useState554[1];
   var copyCode = function copyCode() {
     setCopied(true);
     setTimeout(function () {
       return setCopied(false);
     }, 2000);
   };
-  var _useState553 = useState(null),
-    _useState554 = _slicedToArray(_useState553, 2),
-    expandedMember = _useState554[0],
-    setExpandedMember = _useState554[1];
+  var _useState555 = useState(null),
+    _useState556 = _slicedToArray(_useState555, 2),
+    expandedMember = _useState556[0],
+    setExpandedMember = _useState556[1];
   var Row = function Row(_ref271) {
     var m = _ref271.m;
     var expanded = expandedMember === m.id;
@@ -25100,14 +25142,14 @@ var MemberDetailScreen = function MemberDetailScreen(_ref274) {
     readOnly = _ref274.readOnly,
     trainings = _ref274.trainings;
   var money = useMoney();
-  var _useState555 = useState("multas"),
-    _useState556 = _slicedToArray(_useState555, 2),
-    ptab = _useState556[0],
-    setPtab = _useState556[1];
-  var _useState557 = useState(false),
+  var _useState557 = useState("multas"),
     _useState558 = _slicedToArray(_useState557, 2),
-    adding = _useState558[0],
-    setAdding = _useState558[1];
+    ptab = _useState558[0],
+    setPtab = _useState558[1];
+  var _useState559 = useState(false),
+    _useState560 = _slicedToArray(_useState559, 2),
+    adding = _useState560[0],
+    setAdding = _useState560[1];
   var showHist = isAdmin && !!absHandlers;
   var mine = (absences || []).filter(function (a) {
     return a.memberId === member.id;
@@ -25476,14 +25518,14 @@ var lastEmailClear = function lastEmailClear() {
 };
 var LoginScreen = function LoginScreen(_ref277) {
   var onLogin = _ref277.onLogin;
-  var _useState559 = useState(""),
-    _useState560 = _slicedToArray(_useState559, 2),
-    email = _useState560[0],
-    setEmail = _useState560[1];
-  var _useState561 = useState("••••••••"),
+  var _useState561 = useState(""),
     _useState562 = _slicedToArray(_useState561, 2),
-    pass = _useState562[0],
-    setPass = _useState562[1];
+    email = _useState562[0],
+    setEmail = _useState562[1];
+  var _useState563 = useState("••••••••"),
+    _useState564 = _slicedToArray(_useState563, 2),
+    pass = _useState564[0],
+    setPass = _useState564[1];
   var inp = {
     width: "100%",
     padding: "14px 16px",
@@ -25589,30 +25631,30 @@ var LoginScreen = function LoginScreen(_ref277) {
 var ResetPasswordScreen = function ResetPasswordScreen(_ref278) {
   var accessToken = _ref278.accessToken,
     onDone = _ref278.onDone;
-  var _useState563 = useState(""),
-    _useState564 = _slicedToArray(_useState563, 2),
-    pass = _useState564[0],
-    setPass = _useState564[1];
   var _useState565 = useState(""),
     _useState566 = _slicedToArray(_useState565, 2),
-    pass2 = _useState566[0],
-    setPass2 = _useState566[1];
-  var _useState567 = useState(false),
+    pass = _useState566[0],
+    setPass = _useState566[1];
+  var _useState567 = useState(""),
     _useState568 = _slicedToArray(_useState567, 2),
-    showPass = _useState568[0],
-    setShowPass = _useState568[1];
-  var _useState569 = useState(""),
+    pass2 = _useState568[0],
+    setPass2 = _useState568[1];
+  var _useState569 = useState(false),
     _useState570 = _slicedToArray(_useState569, 2),
-    err = _useState570[0],
-    setErr = _useState570[1];
-  var _useState571 = useState(false),
+    showPass = _useState570[0],
+    setShowPass = _useState570[1];
+  var _useState571 = useState(""),
     _useState572 = _slicedToArray(_useState571, 2),
-    done = _useState572[0],
-    setDone = _useState572[1];
+    err = _useState572[0],
+    setErr = _useState572[1];
   var _useState573 = useState(false),
     _useState574 = _slicedToArray(_useState573, 2),
-    loading = _useState574[0],
-    setLoading = _useState574[1];
+    done = _useState574[0],
+    setDone = _useState574[1];
+  var _useState575 = useState(false),
+    _useState576 = _slicedToArray(_useState575, 2),
+    loading = _useState576[0],
+    setLoading = _useState576[1];
   var inp = {
     width: "100%",
     padding: "14px 16px",
@@ -25790,34 +25832,34 @@ var AuthScreen = function AuthScreen(_ref280) {
     error = _ref280.error,
     loading = _ref280.loading,
     appStatus = _ref280.appStatus;
-  var _useState575 = useState("login"),
-    _useState576 = _slicedToArray(_useState575, 2),
-    mode = _useState576[0],
-    setMode = _useState576[1];
-  var _useState577 = useState(function () {
-      return lastEmailGet();
-    }),
+  var _useState577 = useState("login"),
     _useState578 = _slicedToArray(_useState577, 2),
-    lembrado = _useState578[0],
-    setLembrado = _useState578[1];
+    mode = _useState578[0],
+    setMode = _useState578[1];
   var _useState579 = useState(function () {
       return lastEmailGet();
     }),
     _useState580 = _slicedToArray(_useState579, 2),
-    email = _useState580[0],
-    setEmail = _useState580[1];
-  var _useState581 = useState(""),
+    lembrado = _useState580[0],
+    setLembrado = _useState580[1];
+  var _useState581 = useState(function () {
+      return lastEmailGet();
+    }),
     _useState582 = _slicedToArray(_useState581, 2),
-    pass = _useState582[0],
-    setPass = _useState582[1];
+    email = _useState582[0],
+    setEmail = _useState582[1];
   var _useState583 = useState(""),
     _useState584 = _slicedToArray(_useState583, 2),
-    name = _useState584[0],
-    setName = _useState584[1];
-  var _useState585 = useState(false),
+    pass = _useState584[0],
+    setPass = _useState584[1];
+  var _useState585 = useState(""),
     _useState586 = _slicedToArray(_useState585, 2),
-    showPass = _useState586[0],
-    setShowPass = _useState586[1];
+    name = _useState586[0],
+    setName = _useState586[1];
+  var _useState587 = useState(false),
+    _useState588 = _slicedToArray(_useState587, 2),
+    showPass = _useState588[0],
+    setShowPass = _useState588[1];
   var inp = {
     width: "100%",
     padding: "14px 16px",
@@ -26255,34 +26297,34 @@ var AddCardModal = function AddCardModal(_ref289) {
   var tm = sortMembers(members.filter(function (m) {
     return m.teamId === team.id;
   }));
-  var _useState587 = useState(""),
-    _useState588 = _slicedToArray(_useState587, 2),
-    mid = _useState588[0],
-    setMid = _useState588[1];
-  var _useState589 = useState("amarelo"),
+  var _useState589 = useState(""),
     _useState590 = _slicedToArray(_useState589, 2),
-    kind = _useState590[0],
-    setKind = _useState590[1];
-  var _useState591 = useState(todayLocal()),
+    mid = _useState590[0],
+    setMid = _useState590[1];
+  var _useState591 = useState("amarelo"),
     _useState592 = _slicedToArray(_useState591, 2),
-    date = _useState592[0],
-    setDate = _useState592[1];
-  var _useState593 = useState(""),
+    kind = _useState592[0],
+    setKind = _useState592[1];
+  var _useState593 = useState(todayLocal()),
     _useState594 = _slicedToArray(_useState593, 2),
-    opponent = _useState594[0],
-    setOpponent = _useState594[1];
+    date = _useState594[0],
+    setDate = _useState594[1];
   var _useState595 = useState(""),
     _useState596 = _slicedToArray(_useState595, 2),
-    note = _useState596[0],
-    setNote = _useState596[1];
-  var _useState597 = useState(false),
+    opponent = _useState596[0],
+    setOpponent = _useState596[1];
+  var _useState597 = useState(""),
     _useState598 = _slicedToArray(_useState597, 2),
-    saving = _useState598[0],
-    setSaving = _useState598[1];
-  var _useState599 = useState(""),
+    note = _useState598[0],
+    setNote = _useState598[1];
+  var _useState599 = useState(false),
     _useState600 = _slicedToArray(_useState599, 2),
-    err = _useState600[0],
-    setErr = _useState600[1];
+    saving = _useState600[0],
+    setSaving = _useState600[1];
+  var _useState601 = useState(""),
+    _useState602 = _slicedToArray(_useState601, 2),
+    err = _useState602[0],
+    setErr = _useState602[1];
   var sel = tm.find(function (m) {
     return String(m.id) === String(mid);
   });
@@ -26469,26 +26511,26 @@ var EditCardModal = function EditCardModal(_ref291) {
   var card = _ref291.card,
     onSave = _ref291.onSave,
     onClose = _ref291.onClose;
-  var _useState601 = useState(card.kind),
-    _useState602 = _slicedToArray(_useState601, 2),
-    kind = _useState602[0],
-    setKind = _useState602[1];
-  var _useState603 = useState(card.date || todayLocal()),
+  var _useState603 = useState(card.kind),
     _useState604 = _slicedToArray(_useState603, 2),
-    date = _useState604[0],
-    setDate = _useState604[1];
-  var _useState605 = useState(card.opponent),
+    kind = _useState604[0],
+    setKind = _useState604[1];
+  var _useState605 = useState(card.date || todayLocal()),
     _useState606 = _slicedToArray(_useState605, 2),
-    opponent = _useState606[0],
-    setOpponent = _useState606[1];
-  var _useState607 = useState(card.note),
+    date = _useState606[0],
+    setDate = _useState606[1];
+  var _useState607 = useState(card.opponent),
     _useState608 = _slicedToArray(_useState607, 2),
-    note = _useState608[0],
-    setNote = _useState608[1];
-  var _useState609 = useState(false),
+    opponent = _useState608[0],
+    setOpponent = _useState608[1];
+  var _useState609 = useState(card.note),
     _useState610 = _slicedToArray(_useState609, 2),
-    saving = _useState610[0],
-    setSaving = _useState610[1];
+    note = _useState610[0],
+    setNote = _useState610[1];
+  var _useState611 = useState(false),
+    _useState612 = _slicedToArray(_useState611, 2),
+    saving = _useState612[0],
+    setSaving = _useState612[1];
   var save = function () {
     var _ref292 = _asyncToGenerator(_regenerator().m(function _callee90() {
       var done;
@@ -26593,10 +26635,10 @@ var cardSegments = function cardSegments(r) {
 var CompletedCards = function CompletedCards(_ref293) {
   var count = _ref293.count,
     children = _ref293.children;
-  var _useState611 = useState(false),
-    _useState612 = _slicedToArray(_useState611, 2),
-    show = _useState612[0],
-    setShow = _useState612[1];
+  var _useState613 = useState(false),
+    _useState614 = _slicedToArray(_useState613, 2),
+    show = _useState614[0],
+    setShow = _useState614[1];
   return React.createElement("div", {
     style: {
       marginTop: 8,
@@ -26649,18 +26691,18 @@ var CardsTab = function CardsTab(_ref294) {
     onEditCard = _ref294.onEditCard,
     onDeleteCard = _ref294.onDeleteCard,
     onServeSuspension = _ref294.onServeSuspension;
-  var _useState613 = useState(null),
-    _useState614 = _slicedToArray(_useState613, 2),
-    open = _useState614[0],
-    setOpen = _useState614[1];
-  var _useState615 = useState(false),
+  var _useState615 = useState(null),
     _useState616 = _slicedToArray(_useState615, 2),
-    showNone = _useState616[0],
-    setShowNone = _useState616[1];
+    open = _useState616[0],
+    setOpen = _useState616[1];
   var _useState617 = useState(false),
     _useState618 = _slicedToArray(_useState617, 2),
-    showRisk = _useState618[0],
-    setShowRisk = _useState618[1];
+    showNone = _useState618[0],
+    setShowNone = _useState618[1];
+  var _useState619 = useState(false),
+    _useState620 = _slicedToArray(_useState619, 2),
+    showRisk = _useState620[0],
+    setShowRisk = _useState620[1];
   useEffect(function () {
     setOpen(null);
     setShowNone(false);
@@ -27157,15 +27199,15 @@ var motivarRegistarVisita = function motivarRegistarVisita(teamId, token) {
 };
 function App() {
   var _members$find, _members$find3, _members$find4;
-  var _useState619 = useState(function () {
+  var _useState621 = useState(function () {
       var h = window.location.hash;
       if (!h.includes("type=recovery")) return null;
       var m = h.match(/access_token=([^&#&]+)/);
       return m ? decodeURIComponent(m[1]) : null;
     }),
-    _useState620 = _slicedToArray(_useState619, 1),
-    recoveryToken = _useState620[0];
-  var _useState621 = useState(function () {
+    _useState622 = _slicedToArray(_useState621, 1),
+    recoveryToken = _useState622[0];
+  var _useState623 = useState(function () {
       var h = window.location.hash;
       if (!h.includes("access_token=")) return null;
       if (h.includes("type=recovery")) return null;
@@ -27177,125 +27219,125 @@ function App() {
         refresh: rt ? decodeURIComponent(rt[1]) : ""
       };
     }),
-    _useState622 = _slicedToArray(_useState621, 1),
-    magicToken = _useState622[0];
-  var _useState623 = useState(null),
-    _useState624 = _slicedToArray(_useState623, 2),
-    token = _useState624[0],
-    setToken = _useState624[1];
+    _useState624 = _slicedToArray(_useState623, 1),
+    magicToken = _useState624[0];
   var _useState625 = useState(null),
     _useState626 = _slicedToArray(_useState625, 2),
-    myUserId = _useState626[0],
-    setMyUserId = _useState626[1];
+    token = _useState626[0],
+    setToken = _useState626[1];
   var _useState627 = useState(null),
     _useState628 = _slicedToArray(_useState627, 2),
-    profile = _useState628[0],
-    setProfile = _useState628[1];
-  var _useState629 = useState([]),
+    myUserId = _useState628[0],
+    setMyUserId = _useState628[1];
+  var _useState629 = useState(null),
     _useState630 = _slicedToArray(_useState629, 2),
-    teams = _useState630[0],
-    setTeams = _useState630[1];
+    profile = _useState630[0],
+    setProfile = _useState630[1];
   var _useState631 = useState([]),
     _useState632 = _slicedToArray(_useState631, 2),
-    members = _useState632[0],
-    setMembers = _useState632[1];
+    teams = _useState632[0],
+    setTeams = _useState632[1];
   var _useState633 = useState([]),
     _useState634 = _slicedToArray(_useState633, 2),
-    fineTypes = _useState634[0],
-    setFineTypes = _useState634[1];
+    members = _useState634[0],
+    setMembers = _useState634[1];
   var _useState635 = useState([]),
     _useState636 = _slicedToArray(_useState635, 2),
-    fines = _useState636[0],
-    setFines = _useState636[1];
+    fineTypes = _useState636[0],
+    setFineTypes = _useState636[1];
   var _useState637 = useState([]),
     _useState638 = _slicedToArray(_useState637, 2),
-    cards = _useState638[0],
-    setCards = _useState638[1];
-  var _useState639 = useState(null),
+    fines = _useState638[0],
+    setFines = _useState638[1];
+  var _useState639 = useState([]),
     _useState640 = _slicedToArray(_useState639, 2),
-    editingCard = _useState640[0],
-    setEditingCard = _useState640[1];
-  var _useState641 = useState([]),
+    cards = _useState640[0],
+    setCards = _useState640[1];
+  var _useState641 = useState(null),
     _useState642 = _slicedToArray(_useState641, 2),
-    expenses = _useState642[0],
-    setExpenses = _useState642[1];
+    editingCard = _useState642[0],
+    setEditingCard = _useState642[1];
   var _useState643 = useState([]),
     _useState644 = _slicedToArray(_useState643, 2),
-    trainings = _useState644[0],
-    setTrainings = _useState644[1];
+    expenses = _useState644[0],
+    setExpenses = _useState644[1];
   var _useState645 = useState([]),
     _useState646 = _slicedToArray(_useState645, 2),
-    absences = _useState646[0],
-    setAbsences = _useState646[1];
-  var _useState647 = useState({}),
+    trainings = _useState646[0],
+    setTrainings = _useState646[1];
+  var _useState647 = useState([]),
     _useState648 = _slicedToArray(_useState647, 2),
-    presences = _useState648[0],
-    setPresences = _useState648[1];
-  var _useState649 = useState([]),
+    absences = _useState648[0],
+    setAbsences = _useState648[1];
+  var _useState649 = useState({}),
     _useState650 = _slicedToArray(_useState649, 2),
-    loadWarn = _useState650[0],
-    setLoadWarn = _useState650[1];
-  var loadSeq = React.useRef(0);
-  var _useState651 = useState(null),
+    presences = _useState650[0],
+    setPresences = _useState650[1];
+  var _useState651 = useState([]),
     _useState652 = _slicedToArray(_useState651, 2),
-    pushIssue = _useState652[0],
-    setPushIssue = _useState652[1];
+    loadWarn = _useState652[0],
+    setLoadWarn = _useState652[1];
+  var loadSeq = React.useRef(0);
   var _useState653 = useState(null),
     _useState654 = _slicedToArray(_useState653, 2),
-    teamId = _useState654[0],
-    setTeamId = _useState654[1];
-  var _useState655 = useState("home"),
+    pushIssue = _useState654[0],
+    setPushIssue = _useState654[1];
+  var _useState655 = useState(null),
     _useState656 = _slicedToArray(_useState655, 2),
-    tab = _useState656[0],
-    setTab = _useState656[1];
-  var _useState657 = useState(null),
+    teamId = _useState656[0],
+    setTeamId = _useState656[1];
+  var _useState657 = useState("home"),
     _useState658 = _slicedToArray(_useState657, 2),
-    sub = _useState658[0],
-    setSub = _useState658[1];
+    tab = _useState658[0],
+    setTab = _useState658[1];
   var _useState659 = useState(null),
     _useState660 = _slicedToArray(_useState659, 2),
-    modal = _useState660[0],
-    setModal = _useState660[1];
+    sub = _useState660[0],
+    setSub = _useState660[1];
   var _useState661 = useState(null),
     _useState662 = _slicedToArray(_useState661, 2),
-    editingFine = _useState662[0],
-    setEditingFine = _useState662[1];
+    modal = _useState662[0],
+    setModal = _useState662[1];
   var _useState663 = useState(null),
     _useState664 = _slicedToArray(_useState663, 2),
-    treinosModal = _useState664[0],
-    setTreinosModal = _useState664[1];
-  var _useState665 = useState(false),
+    editingFine = _useState664[0],
+    setEditingFine = _useState664[1];
+  var _useState665 = useState(null),
     _useState666 = _slicedToArray(_useState665, 2),
-    loading = _useState666[0],
-    setLoading = _useState666[1];
+    treinosModal = _useState666[0],
+    setTreinosModal = _useState666[1];
   var _useState667 = useState(false),
     _useState668 = _slicedToArray(_useState667, 2),
-    appReady = _useState668[0],
-    setAppReady = _useState668[1];
+    loading = _useState668[0],
+    setLoading = _useState668[1];
   var _useState669 = useState(false),
     _useState670 = _slicedToArray(_useState669, 2),
-    refreshing = _useState670[0],
-    setRefreshing = _useState670[1];
-  var _useState671 = useState(null),
+    appReady = _useState670[0],
+    setAppReady = _useState670[1];
+  var _useState671 = useState(false),
     _useState672 = _slicedToArray(_useState671, 2),
-    authError = _useState672[0],
-    setAuthError = _useState672[1];
-  var _useState673 = useState(false),
+    refreshing = _useState672[0],
+    setRefreshing = _useState672[1];
+  var _useState673 = useState(null),
     _useState674 = _slicedToArray(_useState673, 2),
-    adminView = _useState674[0],
-    setAdminView = _useState674[1];
-  var _useState675 = useState(null),
+    authError = _useState674[0],
+    setAuthError = _useState674[1];
+  var _useState675 = useState(false),
     _useState676 = _slicedToArray(_useState675, 2),
-    adminErr = _useState676[0],
-    setAdminErr = _useState676[1];
+    adminView = _useState676[0],
+    setAdminView = _useState676[1];
   var _useState677 = useState(null),
     _useState678 = _slicedToArray(_useState677, 2),
-    adminStart = _useState678[0],
-    setAdminStart = _useState678[1];
+    adminErr = _useState678[0],
+    setAdminErr = _useState678[1];
   var _useState679 = useState(null),
     _useState680 = _slicedToArray(_useState679, 2),
-    adminTeamsCache = _useState680[0],
-    setAdminTeamsCache = _useState680[1];
+    adminStart = _useState680[0],
+    setAdminStart = _useState680[1];
+  var _useState681 = useState(null),
+    _useState682 = _slicedToArray(_useState681, 2),
+    adminTeamsCache = _useState682[0],
+    setAdminTeamsCache = _useState682[1];
   var roHistoryRef = React.useRef(false);
   var ignorePopRef = React.useRef(0);
   var exitRoRef = React.useRef(null);
@@ -29803,10 +29845,10 @@ function App() {
       }, _callee134, null, [[1, 8]]);
     })));
   };
-  var _useState681 = useState(null),
-    _useState682 = _slicedToArray(_useState681, 2),
-    teamError = _useState682[0],
-    setTeamError = _useState682[1];
+  var _useState683 = useState(null),
+    _useState684 = _slicedToArray(_useState683, 2),
+    teamError = _useState684[0],
+    setTeamError = _useState684[1];
   var createTeam = function () {
     var _ref350 = _asyncToGenerator(_regenerator().m(function _callee135(d) {
       var criada, nome, issue, tid, invCode, sr, se, tr, newTeam, msg, _t172;
@@ -30037,32 +30079,32 @@ function App() {
       return _ref352.apply(this, arguments);
     };
   }();
-  var _useState683 = useState(null),
-    _useState684 = _slicedToArray(_useState683, 2),
-    myClaims = _useState684[0],
-    setMyClaims = _useState684[1];
-  var _useState685 = useState({}),
+  var _useState685 = useState(null),
     _useState686 = _slicedToArray(_useState685, 2),
-    claimCounts = _useState686[0],
-    setClaimCounts = _useState686[1];
-  var _useState687 = useState(null),
+    myClaims = _useState686[0],
+    setMyClaims = _useState686[1];
+  var _useState687 = useState({}),
     _useState688 = _slicedToArray(_useState687, 2),
-    adminTeamIds = _useState688[0],
-    setAdminTeamIds = _useState688[1];
-  var _useState689 = useState(false),
+    claimCounts = _useState688[0],
+    setClaimCounts = _useState688[1];
+  var _useState689 = useState(null),
     _useState690 = _slicedToArray(_useState689, 2),
-    claimsWarn = _useState690[0],
-    setClaimsWarn = _useState690[1];
+    adminTeamIds = _useState690[0],
+    setAdminTeamIds = _useState690[1];
+  var _useState691 = useState(false),
+    _useState692 = _slicedToArray(_useState691, 2),
+    claimsWarn = _useState692[0],
+    setClaimsWarn = _useState692[1];
   var teamsRef = React.useRef(teams);
   teamsRef.current = teams;
   var handledApprovedRef = React.useRef(new Set());
   var claimsTotal = Object.values(claimCounts).reduce(function (a, n) {
     return a + (Number(n) || 0);
   }, 0);
-  var _useState691 = useState({}),
-    _useState692 = _slicedToArray(_useState691, 2),
-    joinLists = _useState692[0],
-    setJoinLists = _useState692[1];
+  var _useState693 = useState({}),
+    _useState694 = _slicedToArray(_useState693, 2),
+    joinLists = _useState694[0],
+    setJoinLists = _useState694[1];
   var adminIdsRef = React.useRef(new Set());
   var joinFnMissing = React.useRef(false);
   var joinCounts = {};
@@ -30572,13 +30614,13 @@ function App() {
       return _ref364.apply(this, arguments);
     };
   }();
-  var _useState693 = useState(function () {
+  var _useState695 = useState(function () {
       var p = new URLSearchParams(window.location.search);
       return p.get('invite') || null;
     }),
-    _useState694 = _slicedToArray(_useState693, 2),
-    pendingInvite = _useState694[0],
-    setPendingInvite = _useState694[1];
+    _useState696 = _slicedToArray(_useState695, 2),
+    pendingInvite = _useState696[0],
+    setPendingInvite = _useState696[1];
   useEffect(function () {
     if (!appReady || !pendingInvite) return;
     var alreadyIn = teams.find(function (t) {
@@ -30782,10 +30824,10 @@ function App() {
       checkPush(token, myUserId, false);
     }
   }, [appReady, token, myUserId]);
-  var _useState695 = useState(null),
-    _useState696 = _slicedToArray(_useState695, 2),
-    toast = _useState696[0],
-    setToast = _useState696[1];
+  var _useState697 = useState(null),
+    _useState698 = _slicedToArray(_useState697, 2),
+    toast = _useState698[0],
+    setToast = _useState698[1];
   var showToast = function showToast(msg) {
     var color = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : T.navy;
     setToast({
@@ -30980,26 +31022,26 @@ function App() {
       setAuthError(errPt(e));
     });
   }, [magicToken]);
-  var _useState697 = useState(function () {
+  var _useState699 = useState(function () {
       return recoveryToken || magicToken || !sessNewest() ? "none" : "restoring";
     }),
-    _useState698 = _slicedToArray(_useState697, 2),
-    sessState = _useState698[0],
-    setSessState = _useState698[1];
-  var _useState699 = useState(false),
     _useState700 = _slicedToArray(_useState699, 2),
-    sessBusy = _useState700[0],
-    setSessBusy = _useState700[1];
+    sessState = _useState700[0],
+    setSessState = _useState700[1];
+  var _useState701 = useState(false),
+    _useState702 = _slicedToArray(_useState701, 2),
+    sessBusy = _useState702[0],
+    setSessBusy = _useState702[1];
   var tokenRef = React.useRef(null);
   tokenRef.current = token;
-  var _useState701 = useState(null),
-    _useState702 = _slicedToArray(_useState701, 2),
-    appStatus = _useState702[0],
-    setAppStatus = _useState702[1];
-  var _useState703 = useState(false),
+  var _useState703 = useState(null),
     _useState704 = _slicedToArray(_useState703, 2),
-    rsvpFechado = _useState704[0],
-    setRsvpFechado = _useState704[1];
+    appStatus = _useState704[0],
+    setAppStatus = _useState704[1];
+  var _useState705 = useState(false),
+    _useState706 = _slicedToArray(_useState705, 2),
+    rsvpFechado = _useState706[0],
+    setRsvpFechado = _useState706[1];
   var statusAt = React.useRef(0),
     statusSeq = React.useRef(0);
   var loadStatus = useCallback(function () {
